@@ -245,3 +245,22 @@ test('R36: no code of the engine or the tools evaluates data or builds markup', 
   assert.ok(files.includes('content.js') && files.includes('sentences.js'));
   for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), banned, f);
 });
+
+test('R46: a pattern set to withdrawn gives nothing; a shape withdrawn alone takes only its sentences', async () => {
+  const off = select(await load(mutated((s) => { pattern(s.model, 'p2-2').states.push({ is: 'withdrawn', on: '2026-11-20' }); })), { gate: 'founder' });
+  assert.ok(!keys(off).some((k) => k.startsWith('p2-2/')));
+  assert.ok(keys(off).some((k) => k.startsWith('p2-1/')), 'the control');
+  const shape = select(await load(mutated((s) => { pattern(s.model, 'p1-2').shapes[1].withdrawn = '2026-11-20'; })), { gate: 'founder' });
+  assert.ok(!keys(shape).some((k) => k.startsWith('p1-2/front(')));
+  assert.ok(keys(shape).some((k) => k.startsWith('p1-2/main(')), 'the rest stays');
+});
+
+test('R47: a spelling corrected in its word moves no identity; a phrase declaring a sentence gives it its phrase id', async () => {
+  const before = select(await load(), { gate: 'founder' });
+  const after = select(await load(mutated((s) => { word(s.model, 'kotar').forms.m.ar = 'kotāre'; })), { gate: 'founder' });
+  assert.deepEqual(keys(after), keys(before));
+  const s = after.sentences.find((x) => x.key === L1);
+  assert.equal(s.ar, 'lo kotāre');
+  const declared = select(await load(mutated((s2) => { s2.lessons[1].sets.push({ id: 'tu-zibul', forms: [{ id: 'tu-zibul', ar: 'tu zibul', en: 'you are glad (to a man)', source: { slide: 12 }, made: 'p1-1/main(person=tu,state=zibul)' }] }); })), { gate: 'founder' });
+  assert.equal(declared.sentences.find((x) => x.key === 'p1-1/main(person=tu,state=zibul)').phraseId, 'tu-zibul');
+});
