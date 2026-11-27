@@ -12,29 +12,38 @@ import { placeholders } from './shape.js';
 // next word with no space; a word with afterVowel takes it when the token before it ends in
 // one of the vowels; a mark is no token.
 export function assemble(units, vowels) {
+  const { ar, tokens } = join(units, vowels);
+  return { ar, tokens };
+}
+
+// As assemble, with `groups`: for each token, the indices of the units it is made of.
+export function join(units, vowels) {
   const vowelSet = new Set(vowels);
   let ar = '';
   const tokens = [];
+  const groups = [];
   let prev = null; // the last unit: a token's text, or a mark
-  for (const unit of units) {
+  units.forEach((unit, i) => {
     if (unit.punct !== undefined) {
       ar += unit.punct === ',' || unit.punct === '?' ? unit.punct : `${ar ? ' ' : ''}${unit.punct}`;
       prev = { mark: true };
-      continue;
+      return;
     }
     const after = prev && !prev.mark && unit.afterVowel !== undefined && vowelSet.has([...prev.text].pop());
     const spelt = after ? unit.afterVowel : unit.ar;
     if (prev && !prev.mark && prev.text.endsWith('-')) {
       tokens[tokens.length - 1] += spelt;
+      groups[groups.length - 1].push(i);
       ar += spelt;
       prev = { text: tokens[tokens.length - 1] };
     } else {
       ar += `${ar ? ' ' : ''}${spelt}`;
       tokens.push(spelt);
+      groups.push([i]);
       prev = { text: spelt };
     }
-  }
-  return { ar, tokens };
+  });
+  return { ar, tokens, groups };
 }
 
 const capitalise = (text) => (text ? text[0].toUpperCase() + text.slice(1) : text);
@@ -194,6 +203,9 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
     const lessons = [p.lesson, shape.lesson];
     const opens = [shape.open];
     let undated = shape.shown === null;
+    // The dated things it rests on, by place: "<pattern>:s:<shape>" and
+    // "<pattern>:e:<slot>:<entry index>" (entries are only ever appended, so an index holds).
+    const rests = [`${p.id}:s:${shape.id}`];
     const patternsIn = [p.id];
     const carries = [];
     const ctx = new Map();
@@ -237,6 +249,8 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
       }
       lessons.push(cand.entry.lesson);
       opens.push(cand.entry.open);
+      rests.push(`${p.id}:e:${part.slot}:${p.slots.find((x) => x.id === part.slot).fill.indexOf(cand.entry)}`);
+      if (cand.s) for (const r of cand.s.rests) if (!rests.includes(r)) rests.push(r);
       undated ||= cand.entry.shown === null;
     }
     const key = `${p.id}/${shape.id}(${slotIds.map((sid) => `${sid}=${chosen.get(sid).value}`).join(',')})`;
@@ -247,7 +261,7 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
     return {
       key, pattern: p.id, shape: shape.id, ar, tokens, units,
       en: capitalise(tpl.say), tpl, who, patterns: patternsIn, carries, lesson, widens: lesson > p.lesson,
-      undated, opens: new Set(opensOf(...opens)),
+      undated, opens: new Set(opensOf(...opens)), rests,
       slots: new Map(slotIds.map((sid) => [sid, { value: chosen.get(sid).value, s: chosen.get(sid).s }])),
       values: new Map(slotIds.map((sid) => [sid, chosen.get(sid).value])),
       nested: new Map(slotIds.filter((sid) => chosen.get(sid).s).map((sid) => [sid, chosen.get(sid).s])),
@@ -259,9 +273,10 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
     for (const m of placeholders(text)) {
       const cand = ctx.get(m.slot);
       let value;
-      if (cand.s) value = dropStop(m.template ? cand.s.tpl[m.template] : cand.s.tpl.say);
-      else value = cand.word.en[m.field ?? 'base'];
+      if (cand.s) value = Object.hasOwn(cand.s.tpl, m.template ?? 'say') ? cand.s.tpl[m.template ?? 'say'] : undefined;
+      else value = Object.hasOwn(cand.word.en, m.field ?? 'base') ? cand.word.en[m.field ?? 'base'] : undefined;
       if (typeof value !== 'string') throw new Error(`its English asks ${m.text}, which the data does not hold`);
+      if (cand.s) value = dropStop(value);
       out = out.replace(m.text, () => (m.cap ? capitalise(value) : value));
     }
     return out;

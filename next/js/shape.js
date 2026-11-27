@@ -442,8 +442,9 @@ export function checkModel(model, { strict = true } = {}) {
     }
   }
 
-  // Templates against what fills each slot: every word a {slot.field} reaches has that field,
-  // and every shape of every pattern a {slot:template} reaches has that template.
+  // Templates against what fills each slot: every word a {slot.field} reaches has that field.
+  // Whether a nested sentence has the template a {slot:template} asks depends on which of its
+  // sentences the where and the rules let in, so expansion checks that, sentence by sentence.
   for (const [id, p] of patterns) {
     if (skipPatterns.has(id)) continue;
     const slotById = new Map(p.slots.map((s) => [s.id, s]));
@@ -456,9 +457,6 @@ export function checkModel(model, { strict = true } = {}) {
       if (!nested) for (const e of slot.fill) {
         const w = words.get(e.ref.split('.')[0]);
         if (!Object.hasOwn(w.en, m.field ?? 'base')) problems.push(`Pattern "${id}", shape "${shape.id}", template "${t}": word "${w.id}" has no English "${m.field}".`);
-      }
-      if (nested && m.template !== undefined) for (const e of slot.fill) {
-        if (!patterns.get(e.pattern).shapes.every((s) => Object.hasOwn(s.en, m.template))) problems.push(`Pattern "${id}", shape "${shape.id}": ${m.text} asks a template not every shape of "${e.pattern}" has.`);
       }
     }
     if (problems.length > before) skipPatterns.add(id);

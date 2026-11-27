@@ -80,13 +80,14 @@
           { "ref": "vu", "lesson": "lesson-01", "shown": null } ] },
         { "id": "state", "agree": { "with": "person", "by": "agr" }, "fill": [
           { "ref": "zibul", "lesson": "lesson-01", "shown": null },
-          { "ref": "kotar", "lesson": "lesson-01", "shown": null } ] }
+          { "ref": "kotar", "lesson": "lesson-01", "shown": null } ] },
+        { "id": "s", "fill": [ { "pattern": "p1-1", "lesson": "lesson-02", "shown": null } ] }
       ],
       "shapes": [
         { "id": "main", "lesson": "lesson-01", "shown": null, "parts": [ { "slot": "person" }, { "word": "bus" }, { "slot": "state" } ],
           "en": { "say": "{person} {person.be} not {state}." } },
-        { "id": "front", "lesson": "lesson-02", "shown": null, "parts": [ { "word": "bus" }, { "slot": "person" }, { "slot": "state" } ],
-          "en": { "say": "not {person}: {state}." } }
+        { "id": "front", "lesson": "lesson-02", "shown": null, "parts": [ { "word": "bus" }, { "slot": "s" } ],
+          "en": { "say": "not so: {s}." } }
       ],
       "examples": [],
       "explain": { "line": "Put {bus.base} before the state." }

@@ -87,7 +87,7 @@ test('a constraint on slots a shape does not use leaves that shape alone', () =>
   const no = all(madeUp().model).filter((s) => s.key.startsWith('p1-3/no('));
   assert.ok(no.length > 0);
   assert.ok(no.some((s) => s.ar === 'tu zibul? → naf, mo buš zibul'));
-  assert.ok(no.some((s) => s.ar === 'tu zibul? → naf, buš mo zibul'), 'the nested later shape');
+  assert.ok(!no.some((s) => s.key.includes('/front(')), 'the later shape has no person for the map to reach');
 });
 
 test('an accepted alternative rides on its word, and its lesson is kept apart', () => {
@@ -141,6 +141,21 @@ test('a where naming a slot the nested sentence lacks excludes it; so does a rul
   assert.ok(!keys.some((k) => k.startsWith('p2-3/') && k.includes('alone')));
   assert.ok(keys.some((k) => k.startsWith('p2-3/main(s=p1-2/main(person=lo,')));
   assert.ok(!keys.some((k) => k.startsWith('p1-3/no(') && k.includes('alone')), 'the map reaches no.person, which alone lacks');
+});
+
+test('a nested shape without the template asked is fine when the rules keep it out, and skips the pattern when they let it in', async () => {
+  const { checkModel } = await import('../js/shape.js');
+  const withName = (s) => pattern(s.model, 'p1-1').shapes.push({ id: 'name', lesson: 'lesson-01', shown: null,
+    parts: [{ slot: 'person' }, { punct: '…' }], en: { say: '{person} {person.be} ….' } });
+  const kept = mutated(withName).model;
+  assert.equal(checkModel(kept, { strict: true }).ok, true, checkModel(kept, { strict: true }).problems.join('\n'));
+  const keptOut = expand(kept);
+  assert.equal(keptOut.byPattern.get('p1-3').filter((s) => s.key.startsWith('p1-3/yes(')).length, 16);
+  assert.ok(keptOut.byPattern.get('p1-1').some((s) => s.key === 'p1-1/name(person=mo:m)' && s.ar === 'mo …'));
+  const letIn = mutated((s) => { withName(s); pattern(s.model, 'p1-3').match = pattern(s.model, 'p1-3').match.filter((r) => !r.a.endsWith('.state')); }).model;
+  const out = expand(letIn);
+  assert.equal(out.byPattern.has('p1-3'), false);
+  assert.ok(out.problems.some((p) => p.includes('p1-3') && p.includes('{q:ask}')));
 });
 
 test('expansion is the same each time', () => {
