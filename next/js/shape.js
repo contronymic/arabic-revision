@@ -238,12 +238,27 @@ function checkPattern(p, words, register) {
         const bare = typeof entry.ref === 'string' && !entry.ref.includes('.');
         const needed = !bare ? entry.ref : slot.agree !== undefined ? null : `${entry.ref}.${slot.form ?? 'base'}`;
         if (typeof entry.ref !== 'string' || (bare && !words.has(entry.ref)) || (needed !== null && !formExists(words, needed))) out.push(`${eat}: its ref ${name(entry.ref)} names no word or form the model holds${needed && bare ? ` (it needs ${needed})` : ''}.`);
-        if (entry.as !== undefined && (!AS.has(entry.as) || entry.ref.includes('.'))) out.push(`${eat}: its "as" is not m or f, or is on a form.`);
+        if (entry.as !== undefined && (!AS.has(entry.as) || typeof entry.ref !== 'string' || entry.ref.includes('.'))) out.push(`${eat}: its "as" is not m or f, or is on a form.`);
       }
       if (isObj(entry)) out.push(...datedProblems(entry, register, eat));
     }
     if (kinds.size > 1) out.push(`${at} mixes words and patterns.`);
     if (kinds.has('pattern') && (slot.agree !== undefined || slot.form !== undefined)) out.push(`${at}: a slot of patterns takes no agree or form.`);
+  }
+
+  // Agreement: "as" only where a slot agrees with this one by agr; there, every word needs its
+  // agr or an "as"; and no slot agrees with a slot of patterns. Each would otherwise make a
+  // sentence twice or none at all, silently.
+  const agreedByAgr = new Set([...slots.values()].filter((s) => isObj(s.agree) && s.agree.by === 'agr').map((s) => s.agree.with));
+  for (const slot of slots.values()) {
+    for (const e of Array.isArray(slot.fill) ? slot.fill : []) {
+      if (!isObj(e) || typeof e.ref !== 'string') continue;
+      if (e.as !== undefined && !agreedByAgr.has(slot.id)) out.push(`${where}, slot "${slot.id}": "as" on ${e.ref}, but no slot agrees with this one by agr.`);
+      const w = words.get(e.ref.split('.')[0]);
+      if (agreedByAgr.has(slot.id) && e.as === undefined && w && w.agr === undefined) out.push(`${where}, slot "${slot.id}": ${e.ref} has no agr and no "as", but a slot agrees with this one by agr.`);
+    }
+    const target = isObj(slot.agree) ? slots.get(slot.agree.with) : undefined;
+    if (target && Array.isArray(target.fill) && target.fill.some((e) => isObj(e) && Object.hasOwn(e, 'pattern'))) out.push(`${where}, slot "${slot.id}": it agrees with a slot of patterns.`);
   }
 
   if (!Array.isArray(p.shapes) || p.shapes.length === 0) out.push(`${where} has no shapes.`);
@@ -282,6 +297,10 @@ function checkPattern(p, words, register) {
           }
         }
       }
+    }
+    for (const sid of used) {
+      const ag = slots.get(sid)?.agree;
+      if (isObj(ag) && !used.has(ag.with)) out.push(`${at}: slot "${sid}" agrees with "${ag.with}", which this shape does not hold.`);
     }
     const en = shape.en;
     if (!isObj(en) || !isText(en.say)) out.push(`${at} has no "say" template.`);

@@ -175,3 +175,30 @@ test('C3: a filler entry listed twice in one slot (a later lesson\'s entry for a
   fails('C3', mutated((s) => { const fill = pattern(s.model, 'p1-4').slots[1].fill; fill.push(structuredClone(fill[0])); }));
   assert.deepEqual(only(check(), 'C3'), [], 'kotar\'s two entries in p1-1, of lessons 1 and 2, pass');
 });
+
+import { previousFrom } from './checks.js';
+import { mkdtempSync, writeFileSync as writeFile } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as joinPath } from 'node:path';
+
+test('F1: withdrawing an entry leaves its reserve and met entries, its cards and its examples standing', () => {
+  assert.deepEqual(check(mutated((s) => { pattern(s.model, 'p1-1').slots[1].fill[0].withdrawn = '2026-11-20'; })), []);
+});
+
+test('F2: a saved copy that is missing, empty-named or not lessons fails; an empty folder is a first publish only while nothing is live', () => {
+  assert.equal(previousFrom(undefined, []), undefined);
+  assert.equal(previousFrom('', []), undefined);
+  assert.equal(previousFrom('/no/such/folder-xyz', []), undefined);
+  const empty = mkdtempSync(joinPath(tmpdir(), 'saved-'));
+  assert.equal(previousFrom(empty, []), null);
+  assert.equal(previousFrom(empty, ['next/lessons/index.json']), undefined);
+  const other = mkdtempSync(joinPath(tmpdir(), 'saved-'));
+  writeFile(joinPath(other, 'notes.txt'), 'x');
+  assert.equal(previousFrom(other, []), undefined);
+});
+
+test('F3: C16 lets through a sentence opened by a question closed, by a card declaring it, or by the reserve returning', () => {
+  assert.deepEqual(only(check(mutated((s) => { s.model.questions[0].open = false; })), 'C16'), []);
+  assert.deepEqual(only(check(mutated((s) => { s.lessons[1].sets.push({ id: 'la-kotara', forms: [{ id: 'la-kotara', ar: 'la kotāra', en: 'she is sleepy', source: { slide: 12 }, made: 'p1-1/main(person=la,state=kotar)' }] }); })), 'C16'), []);
+  assert.deepEqual(only(check(mutated((s) => { s.model.reserveReturned = '2026-12-20'; })), 'C16'), []);
+});

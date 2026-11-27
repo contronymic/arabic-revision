@@ -177,3 +177,21 @@ test('SR4: index entries naming a path, a folder or an address are skipped and n
   assert.deepEqual(files.map((f) => f.file), ['lesson-01.json']);
   assert.equal(problems.length, 4);
 });
+
+test('F5: "as" in a slot nothing agrees with by agr is refused', () => {
+  const { model } = mutated((s) => { const fill = pattern(s.model, 'p2-1').slots[0].fill; fill[0] = { ...fill[0], as: 'm' }; fill.splice(1, 0, { ref: 'mo', as: 'f', lesson: 'lesson-02', shown: null }); });
+  assert.ok(lenient(model).skipPatterns.has('p2-1'));
+  assert.equal(strict(model).ok, false);
+});
+
+test('F6: a word with no agreement where a slot agrees by agr, a shape without its agreeing slot\'s target, an agree on a slot of patterns', () => {
+  assert.equal(strict(mutated((s) => { pattern(s.model, 'p1-1').slots[0].fill.splice(0, 2, { ref: 'mo', lesson: 'lesson-01', shown: '2026-11-05' }); }).model).ok, false);
+  assert.equal(strict(mutated((s) => { pattern(s.model, 'p1-1').shapes.push({ id: 'bare', lesson: 'lesson-02', shown: null, parts: [{ slot: 'state' }], en: { say: '{state}.' } }); }).model).ok, false);
+  assert.equal(strict(mutated((s) => { const p = pattern(s.model, 'p2-3'); p.slots.push({ id: 'st', agree: { with: 's', by: 'agr' }, fill: [{ ref: 'zibul', lesson: 'lesson-02', shown: null }] }); p.shapes[0].parts.push({ slot: 'st' }); }).model).ok, false);
+});
+
+test('F8: a wrong-typed ref skips its pattern and never throws', () => {
+  const { model } = mutated((s) => { pattern(s.model, 'p2-2').slots[0].fill[0] = { ref: 5, as: 'm', lesson: 'lesson-02', shown: null }; });
+  assert.deepEqual([...lenient(model).skipPatterns], ['p2-2']);
+  assert.equal(strict(model).ok, false);
+});

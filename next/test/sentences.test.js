@@ -201,3 +201,9 @@ test('SR6: an error inside one pattern\'s expansion skips that pattern alone', (
   assert.ok(problems.some((p) => p.includes('p2-1')));
   assert.ok(byPattern.get('p2-2').length > 0);
 });
+
+test('F11: a map with two pairs from one value honours both', () => {
+  const keys = all(mutated((s) => { pattern(s.model, 'p1-3').maps[0].pairs.push(['vu', 'vu']); }).model).map((x) => x.key);
+  assert.ok(keys.includes('p1-3/yes(q=p1-1/main(person=vu,state=zibul),yes=p1-1/main(person=nu,state=zibul))'));
+  assert.ok(keys.includes('p1-3/yes(q=p1-1/main(person=vu,state=zibul),yes=p1-1/main(person=vu,state=zibul))'));
+});

@@ -6,6 +6,29 @@ import { checkModel, checkLesson, checkIndex, explainRefs } from '../js/shape.js
 import { expandModel, join } from '../js/sentences.js';
 import { gateContext, heldBy } from '../js/gates.js';
 import { CAPS } from '../js/schema.js';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join as joinPath } from 'node:path';
+
+// A folder of lesson files: { index, model, lessons, texts }, or null if it holds no index.
+export function readFolder(dir) {
+  if (!existsSync(joinPath(dir, 'index.json'))) return null;
+  const texts = {};
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) texts[f] = readFileSync(joinPath(dir, f), 'utf8');
+  const index = JSON.parse(texts['index.json']);
+  const lessons = index.lessons.map((l) => JSON.parse(texts[l.file]));
+  return { index, model: texts['model.json'] === undefined ? undefined : JSON.parse(texts['model.json']), lessons, texts };
+}
+
+// The copy being replaced, from the saved-copy path: { model, lessons }; null for a first publish
+// (an empty folder, and nothing of next/lessons/ tracked yet); undefined, so that C4, C10 and C16
+// fail, for no path, an empty one, a missing folder, or a folder that holds no lessons.
+export function previousFrom(path, trackedFiles) {
+  if (typeof path !== 'string' || path === '' || !existsSync(path) || !statSync(path).isDirectory()) return undefined;
+  const saved = readFolder(path);
+  if (saved !== null) return saved.model === undefined ? undefined : { model: saved.model, lessons: saved.lessons };
+  const nothingLive = !trackedFiles.some((f) => f.startsWith('next/lessons/'));
+  return readdirSync(path).length === 0 && nothingLive ? null : undefined;
+}
 
 // The course's letters, as v1's (test/lesson-rules.js, ALLOWED_AR); a test keeps the two equal,
 // since every phrase is published to both copies.
@@ -97,6 +120,18 @@ export function runChecks({ model, lessons, index, v1, previous, texts = {}, tra
   if (ex === null) { add('C1', 'The model\'s frame fails, so no sentence can be checked.'); return out; }
   for (const p of ex.problems) add(/more than|would pass/.test(p) ? 'C11' : 'C1', p);
   const sentences = [...ex.byPattern.values()].flat();
+  // What the model makes with nothing withdrawn: a withdrawal takes a sentence out of practice,
+  // never out of the record, so the reserve, the met list, a card's made and a slide's example
+  // may still name it (content-model §6.3, F35).
+  const unwithdrawn = structuredClone(model);
+  for (const p of unwithdrawn.patterns ?? []) {
+    for (const sl of p.slots ?? []) for (const e of sl.fill ?? []) delete e.withdrawn;
+    for (const sh of p.shapes ?? []) { delete sh.withdrawn; for (const part of sh.parts ?? []) for (const a of part.alt ?? []) delete a.withdrawn; }
+  }
+  const everEx = expanded(unwithdrawn) ?? ex;
+  const ever = [...everEx.byPattern.values()].flat();
+  const everKeys = new Set(ever.map((s) => s.key));
+  const everWays = new Map(ever.map((s) => [s.key, allWays(s, model.vowels)]));
   const keys = new Set(sentences.map((s) => s.key));
   const ways = new Map(sentences.map((s) => [s.key, allWays(s, model.vowels)]));
   const phrases = phrasesOf(lessons);
@@ -147,8 +182,8 @@ export function runChecks({ model, lessons, index, v1, previous, texts = {}, tra
         for (const part of sh.parts ?? []) for (const a of part.alt ?? []) if (a.lesson === undefined || !Object.hasOwn(a, 'shown')) add('C3', `Pattern ${p.id}, shape ${sh.id}: an alternative with no lesson or no shown.`);
       }
     }
-    for (const r of model.reserve ?? []) if (!keys.has(r.id)) add('C3', `The reserve holds "${r.id}", which no pattern makes.`);
-    for (const m of model.met ?? []) if (!keys.has(m.id)) add('C3', `The met list holds "${m.id}", which no pattern makes.`);
+    for (const r of model.reserve ?? []) if (!everKeys.has(r.id)) add('C3', `The reserve holds "${r.id}", which no pattern makes.`);
+    for (const m of model.met ?? []) if (!everKeys.has(m.id)) add('C3', `The met list holds "${m.id}", which no pattern makes.`);
   });
 
   guarded('C4', () => {
@@ -213,22 +248,22 @@ export function runChecks({ model, lessons, index, v1, previous, texts = {}, tra
     for (const s of sentences) for (const w of ways.get(s.key)) byAr.set(w.ar, [...(byAr.get(w.ar) ?? []), s.key]);
     for (const p of phrases) {
       if (p.made !== undefined) {
-        if (!keys.has(p.made)) add('C7', `Card ${p.id} says it is ${p.made}, which no pattern makes.`);
-        else if (!ways.get(p.made).some((w) => w.ar === p.ar)) add('C7', `Card ${p.id} says it is ${p.made}, which the engine spells "${ways.get(p.made)[0].ar}", not "${p.ar}".`);
+        if (!everKeys.has(p.made)) add('C7', `Card ${p.id} says it is ${p.made}, which no pattern makes.`);
+        else if (!everWays.get(p.made).some((w) => w.ar === p.ar)) add('C7', `Card ${p.id} says it is ${p.made}, which the engine spells "${everWays.get(p.made)[0].ar}", not "${p.ar}".`);
       }
-      if (p.notMade !== undefined && !keys.has(p.notMade)) add('C7', `Card ${p.id} says it is not ${p.notMade}, which no pattern makes.`);
+      if (p.notMade !== undefined && !everKeys.has(p.notMade)) add('C7', `Card ${p.id} says it is not ${p.notMade}, which no pattern makes.`);
       for (const k of new Set(byAr.get(p.ar) ?? [])) if (p.made !== k && p.notMade !== k) add('C7', `Card ${p.id} spells "${p.ar}", as ${k} is spelt, and does not say whether it is that sentence.`);
     }
   });
 
   guarded('C8', () => {
     for (const p of patterns) {
-      const own = ex.byPattern.get(p.id) ?? [];
+      const own = everEx.byPattern.get(p.id) ?? [];
       for (const e of p.examples ?? []) {
         const ph = phraseById.get(e.phrase);
         if (!ph) continue;
         const t = matchTokens(ph.ar);
-        const ok = own.some((s) => ways.get(s.key).some((w) => { const st = matchTokens(w.ar); return holdsRun(st, t) || holdsRun(t, st); }));
+        const ok = own.some((s) => everWays.get(s.key).some((w) => { const st = matchTokens(w.ar); return holdsRun(st, t) || holdsRun(t, st); }));
         if (!ok) add('C8', `Pattern ${p.id}: its example ${e.phrase} ("${ph.ar}", slide ${e.slide}) is not a sentence it makes, nor part of one, nor holds one.`);
       }
     }
@@ -326,7 +361,9 @@ export function runChecks({ model, lessons, index, v1, previous, texts = {}, tra
       if (heldBy(s, ctx) !== null || passedBefore.has(s.key)) continue;
       const dateSet = s.rests.some((r) => restShown(previous.model, r) === null && restShown(model, r) !== null);
       const seenNow = s.patterns.some((pid) => stateNow(prevPattern.get(pid)) !== 'teacher-seen');
-      if (!dateSet && !seenNow) add('C16', `${s.key} ("${s.ar}") is newly open to the class, and this publish sets no date or teacher-seen state it rests on.`);
+      const closedNow = [...s.opens].some((n) => (ctxBefore === null || ctxBefore.register.get(n) !== false) && ctx.register.get(n) === false);
+      const freedNow = ctxBefore !== null && [s.key, ...s.carries].some((k) => ctxBefore.reserve.has(k) && !ctx.reserve.has(k));
+      if (!dateSet && !seenNow && !closedNow && !freedNow) add('C16', `${s.key} ("${s.ar}") is newly open to the class, and this publish sets no date or teacher-seen state it rests on.`);
     }
   });
 

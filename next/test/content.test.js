@@ -264,3 +264,9 @@ test('R47: a spelling corrected in its word moves no identity; a phrase declarin
   const declared = select(await load(mutated((s2) => { s2.lessons[1].sets.push({ id: 'tu-zibul', forms: [{ id: 'tu-zibul', ar: 'tu zibul', en: 'you are glad (to a man)', source: { slide: 12 }, made: 'p1-1/main(person=tu,state=zibul)' }] }); })), { gate: 'founder' });
   assert.equal(declared.sentences.find((x) => x.key === 'p1-1/main(person=tu,state=zibul)').phraseId, 'tu-zibul');
 });
+
+test('F10: an explanation naming a form that rests on an open question is not shown', async () => {
+  const view = select(await load(mutated((s) => { pattern(s.model, 'p2-1').explain.line = 'As in {dar.3f}.'; })), { gate: 'founder' });
+  assert.ok(!view.patterns.some((p) => p.id === 'p2-1'));
+  assert.ok(view.patterns.some((p) => p.id === 'p2-2'), 'the control');
+});

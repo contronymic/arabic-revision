@@ -6,7 +6,7 @@
 import { flatten, describeForm, englishAnswer } from './lessons.js';
 import { checkIndex, checkLesson, checkModel, explainRefs } from './shape.js';
 import { expandModel } from './sentences.js';
-import { gateContext, heldBy, waysFor, patternShown } from './gates.js';
+import { gateContext, heldBy, waysFor, patternShown, isOpen } from './gates.js';
 import { tilesFor, wrongMeaningsFor, whoText } from './board.js';
 import { CAPS } from './schema.js';
 
@@ -104,8 +104,8 @@ export function select(content, options = {}) {
 
   for (const p of patterns.values()) {
     if (!content.byPattern.has(p.id) || !patternShown(ctx, p.id) || !asked.has(p.lesson)) continue;
-    const explained = explain(p, words, allPhrases);
-    if (explained === null) view.problems.push(`Pattern "${p.id}": its explanation names a phrase that is not loaded.`);
+    const explained = explain(p, words, allPhrases, ctx);
+    if (explained === null) view.problems.push(`Pattern "${p.id}": its explanation names a phrase that is not loaded, or a form waiting on a question.`);
     else view.patterns.push(explained);
   }
 
@@ -141,13 +141,14 @@ export function select(content, options = {}) {
 
 // A pattern's explanation with its Arabic filled in from the data, or null if it names a
 // phrase that is not loaded. A taken-apart phrase that is not loaded is left out alone.
-function explain(p, words, phrases) {
+function explain(p, words, phrases, ctx) {
+  const held = (w, f) => [...(w.open ?? []), ...(f.open ?? [])].some((n) => isOpen(ctx, n));
   const fill = (text) => {
     let out = text;
     for (const r of explainRefs(text)) {
       let ar;
       if (r.phrase !== undefined) { const ph = phrases.get(r.phrase); if (!ph) return null; ar = ph.ar; }
-      else ar = words.get(r.word).forms[r.key].ar;
+      else { const w = words.get(r.word); const f = w.forms[r.key]; if (held(w, f)) return null; ar = f.ar; }
       out = out.replace(r.text, () => ar);
     }
     return out;
@@ -160,7 +161,8 @@ function explain(p, words, phrases) {
   if (more !== undefined) out.more = more;
   out.slips = slips;
   const apart = p.explain.apart;
-  if (apart && phrases.has(apart.phrase)) {
+  const pieceHeld = (piece) => { const [wid, key] = piece.ref.split('.'); return held(words.get(wid), words.get(wid).forms[key]); };
+  if (apart && phrases.has(apart.phrase) && !apart.pieces.some(pieceHeld)) {
     const ph = phrases.get(apart.phrase);
     out.apart = { phraseId: ph.id, ar: ph.ar, en: ph.en,
       pieces: apart.pieces.map((piece) => { const [wid, key] = piece.ref.split('.'); return { ar: words.get(wid).forms[key].ar, en: piece.en }; }) };

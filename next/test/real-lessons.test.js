@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join as joinPath } from 'node:path';
-import { runChecks } from './checks.js';
+import { runChecks, previousFrom } from './checks.js';
 import { loadContent, select, tiles, wrongMeanings } from '../js/content.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -30,10 +30,8 @@ if (live === null) {
   test('no first-version lessons yet, so nothing to check', { skip: 'next/lessons/ holds no index.json' }, () => {});
 } else {
   const v1 = readFolder(joinPath(root, 'lessons'));
-  const savedPath = process.env.SAVED_COPY;
-  const saved = savedPath === undefined ? undefined : readFolder(savedPath);
-  const previous = saved === undefined ? undefined : saved === null ? null : { model: saved.model, lessons: saved.lessons };
   const trackedFiles = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const previous = previousFrom(process.env.SAVED_COPY, trackedFiles);
   const problems = runChecks({ model: live.model, lessons: live.lessons, index: live.index, v1, previous, texts: live.texts, trackedFiles });
 
   for (const label of LABELS) {

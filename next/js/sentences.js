@@ -71,8 +71,7 @@ function ruleHolds(rule, kind, chosen, maps) {
   if (a === undefined || b === undefined) return false;
   if (kind === 'differ') return wordOf(a) !== wordOf(b);
   if (rule.map === undefined) return a === b;
-  const pair = maps.get(rule.map).find((p) => p[0] === b);
-  return pair !== undefined && pair[1] === a;
+  return maps.get(rule.map).some((p) => p[0] === b && p[1] === a);
 }
 
 // Expands every pattern not skipped. Returns { byPattern: Map id → [sentence], problems }.
