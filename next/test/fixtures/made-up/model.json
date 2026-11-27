@@ -1,0 +1,211 @@
+{
+  "format": 1,
+  "vowels": ["a", "e", "i", "o", "u", "ā", "ē", "ī", "ō", "ū"],
+  "questions": [
+    { "n": 1, "open": true, "text": "Is garib said like the other states?" },
+    { "n": 2, "open": true },
+    { "n": 3, "open": false }
+  ],
+  "words": [
+    { "id": "mo", "lesson": "lesson-01", "pers": "1s", "forms": { "base": { "ar": "mo", "lesson": "lesson-01" } }, "en": { "base": "I", "be": "am" } },
+    { "id": "tu", "lesson": "lesson-01", "agr": "m", "pers": "2m", "forms": { "base": { "ar": "tu", "lesson": "lesson-01" } }, "en": { "base": "you", "be": "are", "who": "to a man" } },
+    { "id": "ti", "lesson": "lesson-01", "agr": "f", "pers": "2f", "forms": { "base": { "ar": "ti", "lesson": "lesson-01" } }, "en": { "base": "you", "be": "are", "who": "to a woman" } },
+    { "id": "lo", "lesson": "lesson-01", "agr": "m", "pers": "3m", "forms": { "base": { "ar": "lo", "lesson": "lesson-01" } }, "en": { "base": "he", "be": "is" } },
+    { "id": "la", "lesson": "lesson-01", "agr": "f", "pers": "3f", "forms": { "base": { "ar": "la", "lesson": "lesson-01" } }, "en": { "base": "she", "be": "is" } },
+    { "id": "nu", "lesson": "lesson-01", "agr": "pl", "pers": "1p", "forms": { "base": { "ar": "nu", "lesson": "lesson-01" } }, "en": { "base": "we", "be": "are" } },
+    { "id": "vu", "lesson": "lesson-01", "agr": "pl", "pers": "2p", "forms": { "base": { "ar": "vu", "lesson": "lesson-01" } }, "en": { "base": "you", "be": "are", "who": "to a group" } },
+    { "id": "zibul", "lesson": "lesson-01", "forms": { "m": { "ar": "zibul", "lesson": "lesson-01" }, "f": { "ar": "zibula", "lesson": "lesson-01" }, "pl": { "ar": "zibulīn", "lesson": "lesson-01" } }, "en": { "base": "glad" } },
+    { "id": "kotar", "lesson": "lesson-01", "forms": { "m": { "ar": "kotār", "lesson": "lesson-01" }, "f": { "ar": "kotāra", "lesson": "lesson-01" }, "pl": { "ar": "kotārīn", "lesson": "lesson-02" } }, "en": { "base": "sleepy" } },
+    { "id": "hamid", "lesson": "lesson-02", "forms": { "m": { "ar": "ḥamid", "lesson": "lesson-02" }, "f": { "ar": "ḥamda", "lesson": "lesson-02" }, "pl": { "ar": "ḥamdīn", "lesson": "lesson-02" } }, "en": { "base": "cold" } },
+    { "id": "garib", "lesson": "lesson-01", "open": [1], "forms": { "m": { "ar": "ġarib", "lesson": "lesson-01" }, "f": { "ar": "ġariba", "lesson": "lesson-01" }, "pl": { "ar": "ġaribīn", "lesson": "lesson-01" } }, "en": { "base": "lost" } },
+    { "id": "faful", "lesson": "lesson-01", "was": { "m": ["fafool"] }, "forms": { "m": { "ar": "fafūl", "lesson": "lesson-01" }, "f": { "ar": "fafūla", "lesson": "lesson-01" }, "pl": { "ar": "fafūlīn", "lesson": "lesson-01" } }, "en": { "base": "full" } },
+    { "id": "bus", "lesson": "lesson-01", "forms": { "base": { "ar": "buš", "lesson": "lesson-01" } }, "en": { "base": "not" } },
+    { "id": "tab", "lesson": "lesson-01", "forms": { "base": { "ar": "ṭab", "lesson": "lesson-01" } }, "en": { "base": "yes" } },
+    { "id": "tawa", "lesson": "lesson-02", "forms": { "base": { "ar": "ṭawa", "lesson": "lesson-02" } }, "en": { "base": "yes" } },
+    { "id": "naf", "lesson": "lesson-01", "forms": { "base": { "ar": "naf", "lesson": "lesson-01" } }, "en": { "base": "no" } },
+    { "id": "u", "lesson": "lesson-01", "forms": { "base": { "ar": "u-", "lesson": "lesson-01" } }, "en": { "base": "and" } },
+    { "id": "wo", "lesson": "lesson-02", "forms": { "base": { "ar": "wo", "lesson": "lesson-02" } }, "en": { "base": "and" } },
+    { "id": "kamo", "lesson": "lesson-02", "forms": { "base": { "ar": "kamo", "lesson": "lesson-02" } }, "en": { "base": "too" } },
+    { "id": "bi", "lesson": "lesson-02", "forms": { "base": { "ar": "bi", "lesson": "lesson-02" } }, "en": { "base": "at" } },
+    { "id": "dar", "lesson": "lesson-01", "forms": { "base": { "ar": "dār", "lesson": "lesson-01" }, "def": { "ar": "il-dār", "afterVowel": "l-dār", "lesson": "lesson-02" }, "1s": { "ar": "dāri", "lesson": "lesson-01" }, "3f": { "ar": "dārha", "lesson": "lesson-02", "open": [2] } }, "en": { "base": "hut", "a": "a hut" } },
+    { "id": "kum", "lesson": "lesson-02", "forms": { "base": { "ar": "kum", "lesson": "lesson-02" }, "def": { "ar": "il-kum", "afterVowel": "l-kum", "lesson": "lesson-02" } }, "en": { "base": "cup", "a": "a cup" } },
+    { "id": "gab", "lesson": "lesson-02", "forms": { "1s": { "ar": "gabi", "lesson": "lesson-02" }, "2m": { "ar": "gabak", "lesson": "lesson-02" }, "2f": { "ar": "gabek", "lesson": "lesson-02" }, "3m": { "ar": "gabo", "lesson": "lesson-02" }, "3f": { "ar": "gabha", "lesson": "lesson-02" }, "1p": { "ar": "gabna", "lesson": "lesson-03" }, "2p": { "ar": "gabkum", "lesson": "lesson-02" } }, "en": { "base": "with" } }
+  ],
+  "patterns": [
+    {
+      "id": "p1-1", "lesson": "lesson-01", "name": "Saying how someone is",
+      "states": [ { "is": "drafted", "on": "2026-11-01" }, { "is": "founder-checked", "on": "2026-11-02" }, { "is": "teacher-seen", "on": "2026-11-05" } ],
+      "slots": [
+        { "id": "person", "fill": [
+          { "ref": "mo", "as": "m", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "mo", "as": "f", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "tu", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "ti", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "lo", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "la", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "nu", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "vu", "lesson": "lesson-01", "shown": "2026-11-05" } ] },
+        { "id": "state", "agree": { "with": "person", "by": "agr" }, "fill": [
+          { "ref": "zibul", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "kotar", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "garib", "lesson": "lesson-01", "shown": "2026-11-05" },
+          { "ref": "faful", "lesson": "lesson-01", "shown": "2026-11-05", "withdrawn": "2026-11-10" },
+          { "ref": "hamid", "lesson": "lesson-02", "shown": null },
+          { "ref": "kotar", "lesson": "lesson-02", "shown": null } ] }
+      ],
+      "shapes": [
+        { "id": "main", "lesson": "lesson-01", "shown": "2026-11-05", "parts": [ { "slot": "person" }, { "slot": "state" } ],
+          "en": { "say": "{person} {person.be} {state}.", "ask": "{person.be} {person} {state}?" } }
+      ],
+      "examples": [ { "phrase": "lo-kotar", "slide": 3 }, { "phrase": "mo-zibul", "slide": 3 } ],
+      "explain": {
+        "line": "The state takes the person's form: {zibul.m}, {zibul.f}, {zibul.pl}.",
+        "more": "No word for am, is or are, as in {phrase:lo-kotar}.",
+        "slips": [ "Saying {zibul.m} of a woman." ],
+        "apart": { "phrase": "lo-kotar", "pieces": [ { "ref": "lo.base", "en": "he" }, { "ref": "kotar.m", "en": "sleepy" } ] }
+      }
+    },
+    {
+      "id": "p1-2", "lesson": "lesson-01", "name": "Saying not",
+      "states": [ { "is": "drafted", "on": "2026-11-01" }, { "is": "founder-checked", "on": "2026-11-02" } ],
+      "slots": [
+        { "id": "person", "fill": [
+          { "ref": "mo", "as": "m", "lesson": "lesson-01", "shown": null },
+          { "ref": "mo", "as": "f", "lesson": "lesson-01", "shown": null },
+          { "ref": "tu", "lesson": "lesson-01", "shown": null },
+          { "ref": "ti", "lesson": "lesson-01", "shown": null },
+          { "ref": "lo", "lesson": "lesson-01", "shown": null },
+          { "ref": "la", "lesson": "lesson-01", "shown": null },
+          { "ref": "nu", "lesson": "lesson-01", "shown": null },
+          { "ref": "vu", "lesson": "lesson-01", "shown": null } ] },
+        { "id": "state", "agree": { "with": "person", "by": "agr" }, "fill": [
+          { "ref": "zibul", "lesson": "lesson-01", "shown": null },
+          { "ref": "kotar", "lesson": "lesson-01", "shown": null } ] }
+      ],
+      "shapes": [
+        { "id": "main", "lesson": "lesson-01", "shown": null, "parts": [ { "slot": "person" }, { "word": "bus" }, { "slot": "state" } ],
+          "en": { "say": "{person} {person.be} not {state}." } },
+        { "id": "front", "lesson": "lesson-02", "shown": null, "parts": [ { "word": "bus" }, { "slot": "person" }, { "slot": "state" } ],
+          "en": { "say": "not {person}: {state}." } }
+      ],
+      "examples": [],
+      "explain": { "line": "Put {bus.base} before the state." }
+    },
+    {
+      "id": "p1-3", "lesson": "lesson-01", "name": "Asking yes or no, and answering",
+      "states": [ { "is": "drafted", "on": "2026-11-01" }, { "is": "founder-checked", "on": "2026-11-02" } ],
+      "slots": [
+        { "id": "q", "fill": [ { "pattern": "p1-1", "where": [ { "slot": "person", "in": ["tu", "ti", "vu", "lo"] } ], "lesson": "lesson-01", "shown": null } ] },
+        { "id": "yes", "fill": [ { "pattern": "p1-1", "lesson": "lesson-01", "shown": null } ] },
+        { "id": "no", "fill": [ { "pattern": "p1-2", "lesson": "lesson-01", "shown": null } ] }
+      ],
+      "maps": [ { "id": "answer", "pairs": [ ["tu", "mo:m"], ["ti", "mo:f"], ["vu", "nu"], ["lo", "lo"] ] } ],
+      "match": [
+        { "a": "yes.person", "b": "q.person", "map": "answer" },
+        { "a": "yes.state", "b": "q.state" },
+        { "a": "no.person", "b": "q.person", "map": "answer" },
+        { "a": "no.state", "b": "q.state" }
+      ],
+      "shapes": [
+        { "id": "yes", "lesson": "lesson-01", "shown": null,
+          "parts": [ { "slot": "q" }, { "punct": "?" }, { "punct": "→" },
+            { "word": "tab", "alt": [ { "word": "tawa", "lesson": "lesson-02", "shown": null, "by": "teacher" } ] },
+            { "punct": "," }, { "slot": "yes" } ],
+          "en": { "say": "{q:ask} — Yes, {yes}." } },
+        { "id": "no", "lesson": "lesson-01", "shown": null,
+          "parts": [ { "slot": "q" }, { "punct": "?" }, { "punct": "→" }, { "word": "naf" }, { "punct": "," }, { "slot": "no" } ],
+          "en": { "say": "{q:ask} — No, {no}." } }
+      ],
+      "examples": [ { "phrase": "tu-zibul-q", "slide": 4 }, { "phrase": "tab-mo-zibul", "slide": 4 } ],
+      "explain": { "line": "Ask with the voice; answer {tab.base} or {naf.base}." }
+    },
+    {
+      "id": "p1-4", "lesson": "lesson-01", "name": "Asking back",
+      "states": [ { "is": "drafted", "on": "2026-11-01" }, { "is": "founder-checked", "on": "2026-11-02" } ],
+      "slots": [
+        { "id": "s", "fill": [ { "pattern": "p1-1", "where": [ { "slot": "person", "in": ["mo:m", "mo:f"] } ], "lesson": "lesson-01", "shown": null } ] },
+        { "id": "you", "fill": [
+          { "ref": "tu", "lesson": "lesson-01", "shown": null },
+          { "ref": "ti", "lesson": "lesson-01", "shown": null },
+          { "ref": "vu", "lesson": "lesson-01", "shown": null } ] }
+      ],
+      "shapes": [
+        { "id": "main", "lesson": "lesson-01", "shown": null,
+          "parts": [ { "slot": "s" }, { "punct": "," },
+            { "word": "u", "alt": [ { "word": "wo", "lesson": "lesson-02", "shown": null, "by": "founder" } ] },
+            { "slot": "you" }, { "punct": "?" } ],
+          "en": { "say": "{s}, and {you}?" } }
+      ],
+      "examples": [],
+      "explain": { "line": "Say how you are, then {u.base} and the person." }
+    },
+    {
+      "id": "p2-1", "lesson": "lesson-02", "name": "Saying who has something with them",
+      "states": [ { "is": "drafted", "on": "2026-11-08" }, { "is": "founder-checked", "on": "2026-11-09" } ],
+      "slots": [
+        { "id": "person", "fill": [
+          { "ref": "mo", "lesson": "lesson-02", "shown": null },
+          { "ref": "tu", "lesson": "lesson-02", "shown": null },
+          { "ref": "ti", "lesson": "lesson-02", "shown": null },
+          { "ref": "lo", "lesson": "lesson-02", "shown": null },
+          { "ref": "la", "lesson": "lesson-02", "shown": null },
+          { "ref": "nu", "lesson": "lesson-02", "shown": null },
+          { "ref": "vu", "lesson": "lesson-02", "shown": null } ] },
+        { "id": "with", "agree": { "with": "person", "by": "pers" }, "fill": [ { "ref": "gab", "lesson": "lesson-02", "shown": null } ] },
+        { "id": "thing", "fill": [
+          { "ref": "dar", "lesson": "lesson-02", "shown": null },
+          { "ref": "kum", "lesson": "lesson-02", "shown": null, "open": [2] } ] }
+      ],
+      "shapes": [
+        { "id": "main", "lesson": "lesson-02", "shown": null, "parts": [ { "slot": "person" }, { "slot": "with" }, { "slot": "thing" } ],
+          "en": { "say": "{person} {person.be} with {thing.a}." } }
+      ],
+      "examples": [],
+      "explain": { "line": "{gab.1s} takes the person's ending." }
+    },
+    {
+      "id": "p2-2", "lesson": "lesson-02", "name": "At the place",
+      "states": [ { "is": "drafted", "on": "2026-11-08" }, { "is": "founder-checked", "on": "2026-11-09" } ],
+      "slots": [
+        { "id": "place", "form": "def", "fill": [
+          { "ref": "dar", "lesson": "lesson-02", "shown": null },
+          { "ref": "kum", "lesson": "lesson-02", "shown": null } ] }
+      ],
+      "shapes": [
+        { "id": "main", "lesson": "lesson-02", "shown": null, "parts": [ { "word": "bi" }, { "slot": "place" } ], "en": { "say": "at the {place}." } }
+      ],
+      "examples": [ { "phrase": "bi-l-dar", "slide": 11 } ],
+      "explain": { "line": "After a vowel, the i of {dar.def} drops: {phrase:bi-l-dar}." }
+    },
+    {
+      "id": "p2-3", "lesson": "lesson-02", "name": "Too",
+      "states": [ { "is": "drafted", "on": "2026-11-08" }, { "is": "founder-checked", "on": "2026-11-09" } ],
+      "slots": [ { "id": "s", "fill": [ { "pattern": "p1-1", "lesson": "lesson-02", "shown": null } ] } ],
+      "shapes": [ { "id": "main", "lesson": "lesson-02", "shown": null, "parts": [ { "slot": "s" }, { "word": "kamo" } ], "en": { "say": "{s} too." } } ],
+      "examples": [],
+      "explain": { "line": "Add {kamo.base} at the end." }
+    },
+    {
+      "id": "p2-4", "lesson": "lesson-02", "name": "Not this, but that",
+      "states": [ { "is": "drafted", "on": "2026-11-08" } ],
+      "slots": [
+        { "id": "not", "fill": [ { "pattern": "p1-2", "lesson": "lesson-02", "shown": null } ] },
+        { "id": "but", "fill": [ { "pattern": "p1-1", "lesson": "lesson-02", "shown": null } ] }
+      ],
+      "match": [ { "a": "not.person", "b": "but.person" } ],
+      "differ": [ { "a": "not.state", "b": "but.state" } ],
+      "shapes": [
+        { "id": "main", "lesson": "lesson-02", "shown": null, "parts": [ { "word": "naf" }, { "punct": "," }, { "slot": "not" }, { "punct": "," }, { "slot": "but" } ],
+          "en": { "say": "no, {not}, {but}." } }
+      ],
+      "examples": [],
+      "explain": { "line": "{naf.base}, then what is not, then what is." }
+    }
+  ],
+  "reserve": [
+    { "id": "p1-1/main(person=la,state=kotar)", "lesson": "lesson-01", "on": "2026-11-02" },
+    { "id": "p1-1/main(person=lo,state=zibul)", "lesson": "lesson-01", "on": "2026-11-02" }
+  ],
+  "reserveReturned": null,
+  "met": [ { "id": "p1-1/main(person=tu,state=zibul)", "where": "made-up baseline, sentence 1" } ]
+}

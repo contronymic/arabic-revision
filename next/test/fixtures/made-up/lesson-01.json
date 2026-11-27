@@ -1,0 +1,18 @@
+{
+  "id": "lesson-01",
+  "title": "Lesson 1",
+  "summary": "Made-up words for the tests.",
+  "sets": [
+    { "id": "salu", "forms": [
+      { "id": "salu", "ar": "salu", "en": "hello", "source": { "slide": 1 } } ] },
+    { "id": "mo-zibul", "forms": [
+      { "id": "mo-zibul", "ar": "mo zibul", "en": "I am glad (said by a man)", "source": { "slide": 3 }, "made": "p1-1/main(person=mo:m,state=zibul)" },
+      { "id": "mo-zibula", "ar": "mo zibula", "en": "I am glad (said by a woman)", "source": { "slide": 3 }, "made": "p1-1/main(person=mo:f,state=zibul)" } ] },
+    { "id": "lo-kotar", "forms": [
+      { "id": "lo-kotar", "ar": "lo kotār", "en": "he is sleepy", "source": { "slide": 3 }, "made": "p1-1/main(person=lo,state=kotar)" } ] },
+    { "id": "tu-zibul-q", "reply": "tab-mo-zibul", "forms": [
+      { "id": "tu-zibul-q", "ar": "tu zibul?", "en": "are you glad? (to a man)", "source": { "slide": 4 } } ] },
+    { "id": "tab-mo-zibul", "forms": [
+      { "id": "tab-mo-zibul", "ar": "ṭab, mo zibul", "en": "yes, I am glad", "source": { "classNote": true } } ] }
+  ]
+}

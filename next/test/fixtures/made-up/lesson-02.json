@@ -1,0 +1,12 @@
+{
+  "id": "lesson-02",
+  "title": "Lesson 2",
+  "sets": [
+    { "id": "kamo", "forms": [
+      { "id": "kamo", "ar": "kamo", "en": "too", "source": { "slide": 10 } } ] },
+    { "id": "lo-zibul", "forms": [
+      { "id": "lo-zibul", "ar": "lo zibul", "en": "he is glad", "source": { "builder": true }, "made": "p1-1/main(person=lo,state=zibul)" } ] },
+    { "id": "bi-l-dar", "forms": [
+      { "id": "bi-l-dar", "ar": "bi l-dār", "en": "at the hut", "source": { "slide": 11 }, "made": "p2-2/main(place=dar)" } ] }
+  ]
+}
