@@ -1,0 +1,10 @@
+{ "v": 1, "a": [
+  { "k": "p1-1/main(person=ana:m,state=taban)", "p": ["p1-1"], "s": "lesson-01", "t": "build", "d": "2026-11-28", "m": "right", "r": false, "f": true },
+  { "k": "p1-1/main(person=hiyye,state=mashghul)", "p": ["p1-1"], "s": "lesson-01", "t": "build", "d": "2026-11-28", "m": "notyet", "r": true, "f": false },
+  { "k": "p1-3/yes(q=p1-1/main(person=intu,state=taban),yes=p1-1/main(person=nihna,state=taban))", "p": ["p1-3", "p1-1"], "s": "lesson-01", "t": "build", "d": "2026-11-28", "m": "differently", "r": false },
+  { "k": "p1-1/main(person=huwwe,state=taban)", "p": ["p1-1"], "s": "mixed", "t": "build", "d": "2026-11-29", "m": "right", "r": false },
+  { "k": "p1-1/main(person=humme,state=taban)", "p": ["p1-1"], "s": "mixed", "t": "build", "d": "2026-11-29", "m": "notyet", "r": true },
+  { "k": "p1-1/main(person=inti,state=mashghul)", "p": ["p1-1"], "s": "lesson-01", "t": "understand", "d": "2026-11-29", "m": "right", "r": false },
+  { "k": "p1-1/main(person=intu,state=mashghul)", "p": ["p1-1"], "s": "mixed", "t": "understand", "d": "2026-11-30", "m": "notyet", "r": false },
+  { "k": "p1-1/main(person=ana:f,state=taban)", "p": ["p1-1"], "s": "lesson-01", "t": "understand", "d": "2026-11-30", "m": "notyet", "r": true, "g": true }
+] }
