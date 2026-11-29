@@ -1,0 +1,83 @@
+{
+  "id": "lesson-03",
+  "title": "Lesson 3",
+  "summary": "Numbers 0 to 12, what is the time?, how many?, but...",
+  "sets": [
+    { "id": "sifer", "forms": [
+      {"id": "sifer", "ar": "sifer", "en": "zero"} ] },
+    { "id": "wahad", "forms": [
+      {"id": "wahad", "ar": "wāḥad", "en": "one (m)"},
+      {"id": "wahde", "ar": "waḥde", "en": "one (f)"} ] },
+    { "id": "tnen", "forms": [
+      {"id": "tnen", "ar": "tnēn", "en": "two (m)"},
+      {"id": "tinten", "ar": "tintēn", "en": "two (f)"} ] },
+    { "id": "tlate", "forms": [
+      {"id": "tlate", "ar": "tlāte", "en": "three"} ] },
+    { "id": "arbaa", "forms": [
+      {"id": "arbaa", "ar": "arbaعa", "en": "four"} ] },
+    { "id": "khamse", "forms": [
+      {"id": "khamse", "ar": "kḥamse", "en": "five"} ] },
+    { "id": "sitte", "forms": [
+      {"id": "sitte", "ar": "sitte", "en": "six"} ] },
+    { "id": "sabaa", "forms": [
+      {"id": "sabaa", "ar": "sabعa", "en": "seven"} ] },
+    { "id": "tamanye", "forms": [
+      {"id": "tamanye", "ar": "tamānye", "en": "eight"} ] },
+    { "id": "tisaa", "forms": [
+      {"id": "tisaa", "ar": "tisعa", "en": "nine"} ] },
+    { "id": "ashra", "forms": [
+      {"id": "ashra", "ar": "عašra", "en": "ten"} ] },
+    { "id": "ihdaash", "forms": [
+      {"id": "ihdaash", "ar": "iḥdaعš", "en": "eleven"} ] },
+    { "id": "itnaash", "forms": [
+      {"id": "itnaash", "ar": "iṭnaعš", "en": "twelve"} ] },
+    { "id": "raqam", "forms": [
+      {"id": "raqam", "ar": "raqam", "en": "number"} ] },
+    { "id": "il-arqam", "forms": [
+      {"id": "il-arqam", "ar": "il-arqām", "en": "the numbers"} ] },
+    { "id": "shu-raqam-mobaylak", "reply": "raqam-mobayli", "forms": [
+      {"id": "shu-raqam-mobaylak", "ar": "šū raqam mobaylak?", "en": "what is your mobile number? (to a man)"},
+      {"id": "shu-raqam-mobaylek", "ar": "šū raqam mobaylek?", "en": "what is your mobile number? (to a woman)"} ] },
+    { "id": "raqam-mobayli", "forms": [
+      {"id": "raqam-mobayli", "ar": "raqam mobayli …", "en": "my mobile number is …"} ] },
+    { "id": "shu-hada-rraqam", "forms": [
+      {"id": "shu-hada-rraqam", "ar": "šū hada rraqam?", "en": "what is this number?"} ] },
+    { "id": "shu-ssea", "reply": "issea-tamam", "forms": [
+      {"id": "shu-ssea", "ar": "šū ssēعa?", "en": "what is the time?"} ] },
+    { "id": "min-fadlak-shu-ssea-halla", "reply": "issea-tamam", "forms": [
+      {"id": "min-fadlak-shu-ssea-halla", "ar": "min faḍlak, šū ssēعa halla?", "en": "please, what is the time now? (to a man)"},
+      {"id": "min-fadlek-shu-ssea-halla", "ar": "min faḍlek, šū ssēعa halla?", "en": "please, what is the time now? (to a woman)"} ] },
+    { "id": "issea-tamam", "forms": [
+      {"id": "issea-wahde-tamam", "ar": "i-ssēعa waḥde tamām", "en": "it is one o'clock exactly"},
+      {"id": "issea-tinten-tamam", "ar": "i-ssēعa tintēn tamām", "en": "it is two o'clock exactly"} ] },
+    { "id": "bas", "forms": [
+      {"id": "bas", "ar": "bas", "en": "but", "hint": "(not laken)"} ] },
+    { "id": "laken", "forms": [
+      {"id": "laken", "ar": "laken", "en": "but", "hint": "(not bas)"} ] },
+    { "id": "aindha-kas-bas", "note": "laken can take the place of bas.", "forms": [
+      {"id": "aindha-kas-bas", "ar": "… عindha kās bas ma عindha muftāḥ w ustāz", "en": "… has a glass, but she doesn't have a key or a teacher"} ] },
+    { "id": "ana-mabsut-bas-mashghul", "forms": [
+      {"id": "ana-mabsut-bas-mashghul", "ar": "ana mabsūṭ bas mašġūl", "en": "I am fine but busy (said by a man)"},
+      {"id": "ana-mabsuta-bas-mashghule", "ar": "ana mabsūṭa bas mašġūle", "en": "I am fine but busy (said by a woman)"} ] },
+    { "id": "akam", "forms": [
+      {"id": "akam", "ar": "akam", "en": "how many"} ] },
+    { "id": "akam-walad-aindak", "forms": [
+      {"id": "akam-walad-aindak", "ar": "akam walad عindak?", "en": "how many children do you have? (to a man)"} ] },
+    { "id": "akam-ktab-aindek", "forms": [
+      {"id": "akam-ktab-aindek", "ar": "akam ktāb عindek?", "en": "how many books do you have? (to a woman)"} ] },
+    { "id": "akam-kas-aindak", "forms": [
+      {"id": "akam-kas-aindak", "ar": "akam kās عindak?", "en": "how many glasses do you have? (to a man)"} ] },
+    { "id": "akam-jar-aindek", "forms": [
+      {"id": "akam-jar-aindek", "ar": "akam jār عindek?", "en": "how many neighbours do you have? (to a woman)"} ] },
+    { "id": "wlad", "forms": [
+      {"id": "wlad", "ar": "wlād", "en": "boys, children"} ] },
+    { "id": "kutub", "forms": [
+      {"id": "kutub", "ar": "kutub", "en": "books"} ] },
+    { "id": "kasat", "forms": [
+      {"id": "kasat", "ar": "kāsāt", "en": "glasses"} ] },
+    { "id": "jeran", "forms": [
+      {"id": "jeran", "ar": "jerān", "en": "neighbours"} ] },
+    { "id": "humme-aindhum-walad-wahad", "forms": [
+      {"id": "humme-aindhum-walad-wahad", "ar": "humme عindhum walad wāḥad w-bint waḥde", "en": "they have one boy and one daughter"} ] }
+  ]
+}

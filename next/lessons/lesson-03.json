@@ -1,0 +1,118 @@
+{
+  "id": "lesson-03",
+  "title": "Lesson 3",
+  "summary": "Numbers 0 to 12, what is the time?, how many?, but...",
+  "sets": [
+    {"id": "sifer", "forms": [
+      {"id": "sifer", "ar": "sifer", "en": "zero", "source": {"slide": 44}}
+    ] },
+    {"id": "wahad", "forms": [
+      {"id": "wahad", "ar": "wāḥad", "en": "one (m)", "source": {"slide": 44}},
+      {"id": "wahde", "ar": "waḥde", "en": "one (f)", "source": {"slide": 44}}
+    ] },
+    {"id": "tnen", "forms": [
+      {"id": "tnen", "ar": "tnēn", "en": "two (m)", "source": {"slide": 44}},
+      {"id": "tinten", "ar": "tintēn", "en": "two (f)", "source": {"slide": 44}}
+    ] },
+    {"id": "tlate", "forms": [
+      {"id": "tlate", "ar": "tlāte", "en": "three", "source": {"slide": 44}}
+    ] },
+    {"id": "arbaa", "forms": [
+      {"id": "arbaa", "ar": "arbaعa", "en": "four", "source": {"slide": 44}}
+    ] },
+    {"id": "khamse", "forms": [
+      {"id": "khamse", "ar": "kḥamse", "en": "five", "source": {"slide": 44}}
+    ] },
+    {"id": "sitte", "forms": [
+      {"id": "sitte", "ar": "sitte", "en": "six", "source": {"slide": 44}}
+    ] },
+    {"id": "sabaa", "forms": [
+      {"id": "sabaa", "ar": "sabعa", "en": "seven", "source": {"slide": 44}}
+    ] },
+    {"id": "tamanye", "forms": [
+      {"id": "tamanye", "ar": "tamānye", "en": "eight", "source": {"slide": 44}}
+    ] },
+    {"id": "tisaa", "forms": [
+      {"id": "tisaa", "ar": "tisعa", "en": "nine", "source": {"slide": 44}}
+    ] },
+    {"id": "ashra", "forms": [
+      {"id": "ashra", "ar": "عašra", "en": "ten", "source": {"slide": 44}}
+    ] },
+    {"id": "ihdaash", "forms": [
+      {"id": "ihdaash", "ar": "iḥdaعš", "en": "eleven", "source": {"slide": 44}}
+    ] },
+    {"id": "itnaash", "forms": [
+      {"id": "itnaash", "ar": "iṭnaعš", "en": "twelve", "source": {"slide": 44}}
+    ] },
+    {"id": "raqam", "forms": [
+      {"id": "raqam", "ar": "raqam", "en": "number", "source": {"slide": 44}}
+    ] },
+    {"id": "il-arqam", "forms": [
+      {"id": "il-arqam", "ar": "il-arqām", "en": "the numbers", "source": {"slide": 44}}
+    ] },
+    {"id": "shu-raqam-mobaylak", "reply": "raqam-mobayli", "forms": [
+      {"id": "shu-raqam-mobaylak", "ar": "šū raqam mobaylak?", "en": "what is your mobile number? (to a man)", "source": {"slide": 45}},
+      {"id": "shu-raqam-mobaylek", "ar": "šū raqam mobaylek?", "en": "what is your mobile number? (to a woman)", "source": {"slide": 45}}
+    ] },
+    {"id": "raqam-mobayli", "forms": [
+      {"id": "raqam-mobayli", "ar": "raqam mobayli …", "en": "my mobile number is …", "source": {"slide": 45}}
+    ] },
+    {"id": "shu-hada-rraqam", "forms": [
+      {"id": "shu-hada-rraqam", "ar": "šū hada rraqam?", "en": "what is this number?", "source": {"slide": 45}}
+    ] },
+    {"id": "shu-ssea", "reply": "issea-tamam", "forms": [
+      {"id": "shu-ssea", "ar": "šū ssēعa?", "en": "what is the time?", "source": {"slide": 42}, "made": "p3-2/main(thing=sea)"}
+    ] },
+    {"id": "min-fadlak-shu-ssea-halla", "reply": "issea-tamam", "forms": [
+      {"id": "min-fadlak-shu-ssea-halla", "ar": "min faḍlak, šū ssēعa halla?", "en": "please, what is the time now? (to a man)", "source": {"slide": 45}},
+      {"id": "min-fadlek-shu-ssea-halla", "ar": "min faḍlek, šū ssēعa halla?", "en": "please, what is the time now? (to a woman)", "source": {"slide": 51}}
+    ] },
+    {"id": "issea-tamam", "forms": [
+      {"id": "issea-wahde-tamam", "ar": "i-ssēعa waḥde tamām", "en": "it is one o'clock exactly", "source": {"slide": 50}, "made": "p3-5/exact(hour=wahad.f)"},
+      {"id": "issea-tinten-tamam", "ar": "i-ssēعa tintēn tamām", "en": "it is two o'clock exactly", "source": {"slide": 50}, "made": "p3-5/exact(hour=tnen.f)"}
+    ] },
+    {"id": "bas", "forms": [
+      {"id": "bas", "ar": "bas", "en": "but", "hint": "(not laken)", "source": {"slide": 43}}
+    ] },
+    {"id": "laken", "forms": [
+      {"id": "laken", "ar": "laken", "en": "but", "hint": "(not bas)", "source": {"slide": 43}}
+    ] },
+    {"id": "aindha-kas-bas", "note": "laken can take the place of bas.", "forms": [
+      {"id": "aindha-kas-bas", "ar": "… عindha kās bas ma عindha muftāḥ w ustāz", "en": "… has a glass, but she doesn't have a key or a teacher", "source": {"slide": 43}}
+    ] },
+    {"id": "ana-mabsut-bas-mashghul", "forms": [
+      {"id": "ana-mabsut-bas-mashghul", "ar": "ana mabsūṭ bas mašġūl", "en": "I am fine but busy (said by a man)", "source": {"builder": true}, "made": "p3-1/state(first=p1-1/main(person=ana:m,state=mabsut),then=mashghul.m)"},
+      {"id": "ana-mabsuta-bas-mashghule", "ar": "ana mabsūṭa bas mašġūle", "en": "I am fine but busy (said by a woman)", "source": {"builder": true}, "made": "p3-1/state(first=p1-1/main(person=ana:f,state=mabsut),then=mashghul.f)"}
+    ] },
+    {"id": "akam", "forms": [
+      {"id": "akam", "ar": "akam", "en": "how many", "source": {"slide": 42}}
+    ] },
+    {"id": "akam-walad-aindak", "forms": [
+      {"id": "akam-walad-aindak", "ar": "akam walad عindak?", "en": "how many children do you have? (to a man)", "source": {"slide": 63}, "made": "p3-3/you-m(thing=walad)"}
+    ] },
+    {"id": "akam-ktab-aindek", "forms": [
+      {"id": "akam-ktab-aindek", "ar": "akam ktāb عindek?", "en": "how many books do you have? (to a woman)", "source": {"slide": 63}, "made": "p3-3/you-f(thing=ktab)"}
+    ] },
+    {"id": "akam-kas-aindak", "forms": [
+      {"id": "akam-kas-aindak", "ar": "akam kās عindak?", "en": "how many glasses do you have? (to a man)", "source": {"slide": 63}}
+    ] },
+    {"id": "akam-jar-aindek", "forms": [
+      {"id": "akam-jar-aindek", "ar": "akam jār عindek?", "en": "how many neighbours do you have? (to a woman)", "source": {"slide": 63}, "made": "p3-3/you-f(thing=jar)"}
+    ] },
+    {"id": "wlad", "forms": [
+      {"id": "wlad", "ar": "wlād", "en": "boys, children", "source": {"slide": 63}}
+    ] },
+    {"id": "kutub", "forms": [
+      {"id": "kutub", "ar": "kutub", "en": "books", "source": {"slide": 63}}
+    ] },
+    {"id": "kasat", "forms": [
+      {"id": "kasat", "ar": "kāsāt", "en": "glasses", "source": {"slide": 63}}
+    ] },
+    {"id": "jeran", "forms": [
+      {"id": "jeran", "ar": "jerān", "en": "neighbours", "source": {"slide": 63}}
+    ] },
+    {"id": "humme-aindhum-walad-wahad", "forms": [
+      {"id": "humme-aindhum-walad-wahad", "ar": "humme عindhum walad wāḥad w-bint waḥde", "en": "they have one boy and one daughter", "source": {"slide": 63}}
+    ] }
+  ]
+}

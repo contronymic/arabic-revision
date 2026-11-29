@@ -12,3 +12,4 @@ test('every published lesson passes every check', () => assert.deepEqual(validat
 test('the index ids match the files', () => assert.deepEqual(lessons.map(l => l.id), index.lessons.map(l => l.id)));
 test('lesson 1 has its 76 checked phrases', () => assert.equal(flatten([lessons[0]]).phrases.length, 76));
 test('lesson 2 has its 205 checked phrases', () => assert.equal(flatten([lessons[1]]).phrases.length, 205));
+test('lesson 3 has its 41 checked phrases', () => assert.equal(flatten([lessons[2]]).phrases.length, 41));

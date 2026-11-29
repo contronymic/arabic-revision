@@ -1360,6 +1360,273 @@
    "en": {
     "base": "have"
    }
+  },
+  {
+   "id": "wahad",
+   "lesson": "lesson-03",
+   "forms": {
+    "m": {
+     "ar": "wāḥad",
+     "lesson": "lesson-03"
+    },
+    "f": {
+     "ar": "waḥde",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "one"
+   }
+  },
+  {
+   "id": "tnen",
+   "lesson": "lesson-03",
+   "forms": {
+    "m": {
+     "ar": "tnēn",
+     "lesson": "lesson-03"
+    },
+    "f": {
+     "ar": "tintēn",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "two"
+   }
+  },
+  {
+   "id": "tlate",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "tlāte",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "three"
+   }
+  },
+  {
+   "id": "arbaa",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "arbaعa",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "four"
+   }
+  },
+  {
+   "id": "khamse",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "kḥamse",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "five"
+   }
+  },
+  {
+   "id": "sitte",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "sitte",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "six"
+   }
+  },
+  {
+   "id": "sabaa",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "sabعa",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "seven"
+   }
+  },
+  {
+   "id": "tamanye",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "tamānye",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "eight"
+   }
+  },
+  {
+   "id": "tisaa",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "tisعa",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "nine"
+   }
+  },
+  {
+   "id": "ashra",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "عašra",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "ten"
+   }
+  },
+  {
+   "id": "ihdaash",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "iḥdaعš",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "eleven"
+   }
+  },
+  {
+   "id": "itnaash",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "iṭnaعš",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "twelve"
+   }
+  },
+  {
+   "id": "sea",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "sēعa",
+     "lesson": "lesson-03"
+    },
+    "def": {
+     "ar": "i-ssēعa",
+     "lesson": "lesson-03",
+     "afterVowel": "ssēعa"
+    }
+   },
+   "en": {
+    "base": "time"
+   }
+  },
+  {
+   "id": "raqam",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "raqam",
+     "lesson": "lesson-03"
+    },
+    "def": {
+     "ar": "i-rraqam",
+     "lesson": "lesson-03",
+     "afterVowel": "rraqam"
+    }
+   },
+   "en": {
+    "base": "number",
+    "a": "a number"
+   }
+  },
+  {
+   "id": "tamam",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "tamām",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "exactly"
+   }
+  },
+  {
+   "id": "bas",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "bas",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "but"
+   }
+  },
+  {
+   "id": "laken",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "laken",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "but"
+   }
+  },
+  {
+   "id": "akam",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "akam",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "how many"
+   }
+  },
+  {
+   "id": "bint",
+   "lesson": "lesson-03",
+   "forms": {
+    "base": {
+     "ar": "bint",
+     "lesson": "lesson-03"
+    }
+   },
+   "en": {
+    "base": "daughter",
+    "a": "a daughter"
+   }
   }
  ],
  "patterns": [
@@ -4994,6 +5261,882 @@
    "explain": {
     "line": "\"Have\" is {aind.base} with the person's ending, then the thing, as in {aind.1s}; for \"don't have\", {ma.base} goes before it."
    }
+  },
+  {
+   "id": "p3-1",
+   "lesson": "lesson-03",
+   "name": "\"But\"",
+   "states": [
+    {
+     "is": "drafted",
+     "on": "2026-11-28"
+    },
+    {
+     "is": "founder-checked",
+     "on": "2026-11-29"
+    }
+   ],
+   "slots": [
+    {
+     "id": "first",
+     "fill": [
+      {
+       "pattern": "p1-1",
+       "where": [
+        {
+         "slot": "person",
+         "in": [
+          "ana:m",
+          "ana:f",
+          "inta",
+          "inti",
+          "huwwe",
+          "hiyye",
+          "nihna",
+          "intu",
+          "humme"
+         ]
+        }
+       ],
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ]
+    },
+    {
+     "id": "then",
+     "fill": [
+      {
+       "ref": "mabsut.m",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "mabsut.f",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "mabsut.pl",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "mashghul.m",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "mashghul.f",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "mashghul.pl",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "taban.m",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "taban.f",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "taban.pl",
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "id": "state",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "first"
+      },
+      {
+       "word": "bas",
+       "alt": [
+        {
+         "word": "laken",
+         "lesson": "lesson-03",
+         "shown": null,
+         "by": "teacher"
+        }
+       ]
+      },
+      {
+       "slot": "then"
+      }
+     ],
+     "en": {
+      "say": "{first} but {then}."
+     }
+    }
+   ],
+   "maps": [
+    {
+     "id": "agr",
+     "pairs": [
+      [
+       "ana:m",
+       "mabsut.m"
+      ],
+      [
+       "ana:m",
+       "mashghul.m"
+      ],
+      [
+       "ana:m",
+       "taban.m"
+      ],
+      [
+       "ana:f",
+       "mabsut.f"
+      ],
+      [
+       "ana:f",
+       "mashghul.f"
+      ],
+      [
+       "ana:f",
+       "taban.f"
+      ],
+      [
+       "inta",
+       "mabsut.m"
+      ],
+      [
+       "inta",
+       "mashghul.m"
+      ],
+      [
+       "inta",
+       "taban.m"
+      ],
+      [
+       "inti",
+       "mabsut.f"
+      ],
+      [
+       "inti",
+       "mashghul.f"
+      ],
+      [
+       "inti",
+       "taban.f"
+      ],
+      [
+       "huwwe",
+       "mabsut.m"
+      ],
+      [
+       "huwwe",
+       "mashghul.m"
+      ],
+      [
+       "huwwe",
+       "taban.m"
+      ],
+      [
+       "hiyye",
+       "mabsut.f"
+      ],
+      [
+       "hiyye",
+       "mashghul.f"
+      ],
+      [
+       "hiyye",
+       "taban.f"
+      ],
+      [
+       "nihna",
+       "mabsut.pl"
+      ],
+      [
+       "nihna",
+       "mashghul.pl"
+      ],
+      [
+       "nihna",
+       "taban.pl"
+      ],
+      [
+       "intu",
+       "mabsut.pl"
+      ],
+      [
+       "intu",
+       "mashghul.pl"
+      ],
+      [
+       "intu",
+       "taban.pl"
+      ],
+      [
+       "humme",
+       "mabsut.pl"
+      ],
+      [
+       "humme",
+       "mashghul.pl"
+      ],
+      [
+       "humme",
+       "taban.pl"
+      ]
+     ]
+    }
+   ],
+   "match": [
+    {
+     "a": "then",
+     "b": "first.person",
+     "map": "agr"
+    }
+   ],
+   "differ": [
+    {
+     "a": "first.state",
+     "b": "then"
+    }
+   ],
+   "examples": [],
+   "explain": {
+    "line": "\"But\" is {bas.base}, or {laken.base}, between two sentences; where both are about the same person, the second leaves the person out, as in {phrase:ana-mabsut-bas-mashghul}."
+   }
+  },
+  {
+   "id": "p3-2",
+   "lesson": "lesson-03",
+   "name": "Asking \"what is …?\"",
+   "states": [
+    {
+     "is": "drafted",
+     "on": "2026-11-28"
+    },
+    {
+     "is": "founder-checked",
+     "on": "2026-11-29"
+    }
+   ],
+   "slots": [
+    {
+     "id": "thing",
+     "fill": [
+      {
+       "ref": "sea",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "raqam",
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ],
+     "form": "def"
+    }
+   ],
+   "shapes": [
+    {
+     "id": "main",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "shu"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "what is the {thing}?"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "phrase": "shu-ssea",
+     "slide": 42
+    },
+    {
+     "phrase": "min-fadlak-shu-ssea-halla",
+     "slide": 45
+    },
+    {
+     "phrase": "min-fadlek-shu-ssea-halla",
+     "slide": 51
+    }
+   ],
+   "explain": {
+    "line": "{phrase:shu-ssea} asks \"what is the time?\": {shu.base}, then the thing asked about, with no word for \"is\"."
+   }
+  },
+  {
+   "id": "p3-3",
+   "lesson": "lesson-03",
+   "name": "Asking \"how many?\"",
+   "states": [
+    {
+     "is": "drafted",
+     "on": "2026-11-28"
+    },
+    {
+     "is": "founder-checked",
+     "on": "2026-11-29"
+    }
+   ],
+   "slots": [
+    {
+     "id": "thing",
+     "fill": [
+      {
+       "ref": "bet",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ustaz",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ktab",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "maktab",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "jar",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "muftah",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "def",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "qamis",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ibin",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "walad",
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "id": "me",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "1s"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s do I have?"
+     }
+    },
+    {
+     "id": "you-m",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "2m"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s do you have? (to a man)"
+     }
+    },
+    {
+     "id": "you-f",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "2f"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s do you have? (to a woman)"
+     }
+    },
+    {
+     "id": "him",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "3m"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s does he have?"
+     }
+    },
+    {
+     "id": "her",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "3f"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s does she have?"
+     }
+    },
+    {
+     "id": "us",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "1p"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s do we have?"
+     }
+    },
+    {
+     "id": "you-pl",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "2p"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s do you have? (to a group)"
+     }
+    },
+    {
+     "id": "them",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "akam"
+      },
+      {
+       "slot": "thing"
+      },
+      {
+       "word": "aind",
+       "form": "3p"
+      },
+      {
+       "punct": "?"
+      }
+     ],
+     "en": {
+      "say": "how many {thing}s do they have?"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "phrase": "akam-walad-aindak",
+     "slide": 63
+    },
+    {
+     "phrase": "akam-ktab-aindek",
+     "slide": 63
+    },
+    {
+     "phrase": "akam-jar-aindek",
+     "slide": 63
+    }
+   ],
+   "explain": {
+    "line": "{phrase:akam-walad-aindak} asks \"how many children do you have?\": {akam.base}, then the noun in the singular, then \"have\" with its ending."
+   }
+  },
+  {
+   "id": "p3-4",
+   "lesson": "lesson-03",
+   "name": "\"One\" after its noun",
+   "states": [
+    {
+     "is": "drafted",
+     "on": "2026-11-28"
+    },
+    {
+     "is": "founder-checked",
+     "on": "2026-11-29"
+    }
+   ],
+   "slots": [
+    {
+     "id": "m",
+     "fill": [
+      {
+       "ref": "bet",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ustaz",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ktab",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "maktab",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "jar",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "kas",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "muftah",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "def",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "sadiq",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "qamis",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "sahib",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ibin",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "walad",
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ]
+    },
+    {
+     "id": "f",
+     "fill": [
+      {
+       "ref": "bint",
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "id": "m",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "m"
+      },
+      {
+       "word": "wahad",
+       "form": "m"
+      }
+     ],
+     "en": {
+      "say": "one {m}"
+     }
+    },
+    {
+     "id": "f",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "f"
+      },
+      {
+       "word": "wahad",
+       "form": "f"
+      }
+     ],
+     "en": {
+      "say": "one {f}"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "phrase": "humme-aindhum-walad-wahad",
+     "slide": 63
+    }
+   ],
+   "explain": {
+    "line": "\"One\" comes after its noun, like a describing word, and matches it: {wahad.m} after a masculine noun, {wahad.f} after a feminine one, as in {phrase:humme-aindhum-walad-wahad}."
+   }
+  },
+  {
+   "id": "p3-5",
+   "lesson": "lesson-03",
+   "name": "Telling the time on the hour",
+   "states": [
+    {
+     "is": "drafted",
+     "on": "2026-11-28"
+    },
+    {
+     "is": "founder-checked",
+     "on": "2026-11-29"
+    }
+   ],
+   "slots": [
+    {
+     "id": "hour",
+     "fill": [
+      {
+       "ref": "wahad.f",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "tnen.f",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "tlate",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "arbaa",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "khamse",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "sitte",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "sabaa",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "tamanye",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "tisaa",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ashra",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "ihdaash",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "itnaash",
+       "lesson": "lesson-03",
+       "shown": null
+      }
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "id": "hour",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      }
+     ],
+     "en": {
+      "say": "it is {hour} o'clock."
+     }
+    },
+    {
+     "id": "exact",
+     "lesson": "lesson-03",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "tamam"
+      }
+     ],
+     "en": {
+      "say": "it is {hour} o'clock exactly."
+     }
+    }
+   ],
+   "examples": [
+    {
+     "phrase": "issea-wahde-tamam",
+     "slide": 50
+    },
+    {
+     "phrase": "issea-tinten-tamam",
+     "slide": 50
+    }
+   ],
+   "explain": {
+    "line": "\"It is … o'clock\" is {sea.def}, then the hour, with no word for \"is\"; one and two take the forms {wahad.f} and {tnen.f}, and {tamam.base} after the hour makes it \"exactly\", as in {phrase:issea-wahde-tamam}."
+   }
   }
  ],
  "reserve": [
@@ -5034,7 +6177,25 @@
     {"id": "p2-8/have-own-not(p=ana,have=aind,owned=p2-5/my(my=def))", "lesson": "lesson-02", "on": "2026-11-27"},
     {"id": "p2-8/has-own(p3=hiyye,have3=aind,owned=p2-7/main(noun=bet))", "lesson": "lesson-02", "on": "2026-11-27"},
     {"id": "p2-8/have-own-not(p=humme,have=aind,owned=p2-5/your-m(your-m=bantalon))", "lesson": "lesson-02", "on": "2026-11-27"},
-    {"id": "p2-8/have-own(p=intu,have=aind,owned=p2-5/their(their=bet))", "lesson": "lesson-02", "on": "2026-11-27"}
+    {"id": "p2-8/have-own(p=intu,have=aind,owned=p2-5/their(their=bet))", "lesson": "lesson-02", "on": "2026-11-27"},
+    {"id": "p3-1/state(first=p1-1/main(person=nihna,state=mashghul),then=taban.pl)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-1/state(first=p1-1/main(person=huwwe,state=taban),then=mashghul.m)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-1/state(first=p1-1/main(person=ana:f,state=mashghul),then=taban.f)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-1/state(first=p1-1/main(person=ana:m,state=mashghul),then=taban.m)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-1/state(first=p1-1/main(person=inti,state=taban),then=mashghul.f)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-1/state(first=p1-1/main(person=nihna,state=taban),then=mashghul.pl)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-3/them(thing=ibin)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-3/him(thing=walad)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-3/him(thing=ustaz)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-3/me(thing=def)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-3/her(thing=bet)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-3/me(thing=maktab)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-5/hour(hour=khamse)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-5/exact(hour=tisaa)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-5/hour(hour=sitte)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-5/exact(hour=ihdaash)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-5/hour(hour=wahad.f)", "lesson": "lesson-03", "on": "2026-11-28"},
+    {"id": "p3-5/exact(hour=sabaa)", "lesson": "lesson-03", "on": "2026-11-28"}
   ],
  "reserveReturned": null,
  "met": [
@@ -5991,6 +7152,47 @@
     {"id": "p2-8/has(p3=huwwe,have3=aind,thing=walad)", "where": "lesson-02's sample, p2-8"},
     {"id": "p2-8/has-own-not(p3=huwwe,have3=aind,owned=p2-5/my(my=bet))", "where": "lesson-02's sample, p2-8"},
     {"id": "p2-8/has(p3=huwwe,have3=aind,thing=sadiq)", "where": "lesson-02's sample, p2-8"},
-    {"id": "p2-8/has(p3=huwwe,have3=aind,thing=sahib)", "where": "lesson-02's sample, p2-8"}
+    {"id": "p2-8/has(p3=huwwe,have3=aind,thing=sahib)", "where": "lesson-02's sample, p2-8"},
+    {"id": "p3-1/state(first=p1-1/main(person=ana:m,state=taban),then=mashghul.m)", "where": "lesson-03's sample, p3-1"},
+    {"id": "p3-1/state(first=p1-1/main(person=ana:f,state=mabsut),then=taban.f)", "where": "lesson-03's sample, p3-1"},
+    {"id": "p3-1/state(first=p1-1/main(person=nihna,state=mashghul),then=mabsut.pl)", "where": "lesson-03's sample, p3-1"},
+    {"id": "p3-2/main(thing=sea)", "where": "lesson-03's sample, p3-2"},
+    {"id": "p3-2/main(thing=raqam)", "where": "lesson-03's sample, p3-2"},
+    {"id": "p3-3/me(thing=bet)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/you-m(thing=ustaz)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/you-f(thing=ktab)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/him(thing=maktab)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/her(thing=jar)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/us(thing=muftah)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/you-pl(thing=def)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/them(thing=qamis)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/me(thing=ibin)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/me(thing=walad)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-4/m(m=bet)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/f(f=bint)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=ustaz)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=ktab)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=maktab)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=jar)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=kas)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=muftah)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=def)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=qamis)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=ibin)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=walad)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=sadiq)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-4/m(m=sahib)", "where": "lesson-03's sample, p3-4"},
+    {"id": "p3-5/hour(hour=tnen.f)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/exact(hour=tlate)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=arbaa)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=sabaa)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=tamanye)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=tisaa)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=ashra)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=ihdaash)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/hour(hour=itnaash)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/exact(hour=wahad.f)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/exact(hour=khamse)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-5/exact(hour=sitte)", "where": "lesson-03's sample, p3-5"}
   ]
 }
