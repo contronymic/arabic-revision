@@ -7,11 +7,11 @@ import { shuffle, pickOne } from './random.js';
 import { describeForm, englishAnswer } from './lessons.js';
 import { DIRS } from './schedule.js';
 
-// Up to `count` distinct texts, never equal to the answer: from `first` before `rest`.
-function wrongOptions(first, rest, answer, count, rng) {
+// Up to `count` distinct texts, never equal to the answer: from each list in turn, each shuffled.
+function wrongOptions(tiers, answer, count, rng) {
   const seen = new Set([answer]);
   const out = [];
-  for (const text of [...shuffle(first, rng), ...shuffle(rest, rng)]) {
+  for (const text of tiers.flatMap((tier) => shuffle(tier, rng))) {
     if (out.length === count) break;
     if (!seen.has(text)) { seen.add(text); out.push(text); }
   }
@@ -28,10 +28,29 @@ const siblingsOf = (phrase, pool) => pool.filter((p) => p.setId === phrase.setId
 // Phrases from other sets, leaving out any with the same English, which would be right too.
 const othersOf = (phrase, pool) => pool.filter((p) => p.setId !== phrase.setId && p.en !== phrase.en);
 
+// For a card whose Arabic is one word, the one-word cards of its own lesson nearest to it in the
+// pool's order (the lessons' order), the nearest NEAR of them; for any other card, none. A
+// number is so asked among numbers, not beside whole sentences.
+const NEAR = 6;
+const oneWord = (p) => !/\s/u.test(p.ar.trim());
+function nearWords(phrase, others, pool) {
+  if (!oneWord(phrase)) return [];
+  const at = new Map(pool.map((p, i) => [p.id, i]));
+  const here = at.get(phrase.id);
+  return others.filter((p) => p.lessonId === phrase.lessonId && oneWord(p))
+    .sort((a, b) => Math.abs(at.get(a.id) - here) - Math.abs(at.get(b.id) - here))
+    .slice(0, NEAR);
+}
+
+// The wrong choices' sources in turn: the set's other forms, the nearest one-word cards, the rest.
+const tiersOf = (phrase, pool) => {
+  const others = othersOf(phrase, pool);
+  return [siblingsOf(phrase, pool), nearWords(phrase, others, pool), others];
+};
+
 function meaning(phrase, pool, rng) {
   const answerText = englishAnswer(phrase.en);
-  const wrong = wrongOptions(siblingsOf(phrase, pool).map((p) => englishAnswer(p.en)),
-    othersOf(phrase, pool).map((p) => englishAnswer(p.en)), answerText, 3, rng);
+  const wrong = wrongOptions(tiersOf(phrase, pool).map((tier) => tier.map((p) => englishAnswer(p.en))), answerText, 3, rng);
   return finish({ type: 'meaning', dir: 'ar-en', phraseId: phrase.id,
     ask: [{ text: 'What does this mean?' }], prompt: phrase.ar }, answerText, wrong, rng);
 }
@@ -41,7 +60,7 @@ function say(phrase, pool, rng) {
   let tail = '?';
   if (to) tail = ` to a ${to}?`;
   else if (label && !by) tail = ` (${label})?`;
-  const wrong = wrongOptions(siblingsOf(phrase, pool).map((p) => p.ar), othersOf(phrase, pool).map((p) => p.ar), phrase.ar, 3, rng);
+  const wrong = wrongOptions(tiersOf(phrase, pool).map((tier) => tier.map((p) => p.ar)), phrase.ar, 3, rng);
   // "sorry (said by a man)" is asked as the teacher words it: who is speaking.
   const q = { type: 'say', dir: 'en-ar', phraseId: phrase.id,
     ask: [{ text: by ? `How does a ${by} say ` : 'How do you say ' }, { text: `‘${base}’`, strong: true }, { text: tail }] };
@@ -82,10 +101,10 @@ function reply(phrase, pool, sets, rng) {
   const replyTargets = new Set([...sets.values()].map((s) => s.reply).filter(Boolean));
   // The reply's other forms are wrong only because of who is spoken to, or who speaks.
   const first = to || matched.length > 0 ? siblingsOf(phrase, pool).map((p) => p.ar) : [];
-  let wrong = wrongOptions(first, usable.filter((p) => replyTargets.has(p.setId)).map((p) => p.ar), phrase.ar, 3, rng);
+  let wrong = wrongOptions([first, usable.filter((p) => replyTargets.has(p.setId)).map((p) => p.ar)], phrase.ar, 3, rng);
   if (wrong.length < 3) {
     const extra = usable.map((p) => p.ar).filter((t) => !wrong.includes(t));
-    wrong = [...wrong, ...wrongOptions([], extra, phrase.ar, 3 - wrong.length, rng)];
+    wrong = [...wrong, ...wrongOptions([[], extra], phrase.ar, 3 - wrong.length, rng)];
   }
 
   const who = to ? ` a ${to} who ${to === 'group' ? 'say' : 'says'} this?` : ' this?';

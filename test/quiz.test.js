@@ -186,3 +186,58 @@ test('a reply with a gap never offers, as wrong, a reply that fills the gap', ()
     assert.ok(!q.options.includes('ayzu, ana zayna'), q.options.join(' / '));
   }
 });
+
+// A one-word card's wrong choices: after its set's other forms, the one-word cards of its own
+// lesson nearest to it (three of the nearest six), so a number is asked among numbers.
+const greetings = { id: 'lesson-01', title: 'x', sets: [
+  { id: 'hi', forms: [ { id: 'hi', ar: 'zabi', en: 'hello' } ] },
+  { id: 'bye', forms: [ { id: 'bye', ar: 'zubi', en: 'goodbye' } ] },
+  { id: 'thanks', forms: [ { id: 'thanks', ar: 'šukzi', en: 'thank you' } ] } ] };
+const counting = { id: 'lesson-02', title: 'x', sets: [
+  ...['un', 'du', 'tri', 'kat', 'pen'].map((w, i) => ({ id: w, forms: [ { id: w, ar: w, en: ['one', 'two', 'three', 'four', 'five'][i] } ] })),
+  { id: 'five-books', forms: [ { id: 'five-books', ar: 'pen kitu', en: 'five books' } ] },
+  ...['sis', 'sep', 'ok', 'nev', 'dek'].map((w, i) => ({ id: w, forms: [ { id: w, ar: w, en: ['six', 'seven', 'eight', 'nine', 'ten'][i] } ] })),
+  { id: 'how-many', forms: [ { id: 'how-many', ar: 'kam kitu endak?', en: 'how many books do you have?' } ] },
+  { id: 'fine-but', forms: [ { id: 'fine-but', ar: 'ana zayna bas tabe', en: 'I am fine but tired' } ] } ] };
+const counted = flatten([greetings, counting]);
+const countedById = (id) => counted.phrases.find((p) => p.id === id);
+const wrongOf = (q) => q.options.filter((_, i) => i !== q.answer);
+
+test("a one-word card's wrong choices are the one-word cards nearest it in its own lesson", () => {
+  // Nearest first, the sentence between pen and sis skipped, lesson 1's cards never taken.
+  const near = { pen: ['kat', 'tri', 'sis', 'du', 'sep', 'un'], un: ['du', 'tri', 'kat', 'pen', 'sis', 'sep'] };
+  for (const [id, ids] of Object.entries(near)) {
+    for (let seed = 1; seed <= 50; seed++) {
+      const say = makeQuestion('en-ar', countedById(id), counted.phrases, counted.sets, seededRng(seed));
+      assert.equal(say.type, 'say'); assert.equal(say.options.length, 4);
+      for (const w of wrongOf(say)) assert.ok(ids.includes(w), `${id}, seed ${seed}: ${say.options.join(' / ')}`);
+      const mean = makeQuestion('ar-en', countedById(id), counted.phrases, counted.sets, seededRng(seed));
+      assert.equal(mean.options.length, 4);
+      const english = ids.map((x) => countedById(x).en);
+      for (const w of wrongOf(mean)) assert.ok(english.includes(w), `${id}, seed ${seed}: ${mean.options.join(' / ')}`);
+    }
+  }
+});
+
+test('with too few one-word cards in its lesson, the rest of the pool fills the choices', () => {
+  const lesson = { id: 'lesson-01', title: 'x', sets: [
+    { id: 'yes', forms: [ { id: 'yes', ar: 'ayzu', en: 'yes' } ] },
+    { id: 'thanks-a-lot', forms: [ { id: 'thanks-a-lot', ar: 'šukzi ktir', en: 'thanks a lot' } ] },
+    { id: 'no', forms: [ { id: 'no', ar: 'lā', en: 'no' } ] },
+    { id: 'good-night', forms: [ { id: 'good-night', ar: 'tisba ala zubu', en: 'good night' } ] },
+    { id: 'good-day', forms: [ { id: 'good-day', ar: 'sabaḥ zubu', en: 'good morning' } ] } ] };
+  const { phrases: ps, sets: ss } = flatten([lesson]);
+  for (let seed = 1; seed <= 30; seed++) {
+    const q = makeQuestion('en-ar', ps.find((p) => p.id === 'yes'), ps, ss, seededRng(seed));
+    assert.equal(q.options.length, 4); assert.ok(q.options.includes('lā'), q.options.join(' / '));
+  }
+});
+
+test('a card of more than one word still takes its choices from the whole pool', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 50; seed++) {
+    const q = makeQuestion('en-ar', countedById('five-books'), counted.phrases, counted.sets, seededRng(seed));
+    for (const w of wrongOf(q)) seen.add(/\s/.test(w) ? 'sentence' : 'word');
+  }
+  assert.deepEqual([...seen].sort(), ['sentence', 'word']);
+});

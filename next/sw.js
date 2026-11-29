@@ -8,7 +8,7 @@
 
 // The first 12 hex characters of the SHA-256 of SHELL_FILES (except './').
 // `node --test` gives the right value whenever a page file changes.
-const VERSION = 'cef18f2a83e9';
+const VERSION = '2e836b4f3b87';
 const SHELL_PREFIX = 'arabic-revision-next-shell-';
 const SHELL_CACHE = SHELL_PREFIX + VERSION;
 const LESSONS_CACHE = 'arabic-revision-next-lessons';
