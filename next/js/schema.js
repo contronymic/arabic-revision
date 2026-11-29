@@ -1,7 +1,7 @@
 // The model's closed sets, patterns and caps (content-model §6, §8.4). One home for each,
 // read by the shape check, the engine and the lesson checks alike.
 
-export const FORMAT = 1;
+export const FORMAT = 2;
 
 export const ID = /^[a-z0-9-]+$/;
 export const LESSON = /^lesson-\d{2}$/;
@@ -12,7 +12,11 @@ export const IDENTITY = /^[a-z0-9\-./(),=:]+$/;
 export const FORM_KEYS = new Set(['m', 'f', 'pl', '1s', '2m', '2f', '3m', '3f', '1p', '2p', '3p', 'def', 'base']);
 export const AGR = new Set(['m', 'f', 'pl']);
 export const PERS = new Set(['1s', '2m', '2f', '3m', '3f', '1p', '2p', '3p']);
-export const EN_FIELDS = new Set(['base', 'a', 'be', 'who']);
+export const EN_FIELDS = new Set(['base', 'a', 'pl', 'be', 'me', 'my', 'who']);
+// A person's own English, which a form with a person ending gives through its person (CON-44).
+export const PERSON_FIELDS = new Set(['be', 'me', 'my']);
+// The endings a template's choice reads as he or she: {slot|third|other} (CON-44).
+export const THIRD = new Set(['3m', '3f']);
 export const STATES = new Set(['drafted', 'founder-checked', 'teacher-seen', 'withdrawn']);
 export const PUNCT = new Set([',', '?', '→', '…']);
 export const BY = new Set(['teacher', 'founder']);

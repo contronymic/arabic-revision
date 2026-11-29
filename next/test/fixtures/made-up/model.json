@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "vowels": ["a", "e", "i", "o", "u", "ā", "ē", "ī", "ō", "ū"],
   "questions": [
     { "n": 1, "open": true, "text": "Is garib said like the other states?" },

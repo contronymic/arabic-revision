@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { loadContent, select } from '../js/content.js';
+import { FORMAT } from '../js/schema.js';
 import { madeUp, mutated, pattern, word, fakeFetch, served } from './helpers.js';
 
 const load = (set = madeUp(), base = 'lessons/') => loadContent(fakeFetch(served(set, base)), base);
@@ -184,7 +185,7 @@ test('R16: once the reserve returns to practice, nothing is reserved', async () 
 });
 
 test('SR6: a model that fails its check, or a reserve that cannot be read, shows no built sentence and no explanation', async () => {
-  for (const fault of [(s) => { s.model.format = 2; }, (s) => { s.model.reserve = 'none'; }, (s) => { s.model.reserve[0].on = 'later'; }]) {
+  for (const fault of [(s) => { s.model.format = FORMAT + 1; }, (s) => { s.model.reserve = 'none'; }, (s) => { s.model.reserve[0].on = 'later'; }]) {
     const view = select(await load(mutated(fault)), { gate: 'founder' });
     assert.deepEqual(view.sentences, []);
     assert.deepEqual(view.patterns, []);

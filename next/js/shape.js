@@ -6,8 +6,8 @@
 // Every lookup by id goes through a Map, so no id can reach an object's prototype (SR4).
 
 import {
-  FORMAT, ID, LESSON, LESSON_FILE, DATE, IDENTITY, FORM_KEYS, AGR, PERS, EN_FIELDS, STATES,
-  PUNCT, BY, TEMPLATES, AS, CAPS,
+  FORMAT, ID, LESSON, LESSON_FILE, DATE, IDENTITY, FORM_KEYS, AGR, PERS, EN_FIELDS, PERSON_FIELDS,
+  STATES, PUNCT, BY, TEMPLATES, AS, CAPS,
 } from './schema.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -145,7 +145,8 @@ function checkWord(w, register) {
   return out;
 }
 
-const PLACEHOLDER = /^([a-z0-9-]+)(?:\.([a-z]+)|:([a-z]+))?$/;
+// {slot}, {slot.field}, {slot:template}, or {slot|third|other}: the choice by he or she (CON-44).
+const PLACEHOLDER = /^([a-z0-9-]+)(?:\.([a-z]+)|:([a-z]+)|\|([a-z' ]+)\|([a-z' ]+))?$/;
 
 // The placeholders of an English template, or null if any is written wrong.
 export function placeholders(template) {
@@ -156,7 +157,7 @@ export function placeholders(template) {
   while ((m = re.exec(template)) !== null) {
     const p = PLACEHOLDER.exec(m[1]);
     if (!p) return null;
-    found.push({ text: m[0], slot: p[1], field: p[2], template: p[3], cap: m[2] === '^' });
+    found.push({ text: m[0], slot: p[1], field: p[2], template: p[3], choice: p[4] === undefined ? undefined : [p[4], p[5]], cap: m[2] === '^' });
   }
   rest = template.replace(re, '');
   return /[{}]/.test(rest) ? null : found;
@@ -418,6 +419,16 @@ export function checkModel(model, { strict = true } = {}) {
     if (wp.length) { problems.push(...wp); skipWords.add(id ?? `(word ${seenWords.size})`); } else words.set(id, w);
   }
   for (const id of skipWords) words.delete(id);
+  // Each person ending is held by one person at most, so a form in it stands for one person (CON-44).
+  const personByPers = new Map();
+  for (const [id, w] of words) {
+    if (w.pers === undefined) continue;
+    if (personByPers.has(w.pers)) {
+      problems.push(`Word "${id}": its pers "${w.pers}" is held by word "${personByPers.get(w.pers).id}" already.`);
+      skipWords.add(id);
+      words.delete(id);
+    } else personByPers.set(w.pers, w);
+  }
 
   const patterns = new Map();
   const seenPatterns = new Set();
@@ -471,11 +482,21 @@ export function checkModel(model, { strict = true } = {}) {
     for (const shape of p.shapes) for (const [t, text] of Object.entries(shape.en)) for (const m of placeholders(text)) {
       const slot = slotById.get(m.slot);
       const nested = slot.fill.some((e) => Object.hasOwn(e, 'pattern'));
-      if (nested && m.field !== undefined) problems.push(`Pattern "${id}", shape "${shape.id}": ${m.text} asks a field of a nested sentence.`);
+      if (nested && (m.field !== undefined || m.choice !== undefined)) problems.push(`Pattern "${id}", shape "${shape.id}": ${m.text} asks a field of a nested sentence.`);
       if (!nested && m.template !== undefined) problems.push(`Pattern "${id}", shape "${shape.id}": ${m.text} asks a template of a word.`);
       if (!nested) for (const e of slot.fill) {
-        const w = words.get(e.ref.split('.')[0]);
-        if (!Object.hasOwn(w.en, m.field ?? 'base')) problems.push(`Pattern "${id}", shape "${shape.id}", template "${t}": word "${w.id}" has no English "${m.field}".`);
+        const [wid, fixedKey] = e.ref.split('.');
+        const w = words.get(wid);
+        if (m.choice !== undefined || PERSON_FIELDS.has(m.field)) {
+          // It asks for a person: the word itself, or the person its form's ending stands for.
+          // A form taken by agreement with a person's ending is that person's, and expansion
+          // checks it, sentence by sentence.
+          if (w.pers === undefined && fixedKey === undefined && slot.agree?.by === 'pers') continue;
+          const key = fixedKey ?? slot.form ?? 'base';
+          const person = w.pers !== undefined ? w : (PERS.has(key) ? personByPers.get(key) : undefined);
+          if (!person) problems.push(`Pattern "${id}", shape "${shape.id}", template "${t}": word "${w.id}" in form "${key}" stands for no person, which ${m.text} asks.`);
+          else if (m.field !== undefined && !Object.hasOwn(person.en, m.field)) problems.push(`Pattern "${id}", shape "${shape.id}", template "${t}": person "${person.id}" has no English "${m.field}".`);
+        } else if (!Object.hasOwn(w.en, m.field ?? 'base')) problems.push(`Pattern "${id}", shape "${shape.id}", template "${t}": word "${w.id}" has no English "${m.field}".`);
       }
     }
     if (problems.length > before) skipPatterns.add(id);

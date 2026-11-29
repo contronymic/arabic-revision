@@ -4,7 +4,7 @@
 // joins spellings the data holds and never makes one. Nothing here decides what may be
 // shown: that is the gates' (gates.js).
 
-import { CAPS, SPEAKER, latest, notLater } from './schema.js';
+import { CAPS, SPEAKER, PERS, PERSON_FIELDS, THIRD, latest, notLater } from './schema.js';
 import { placeholders } from './shape.js';
 
 // Joins a run of spellings and marks into the Arabic and its tokens. A unit is
@@ -80,6 +80,12 @@ function ruleHolds(rule, kind, chosen, maps) {
 export function expandModel(model, { skipPatterns = new Set(), skipWords = new Set() } = {}) {
   const words = new Map(model.words.filter((w) => !skipWords.has(w.id)).map((w) => [w.id, w]));
   const patterns = new Map(model.patterns.filter((p) => !skipPatterns.has(p.id)).map((p) => [p.id, p]));
+  // A form with a person ending stands for the person holding that ending (CON-44).
+  const personByPers = new Map([...words.values()].filter((w) => w.pers !== undefined).map((w) => [w.pers, w]));
+  const personOf = (word, key) => (word.pers !== undefined ? word : PERS.has(key) ? personByPers.get(key) : undefined);
+  // From format 2 an ending gives its person's who-note; a format-1 model typed it into its
+  // English, so it reads as it did.
+  const endingWho = (word, key) => (model.format >= 2 && word.pers === undefined ? personOf(word, key)?.en.who : undefined);
   const byPattern = new Map();
   const failed = new Set();
   const problems = [];
@@ -228,6 +234,7 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
         lessons.push(word.lesson, word.forms[key].lesson);
         opens.push(word.open, word.forms[key].open);
         addWho(word.en.who);
+        addWho(endingWho(word, key));
         continue;
       }
       const cand = chosen.get(part.slot);
@@ -245,6 +252,7 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
         lessons.push(cand.word.lesson, cand.form.lesson);
         opens.push(cand.word.open, cand.form.open);
         addWho(cand.entry.as !== undefined ? SPEAKER.get(cand.entry.as) : cand.word.en.who);
+        addWho(endingWho(cand.word, cand.key));
       }
       lessons.push(cand.entry.lesson);
       opens.push(cand.entry.open);
@@ -272,8 +280,12 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
     for (const m of placeholders(text)) {
       const cand = ctx.get(m.slot);
       let value;
-      if (cand.s) value = Object.hasOwn(cand.s.tpl, m.template ?? 'say') ? cand.s.tpl[m.template ?? 'say'] : undefined;
-      else value = Object.hasOwn(cand.word.en, m.field ?? 'base') ? cand.word.en[m.field ?? 'base'] : undefined;
+      if (cand.s) value = m.field === undefined && m.choice === undefined && Object.hasOwn(cand.s.tpl, m.template ?? 'say') ? cand.s.tpl[m.template ?? 'say'] : undefined;
+      else if (m.choice !== undefined || PERSON_FIELDS.has(m.field)) {
+        const person = personOf(cand.word, cand.key);
+        if (person && m.choice !== undefined) value = THIRD.has(person.pers) ? m.choice[0] : m.choice[1];
+        else if (person) value = Object.hasOwn(person.en, m.field) ? person.en[m.field] : undefined;
+      } else value = Object.hasOwn(cand.word.en, m.field ?? 'base') ? cand.word.en[m.field ?? 'base'] : undefined;
       if (typeof value !== 'string') throw new Error(`its English asks ${m.text}, which the data does not hold`);
       if (cand.s) value = dropStop(value);
       out = out.replace(m.text, () => (m.cap ? capitalise(value) : value));

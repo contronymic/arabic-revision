@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assemble, expandModel } from '../js/sentences.js';
-import { madeUp, mutated, pattern } from './helpers.js';
+import { checkModel } from '../js/shape.js';
+import { madeUp, mutated, pattern, word } from './helpers.js';
 
 const VOWELS = madeUp().model.vowels;
 const expand = (model) => expandModel(model);
@@ -206,4 +207,99 @@ test('F11: a map with two pairs from one value honours both', () => {
   const keys = all(mutated((s) => { pattern(s.model, 'p1-3').maps[0].pairs.push(['vu', 'vu']); }).model).map((x) => x.key);
   assert.ok(keys.includes('p1-3/yes(q=p1-1/main(person=vu,state=zibul),yes=p1-1/main(person=nu,state=zibul))'));
   assert.ok(keys.includes('p1-3/yes(q=p1-1/main(person=vu,state=zibul),yes=p1-1/main(person=vu,state=zibul))'));
+});
+
+// CON-44 (content-model §6.2, §6.4, v0.5): a noun's plural, a person's "me" and "my", the
+// choice by he or she, and a form with a person ending speaking for its person.
+const PERSON_EN = { mo: ['me', 'my'], tu: ['you', 'your'], ti: ['you', 'your'], lo: ['him', 'his'], la: ['her', 'her'], nu: ['us', 'our'], vu: ['you', 'your'] };
+const withEnglish = (s) => {
+  for (const [id, [me, my]] of Object.entries(PERSON_EN)) Object.assign(word(s.model, id).en, { me, my });
+  word(s.model, 'dar').en.pl = 'huts';
+  word(s.model, 'kum').en.pl = 'cups';
+};
+const madePattern = (id, slots, shapes) => ({
+  id, lesson: 'lesson-02', name: id, states: [{ is: 'drafted', on: '2026-11-08' }, { is: 'founder-checked', on: '2026-11-09' }],
+  slots: slots.map(([sid, refs, more = {}]) => ({ id: sid, ...more, fill: refs.map((ref) => ({ ref, lesson: 'lesson-02', shown: null })) })),
+  shapes: shapes.map(([shid, parts, say]) => ({ id: shid, lesson: 'lesson-02', shown: null, parts, en: { say } })),
+  examples: [], explain: { line: 'Made up.' },
+});
+const english = (fn) => {
+  const { model } = mutated((s) => { withEnglish(s); fn(s.model); });
+  const strict = checkModel(model, { strict: true });
+  assert.equal(strict.ok, true, strict.problems.join('\n'));
+  return byKey(model);
+};
+
+test('CON-44: a noun\'s plural, by its own field', () => {
+  const m = english((model) => {
+    model.patterns.push(madePattern('p2-9', [['thing', ['dar', 'kum']]], [['main', [{ word: 'bi' }, { slot: 'thing' }], 'at the {thing.pl}.']]));
+  });
+  assert.equal(m.get('p2-9/main(thing=dar)').en, 'At the huts.');
+  assert.equal(m.get('p2-9/main(thing=kum)').en, 'At the cups.');
+});
+
+test('CON-44: a form with a person ending gives "me" and "my" through its person, and its who-note', () => {
+  const m = english((model) => {
+    model.patterns.push(madePattern('p2-9',
+      [['w', ['gab.1s', 'gab.2m', 'gab.3f']], ['mine', ['dar'], { form: '1s' }], ['hers', ['dar'], { form: '3f' }]],
+      [['with', [{ slot: 'w' }], 'with {w.me}'], ['mine', [{ slot: 'mine' }], '{mine.my} {mine}'], ['hers', [{ slot: 'hers' }], '{hers.my} {hers}']]));
+  });
+  const gabi = m.get('p2-9/with(w=gab.1s)');
+  assert.equal(gabi.en, 'With me');
+  assert.deepEqual(gabi.who, []);
+  const gabak = m.get('p2-9/with(w=gab.2m)');
+  assert.equal(gabak.en, 'With you');
+  assert.deepEqual(gabak.who, ['to a man']);
+  assert.equal(m.get('p2-9/with(w=gab.3f)').en, 'With her');
+  assert.equal(m.get('p2-9/mine(mine=dar)').en, 'My hut');
+  assert.equal(m.get('p2-9/hers(hers=dar)').en, 'Her hut');
+});
+
+test('CON-44: a fixed word with a person ending gives its person\'s who-note, in order, each once', () => {
+  const m = english((model) => {
+    model.patterns.push(madePattern('p2-9', [['person', ['ti', 'tu']]],
+      [['main', [{ slot: 'person' }, { word: 'gab', form: '2m' }], '{person} {person.be} with you']]));
+  });
+  assert.deepEqual(m.get('p2-9/main(person=ti)').who, ['to a woman', 'to a man']);
+  assert.deepEqual(m.get('p2-9/main(person=tu)').who, ['to a man']);
+});
+
+test('CON-44: the choice by he or she, through a person and through an agreeing ending', () => {
+  const m = english((model) => {
+    pattern(model, 'p2-1').shapes[0].en.say = '{person} {person|has|have} {thing.a}, and {with|doesn\'t|don\'t} mind.';
+  });
+  assert.equal(m.get('p2-1/main(person=lo,with=gab,thing=dar)').en, 'He has a hut, and doesn\'t mind.');
+  assert.equal(m.get('p2-1/main(person=la,with=gab,thing=dar)').en, 'She has a hut, and doesn\'t mind.');
+  assert.equal(m.get('p2-1/main(person=mo,with=gab,thing=dar)').en, 'I have a hut, and don\'t mind.');
+  const vu = m.get('p2-1/main(person=vu,with=gab,thing=dar)');
+  assert.equal(vu.en, 'You have a hut, and don\'t mind.');
+  assert.deepEqual(vu.who, ['to a group']);
+  // Said twice over, by the person and by the ending, the who-note is gathered once.
+  assert.deepEqual(m.get('p2-1/main(person=tu,with=gab,thing=dar)').who, ['to a man']);
+});
+
+test('CON-44: "me" through a person in a slot of its own, and a capitalised choice', () => {
+  const m = english((model) => {
+    model.patterns.push(madePattern('p2-9', [['alone', ['mo', 'lo']]],
+      [['main', [{ word: 'bus' }, { slot: 'alone' }], 'not {alone.me}.'], ['has', [{ slot: 'alone' }, { word: 'kamo' }], '{alone|has|have}^ one too.']]));
+  });
+  assert.equal(m.get('p2-9/main(alone=mo)').en, 'Not me.');
+  assert.equal(m.get('p2-9/main(alone=lo)').en, 'Not him.');
+  assert.equal(m.get('p2-9/has(alone=lo)').en, 'Has one too.');
+  assert.equal(m.get('p2-9/has(alone=mo)').en, 'Have one too.');
+});
+
+test('CON-44: no identity moves when only English changes', () => {
+  const before = [...byKey(madeUp().model).keys()];
+  const after = [...byKey(mutated((s) => { withEnglish(s); pattern(s.model, 'p2-1').shapes[0].en.say = '{person} {person|has|have} {thing.a}.'; }).model).keys()];
+  assert.deepEqual(after, before);
+});
+
+test('CON-44: a model of format 1 gathers no who-note from an ending, so an older model reads as it did', () => {
+  const { model } = mutated((s) => {
+    s.model.format = 1;
+    s.model.patterns.push(madePattern('p2-9', [['person', ['ti']]],
+      [['main', [{ slot: 'person' }, { word: 'gab', form: '2m' }], '{person} {person.be} with you (to a man)']]));
+  });
+  assert.deepEqual(byKey(model).get('p2-9/main(person=ti)').who, ['to a woman']);
 });

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkModel, checkLesson, checkIndex } from '../js/shape.js';
+import { FORMAT } from '../js/schema.js';
 import { madeUp, mutated, pattern, word } from './helpers.js';
 
 const lenient = (model) => checkModel(model, { strict: false });
@@ -28,7 +29,7 @@ test('the made-up lessons and index pass', () => {
 // The model as a whole: these leave no built sentence at all (all or nothing).
 const wholeModelFaults = {
   'not an object': (s) => { s.model = [s.model]; },
-  'a newer format': (s) => { s.model.format = 2; },
+  'a newer format': (s) => { s.model.format = FORMAT + 1; },
   'no format': (s) => { delete s.model.format; },
   'an unknown top-level key': (s) => { s.model.extra = true; },
   'the reserve not a list': (s) => { s.model.reserve = {}; },
@@ -72,6 +73,11 @@ const patternFaults = {
   'a string over 2,000 characters': (m) => { pattern(m, 'p2-2').name = 'a'.repeat(2001); },
   'a slot id used twice': (m) => { const p = pattern(m, 'p2-2'); p.slots.push(structuredClone(p.slots[0])); },
   'an open naming no question': (m) => { pattern(m, 'p2-2').slots[0].fill[0].open = [99]; },
+  // CON-44: a person field or the choice asks for a person, and a noun in "the" stands for none.
+  'a choice on a word that stands for no person': (m) => { pattern(m, 'p2-2').shapes[0].en.say = 'at the {place|is|are}.'; },
+  'a person field of a word that stands for no person': (m) => { pattern(m, 'p2-2').shapes[0].en.say = 'at {place.my} {place}.'; },
+  'a choice written wrong': (m) => { pattern(m, 'p2-2').shapes[0].en.say = 'at the {place|Is|are}.'; },
+  'a plural the word lacks': (m) => { pattern(m, 'p2-2').shapes[0].en.say = 'at the {place.pl}.'; },
 };
 for (const [name, fault] of Object.entries(patternFaults)) {
   test(`a pattern with ${name} is skipped on the phone and refused in Node`, () => {
@@ -193,5 +199,46 @@ test('F6: a word with no agreement where a slot agrees by agr, a shape without i
 test('F8: a wrong-typed ref skips its pattern and never throws', () => {
   const { model } = mutated((s) => { pattern(s.model, 'p2-2').slots[0].fill[0] = { ref: 5, as: 'm', lesson: 'lesson-02', shown: null }; });
   assert.deepEqual([...lenient(model).skipPatterns], ['p2-2']);
+  assert.equal(strict(model).ok, false);
+});
+
+// CON-44 (content-model §6.2, §6.4, v0.5).
+test('CON-44: a choice or a person field on a nested sentence is refused', () => {
+  const { model } = mutated((s) => { pattern(s.model, 'p2-3').shapes[0].en.say = '{s|is|are} too.'; });
+  const l = lenient(model);
+  assert.deepEqual([...l.skipPatterns], ['p2-3'], l.problems.join('\n'));
+  assert.equal(strict(model).ok, false);
+});
+
+test('CON-44: a person field a person does not hold skips the pattern asking it', () => {
+  const { model } = mutated((s) => { pattern(s.model, 'p2-1').shapes[0].en.say = '{person} {person.be} with {person.me}.'; });
+  const l = lenient(model);
+  assert.deepEqual([...l.skipPatterns], ['p2-1'], l.problems.join('\n'));
+  assert.ok(mentions(l.problems, '"me"'), l.problems.join('\n'));
+  assert.equal(strict(model).ok, false);
+});
+
+test('CON-44: two persons with one ending: the later is skipped, and the patterns resting on it', () => {
+  const { model } = mutated((s) => {
+    s.model.words.push({ id: 'ta', lesson: 'lesson-01', forms: { base: { ar: 'ta', lesson: 'lesson-01' } },
+      en: { base: 'you', be: 'are', who: 'to a man' }, agr: 'm', pers: '2m' });
+  });
+  const l = lenient(model);
+  assert.deepEqual([...l.skipWords], ['ta']);
+  assert.ok(mentions(l.problems, '2m'), l.problems.join('\n'));
+  assert.equal(l.skipPatterns.size, 0);
+  assert.equal(strict(model).ok, false);
+});
+
+test('CON-44: a form in an ending no person holds stands for no person', () => {
+  const { model } = mutated((s) => {
+    word(s.model, 'gab').forms['3p'] = { ar: 'gabhum', lesson: 'lesson-02' };
+    s.model.patterns.push({ id: 'p2-9', lesson: 'lesson-02', name: 'p2-9', states: [{ is: 'drafted', on: '2026-11-08' }],
+      slots: [{ id: 'w', fill: [{ ref: 'gab.3p', lesson: 'lesson-02', shown: null }] }],
+      shapes: [{ id: 'main', lesson: 'lesson-02', shown: null, parts: [{ slot: 'w' }], en: { say: 'with {w.me}' } }],
+      examples: [], explain: { line: 'Made up.' } });
+  });
+  const l = lenient(model);
+  assert.deepEqual([...l.skipPatterns], ['p2-9'], l.problems.join('\n'));
   assert.equal(strict(model).ok, false);
 });
