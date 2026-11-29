@@ -94,7 +94,7 @@
       {"id": "akam-ktab-aindek", "ar": "akam ktāb عindek?", "en": "how many books do you have? (to a woman)", "source": {"slide": 63}, "made": "p3-3/you-f(thing=ktab)"}
     ] },
     {"id": "akam-kas-aindak", "forms": [
-      {"id": "akam-kas-aindak", "ar": "akam kās عindak?", "en": "how many glasses do you have? (to a man)", "source": {"slide": 63}}
+      {"id": "akam-kas-aindak", "ar": "akam kās عindak?", "en": "how many glasses do you have? (to a man)", "source": {"slide": 63}, "made": "p3-3/you-m(thing=kas)"}
     ] },
     {"id": "akam-jar-aindek", "forms": [
       {"id": "akam-jar-aindek", "ar": "akam jār عindek?", "en": "how many neighbours do you have? (to a woman)", "source": {"slide": 63}, "made": "p3-3/you-f(thing=jar)"}

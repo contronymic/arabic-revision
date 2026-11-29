@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "vowels": [
   "a",
   "e",
@@ -76,7 +76,9 @@
    },
    "en": {
     "base": "I",
-    "be": "am"
+    "be": "am",
+    "me": "me",
+    "my": "my"
    },
    "pers": "1s"
   },
@@ -92,6 +94,8 @@
    "en": {
     "base": "you",
     "be": "are",
+    "me": "you",
+    "my": "your",
     "who": "to a man"
    },
    "agr": "m",
@@ -112,6 +116,8 @@
    "en": {
     "base": "you",
     "be": "are",
+    "me": "you",
+    "my": "your",
     "who": "to a woman"
    },
    "agr": "f",
@@ -128,7 +134,9 @@
    },
    "en": {
     "base": "he",
-    "be": "is"
+    "be": "is",
+    "me": "him",
+    "my": "his"
    },
    "agr": "m",
    "pers": "3m"
@@ -144,7 +152,9 @@
    },
    "en": {
     "base": "she",
-    "be": "is"
+    "be": "is",
+    "me": "her",
+    "my": "her"
    },
    "agr": "f",
    "pers": "3f"
@@ -160,7 +170,9 @@
    },
    "en": {
     "base": "we",
-    "be": "are"
+    "be": "are",
+    "me": "us",
+    "my": "our"
    },
    "agr": "pl",
    "pers": "1p"
@@ -177,6 +189,8 @@
    "en": {
     "base": "you",
     "be": "are",
+    "me": "you",
+    "my": "your",
     "who": "to a group"
    },
    "agr": "pl",
@@ -193,7 +207,9 @@
    },
    "en": {
     "base": "they",
-    "be": "are"
+    "be": "are",
+    "me": "them",
+    "my": "their"
    },
    "agr": "pl",
    "pers": "3p"
@@ -525,7 +541,8 @@
    },
    "en": {
     "base": "house",
-    "a": "a house"
+    "a": "a house",
+    "pl": "houses"
    }
   },
   {
@@ -571,7 +588,8 @@
    },
    "en": {
     "base": "teacher",
-    "a": "a teacher"
+    "a": "a teacher",
+    "pl": "teachers"
    }
   },
   {
@@ -622,7 +640,8 @@
    },
    "en": {
     "base": "book",
-    "a": "a book"
+    "a": "a book",
+    "pl": "books"
    }
   },
   {
@@ -673,7 +692,8 @@
    },
    "en": {
     "base": "office",
-    "a": "an office"
+    "a": "an office",
+    "pl": "offices"
    }
   },
   {
@@ -727,7 +747,8 @@
    },
    "en": {
     "base": "neighbour",
-    "a": "a neighbour"
+    "a": "a neighbour",
+    "pl": "neighbours"
    }
   },
   {
@@ -778,7 +799,8 @@
    },
    "en": {
     "base": "glass",
-    "a": "a glass"
+    "a": "a glass",
+    "pl": "glasses"
    }
   },
   {
@@ -829,7 +851,8 @@
    },
    "en": {
     "base": "key",
-    "a": "a key"
+    "a": "a key",
+    "pl": "keys"
    }
   },
   {
@@ -880,7 +903,8 @@
    },
    "en": {
     "base": "guest",
-    "a": "a guest"
+    "a": "a guest",
+    "pl": "guests"
    }
   },
   {
@@ -931,7 +955,8 @@
    },
    "en": {
     "base": "friend (not şāḥib)",
-    "a": "a friend (not şāḥib)"
+    "a": "a friend (not şāḥib)",
+    "pl": "friends (not şāḥib)"
    },
    "open": [
     10
@@ -985,7 +1010,8 @@
    },
    "en": {
     "base": "shirt",
-    "a": "a shirt"
+    "a": "a shirt",
+    "pl": "shirts"
    }
   },
   {
@@ -1036,7 +1062,8 @@
    },
    "en": {
     "base": "trousers",
-    "a": "a pair of trousers"
+    "a": "a pair of trousers",
+    "pl": "pairs of trousers"
    }
   },
   {
@@ -1108,7 +1135,8 @@
    },
    "en": {
     "base": "friend (not şadīq)",
-    "a": "a friend (not şadīq)"
+    "a": "a friend (not şadīq)",
+    "pl": "friends (not şadīq)"
    },
    "open": [
     10
@@ -1256,7 +1284,8 @@
    },
    "en": {
     "base": "son",
-    "a": "a son"
+    "a": "a son",
+    "pl": "sons"
    }
   },
   {
@@ -1313,7 +1342,8 @@
    },
    "en": {
     "base": "boy",
-    "a": "a boy"
+    "a": "a boy",
+    "pl": "children"
    }
   },
   {
@@ -2305,7 +2335,7 @@
       }
      ],
      "en": {
-      "say": "not me."
+      "say": "not {alone.me}."
      }
     }
    ],
@@ -3031,7 +3061,7 @@
       }
      ],
      "en": {
-      "say": "your {your-m} (to a man)"
+      "say": "your {your-m}"
      }
     },
     {
@@ -3044,7 +3074,7 @@
       }
      ],
      "en": {
-      "say": "your {your-f} (to a woman)"
+      "say": "your {your-f}"
      }
     }
    ],
@@ -3440,7 +3470,7 @@
       }
      ],
      "en": {
-      "say": "and me too."
+      "say": "and {alone.me} too."
      }
     }
    ],
@@ -4182,7 +4212,7 @@
       }
      ],
      "en": {
-      "say": "your {your-m} (to a man)"
+      "say": "your {your-m}"
      }
     },
     {
@@ -4195,7 +4225,7 @@
       }
      ],
      "en": {
-      "say": "your {your-f} (to a woman)"
+      "say": "your {your-f}"
      }
     },
     {
@@ -4247,7 +4277,7 @@
       }
      ],
      "en": {
-      "say": "your {your-pl} (to a group)"
+      "say": "your {your-pl}"
      }
     },
     {
@@ -4511,7 +4541,7 @@
       }
      ],
      "en": {
-      "say": "your {your-m} (to a man)"
+      "say": "your {your-m}"
      }
     },
     {
@@ -4524,7 +4554,7 @@
       }
      ],
      "en": {
-      "say": "your {your-f} (to a woman)"
+      "say": "your {your-f}"
      }
     },
     {
@@ -4576,7 +4606,7 @@
       }
      ],
      "en": {
-      "say": "your {your-pl} (to a group)"
+      "say": "your {your-pl}"
      }
     },
     {
@@ -5654,6 +5684,26 @@
        "ref": "walad",
        "lesson": "lesson-03",
        "shown": null
+      },
+      {
+       "ref": "kas",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "bantalon",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "sadiq",
+       "lesson": "lesson-03",
+       "shown": null
+      },
+      {
+       "ref": "sahib",
+       "lesson": "lesson-03",
+       "shown": null
       }
      ]
     }
@@ -5679,7 +5729,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s do I have?"
+      "say": "how many {thing.pl} do I have?"
      }
     },
     {
@@ -5702,7 +5752,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s do you have? (to a man)"
+      "say": "how many {thing.pl} do you have?"
      }
     },
     {
@@ -5725,7 +5775,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s do you have? (to a woman)"
+      "say": "how many {thing.pl} do you have?"
      }
     },
     {
@@ -5748,7 +5798,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s does he have?"
+      "say": "how many {thing.pl} does he have?"
      }
     },
     {
@@ -5771,7 +5821,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s does she have?"
+      "say": "how many {thing.pl} does she have?"
      }
     },
     {
@@ -5794,7 +5844,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s do we have?"
+      "say": "how many {thing.pl} do we have?"
      }
     },
     {
@@ -5817,7 +5867,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s do you have? (to a group)"
+      "say": "how many {thing.pl} do you have?"
      }
     },
     {
@@ -5840,7 +5890,7 @@
       }
      ],
      "en": {
-      "say": "how many {thing}s do they have?"
+      "say": "how many {thing.pl} do they have?"
      }
     }
    ],
@@ -7193,6 +7243,10 @@
     {"id": "p3-5/hour(hour=itnaash)", "where": "lesson-03's sample, p3-5"},
     {"id": "p3-5/exact(hour=wahad.f)", "where": "lesson-03's sample, p3-5"},
     {"id": "p3-5/exact(hour=khamse)", "where": "lesson-03's sample, p3-5"},
-    {"id": "p3-5/exact(hour=sitte)", "where": "lesson-03's sample, p3-5"}
+    {"id": "p3-5/exact(hour=sitte)", "where": "lesson-03's sample, p3-5"},
+    {"id": "p3-3/me(thing=kas)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/me(thing=bantalon)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/me(thing=sadiq)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-3/me(thing=sahib)", "where": "lesson-03's sample, p3-3"}
   ]
 }
