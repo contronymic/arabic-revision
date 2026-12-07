@@ -39,7 +39,19 @@ export function strings(value, out = []) {
   return out;
 }
 
-// Works one item of whatever kind is on the screen, right or not, and moves on.
+// Taps the tiles of a way into the row, from the board on the screen; false if a token has no tile.
+export function tapWay(app, way) {
+  const used = new Set();
+  for (const token of way) {
+    const i = app.view().tiles.findIndex((t, j) => t.text === token && !used.has(j) && !t.spent);
+    if (i === -1) return false;
+    used.add(i); app.tile(i);
+  }
+  return true;
+}
+
+// Works one item of whatever kind is on the screen, right or not, and moves on. A building item
+// is taken by "Yes", built right or wrong from its first accepted way, checked, and its answer shown.
 export function work(app, right = true) {
   const v = app.view();
   if (v.screen === 'question') {
@@ -47,9 +59,15 @@ export function work(app, right = true) {
     app.choose(right ? q.answer : (q.answer + 1) % q.options.length);
     app.next();
   } else if (v.screen === 'build') {
-    app.said();
-    if (app.view().stage === 'tiles') app.showAnswer();
-    app.mark(right ? 'right' : 'notyet');
+    const s = app.testI2.sentences.find((x) => x.key === v.key);
+    if (v.stage !== 'say') { app.showAnswer(); app.next(); return; }   // an item already begun: finish it
+    app.yes();
+    const way = right ? s.wayTokens[0] : [...s.wayTokens[0]].reverse();
+    tapWay(app, way);
+    if (!right && way.join(' ') === s.wayTokens[0].join(' ')) app.undo();   // a one-word way reversed is still right
+    app.check();
+    app.showAnswer();
+    app.next();
   } else if (v.screen === 'understand') {
     app.know();
     if (app.view().stage === 'type') app.showMeanings('a guess');
@@ -62,5 +80,5 @@ export function work(app, right = true) {
 }
 
 export function playAll(app, right = true) {
-  for (let i = 0; i < 40 && ['question', 'build', 'understand'].includes(app.view().screen); i++) work(app, right);
+  for (let i = 0; i < 60 && ['question', 'build', 'understand'].includes(app.view().screen); i++) work(app, right);
 }

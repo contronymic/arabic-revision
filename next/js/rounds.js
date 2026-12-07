@@ -2,12 +2,15 @@
 // after the first version's check (Q20).
 import { shuffle } from './random.js';
 
+const quiz = (questions, build, understand) => ({ questions, build, understand, total: questions + build + understand });
+
+// The quiz's figures are the founder's, of 6 December 2026 (R50; §8.2). If understanding is
+// cut (plan §3), its share goes to v1's questions: 7 and 3, 14 and 6, 27 and 13.
 export const FIGURES = {
-  cards: 10,
-  build: 5,
-  quiz: { understand: 3, questions: 6 },
-  mixed: { build: 3, understand: 2, questions: 4 },
+  builder: 5,
+  quiz: { short: quiz(5, 3, 2), medium: quiz(11, 6, 3), long: quiz(22, 13, 5) },
 };
+export const LENGTHS = ['short', 'medium', 'long'];
 
 // The place in the answers entry where each identity was last answered (R15).
 export function lastShown(answers) {

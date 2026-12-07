@@ -1,10 +1,10 @@
 // The exercises over the real lessons in next/lessons/ (exercises spec §10: R1, R2, R11, R12,
-// R17, R48, R49). R2's and R17's checks work from the model and the identities themselves,
+// R17, R48, R49, R50). R2's and R17's checks work from the model and the identities themselves,
 // not from what the engine says (F48), and each is first seen to fail on a planted fault.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { realI2, makeApp, strings, work, playAll } from './exercises-helpers.js';
+import { realI2, makeApp, strings, work } from './exercises-helpers.js';
 import { tiles, wrongMeanings } from '../js/content.js';
 import { openBuild, tapTile, checkRow } from '../js/build.js';
 import { seededRng } from './shell-helpers.js';
@@ -105,35 +105,44 @@ test('R17 (F48): every wrong meaning is another sentence\'s English and who-note
 
 // ---- Drawn 1,000 times (R11, R17, R49) ----
 
-test('R11: building items drawn 1,000 times, in both sections, are I2 sentences only, from the lessons chosen', () => {
+const LENGTHS = ['short', 'medium', 'long'];
+const choices = ['all', ...lessons];
+const chosenOf = (choice) => (choice === 'all' ? lessons : [choice]);
+
+test('R11: building items drawn 1,000 times, in the sentence builder and in the quiz, are I2 sentences only, from the choice', () => {
   let drawn = 0;
+  const where = new Set();
   for (let seed = 1; drawn < 1000; seed++) {
-    const lesson = lessons[seed % lessons.length];
+    const choice = choices[seed % choices.length];
     const app = makeApp(i2, { seed });
-    if (seed % 3 === 0) { app.openMixed(); app.setMixed(lesson, true); app.startMixed(); } else { app.openSection(lesson); app.startBuild(); }
-    for (let i = 0; i < 12 && itemScreens.includes(app.view().screen); i++) {
+    app.setChoice(choice);
+    if (seed % 3 === 0) app.startQuiz(LENGTHS[seed % 9 / 3 | 0]); else app.startBuilder();
+    for (let i = 0; i < 60 && itemScreens.includes(app.view().screen); i++) {
       const v = app.view();
       if (v.screen === 'build') {
         drawn++;
+        where.add(v.activity);
         assert.ok(byKey.has(v.key), v.key);
-        assert.equal(byKey.get(v.key).lesson, lesson);
+        assert.ok(chosenOf(choice).includes(byKey.get(v.key).lesson), `${choice}: ${v.key}`);
       }
       work(app);
     }
   }
+  assert.deepEqual([...where].sort(), ['builder', 'quiz']);
 });
 
-test('R17: understanding items drawn 1,000 times show no English before the tap, one right meaning and no two equal', () => {
+test('R17: understanding items drawn 1,000 times, in quizzes, show no English before the tap, one right meaning and no two equal', () => {
   let drawn = 0;
   for (let seed = 1; drawn < 1000; seed++) {
     const app = makeApp(i2, { seed });
-    if (seed % 2) { app.openSection(lessons[seed % lessons.length]); app.startQuiz(); } else { app.openMixed(); app.startMixed(); }
-    for (let i = 0; i < 12 && itemScreens.includes(app.view().screen); i++) {
+    app.setChoice(choices[seed % choices.length]); app.startQuiz(LENGTHS[seed % 3]);
+    for (let i = 0; i < 60 && itemScreens.includes(app.view().screen); i++) {
       const v = app.view();
       if (v.screen === 'understand') {
         drawn++;
         const s = byKey.get(v.key);
         assert.ok(s, v.key);
+        assert.equal(v.activity, 'quiz');
         const text = strings({ ...v, key: undefined }).join('\n');
         for (const en of [s.en, ...wrongMeanings(s).slice(0, 3).map((w) => w.en)]) assert.ok(!text.includes(en), `${s.key}: ${en} before the tap`);
         if (seed % 4 < 2) app.know(); else app.cantRemember();
@@ -147,20 +156,18 @@ test('R17: understanding items drawn 1,000 times show no English before the tap,
   }
 });
 
-test('R49: mixed rounds drawn 1,000 times hold items of each kind, from the lessons chosen only, with no tiles stage, and only I2\'s sentences', () => {
+test('R49: quizzes drawn 1,000 times hold items of each kind, from the choice only, a tiles stage on every building item, and only I2\'s sentences', () => {
   for (let seed = 1; seed <= 1000; seed++) {
     const app = makeApp(i2, { seed });
-    app.openMixed();
-    const chosen = seed % 3 === 0 ? lessons : [lessons[seed % lessons.length]];
-    if (chosen.length === 1) app.setMixed(chosen[0], true);
-    app.startMixed();
+    const choice = choices[seed % choices.length];
+    app.setChoice(choice); app.startQuiz(LENGTHS[seed % 3]);
     const kinds = new Set();
-    for (let i = 0; i < 12 && itemScreens.includes(app.view().screen); i++) {
+    for (let i = 0; i < 60 && itemScreens.includes(app.view().screen); i++) {
       const v = app.view();
       kinds.add(v.screen);
-      if (v.screen === 'question') assert.ok(chosen.includes(i2.cards.find((c) => c.id === v.question.phraseId).lessonId));
-      else { assert.ok(byKey.has(v.key)); assert.ok(chosen.includes(byKey.get(v.key).lesson)); }
-      if (v.screen === 'build') { app.said(); assert.equal(app.view().stage, 'answer'); assert.equal(app.view().tiles, undefined); app.mark('right'); } else work(app);
+      if (v.screen === 'question') assert.ok(chosenOf(choice).includes(i2.cards.find((c) => c.id === v.question.phraseId).lessonId));
+      else { assert.ok(byKey.has(v.key)); assert.ok(chosenOf(choice).includes(byKey.get(v.key).lesson)); }
+      if (v.screen === 'build') { app.no(); assert.equal(app.view().stage, 'tiles'); assert.ok(app.view().tiles.length > 0); app.showAnswer(); app.next(); } else work(app);
     }
     assert.deepEqual([...kinds].sort(), ['build', 'question', 'understand'], `seed ${seed}`);
   }
@@ -185,25 +192,36 @@ test('R12: every accepted way of every real sentence with a board is built right
   assert.ok(ways >= i2.sentences.length);
 });
 
-// ---- A round of each kind, and each section (R1, R48) ----
+// ---- The home, and a round of each kind (R1, R48, R50) ----
 
-test('R1, R48: from the real lessons, each section offers its four parts, and a round of each kind has its set number and ends on the finish', () => {
-  for (const lesson of lessons) {
+test('R1, R48, R50: from the real lessons, the home offers the choice and its four activities, and under each choice a builder round has five items and a quiz of each length its number of each kind, each ending on the finish', () => {
+  const counts = (items) => ['question', 'build', 'understand'].map((k) => items.filter((x) => x === k).length);
+  for (const choice of choices) {
     const app = makeApp(i2, { seed: 2 });
-    app.openSection(lesson);
-    assert.deepEqual(app.view().parts.map((p) => [p.part, p.has]), [['cards', true], ['patterns', true], ['build', true], ['quiz', true]]);
-    const sizes = {};
-    for (const [start, arg] of [['startCards', 'en-ar'], ['startBuild'], ['startQuiz']]) {
-      app.openSection(lesson); app[start](arg);
-      let n = 0;
-      for (; n < 20 && itemScreens.includes(app.view().screen); n++) work(app, false);
-      sizes[start] = n;
-      assert.equal(app.view().screen, 'done');
-      assert.equal(app.view().missed.length, n);
-      assert.ok(app.view().missed.every((m) => m.ar && m.en));
-    }
-    assert.deepEqual(sizes, { startCards: 10, startBuild: 5, startQuiz: 9 }, lesson);
+    app.setChoice(choice);
+    const v = app.view();
+    assert.deepEqual(v.choices.map((c) => c.id), choices);
+    assert.deepEqual(v.activities, [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }, { activity: 'progress', has: true }], choice);
+    const run = (start) => {
+      start(app);
+      const kinds = [];
+      for (let n = 0; n < 60 && itemScreens.includes(app.view().screen); n++) { kinds.push(app.view().screen); work(app, false); }
+      const done = app.view();
+      assert.equal(done.screen, 'done');
+      assert.equal(done.short, undefined, `${choice} ran short`);
+      assert.equal(done.missed.length, kinds.length);
+      assert.ok(done.missed.every((m) => m.ar && m.en));
+      app.goHome();
+      return kinds;
+    };
+    assert.deepEqual(run((a) => a.startBuilder()), Array(5).fill('build'), choice);
+    assert.deepEqual(counts(run((a) => a.startQuiz('short'))), [5, 3, 2], choice);
+    assert.deepEqual(counts(run((a) => a.startQuiz('medium'))), [11, 6, 3], choice);
+    assert.deepEqual(counts(run((a) => a.startQuiz('long'))), [22, 13, 5], choice);
+    app.openPatterns();
+    const listed = app.view().groups.flatMap((g) => g.patterns.map((p) => p.id));
+    assert.deepEqual(listed, i2.patterns.filter((p) => chosenOf(choice).includes(p.lesson)).map((p) => p.id), choice);
+    app.goHome(); app.showProgress();
+    assert.deepEqual(app.view().stats.lessons.map((l) => l.id), lessons, `${choice}: Progress shows every lesson`);
   }
-  const app = makeApp(i2); app.openMixed(); app.startMixed(); playAll(app);
-  assert.equal(app.view().total, 9);
 });

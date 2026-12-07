@@ -56,9 +56,9 @@ function announce(where) {
   setTimeout(() => { line.textContent = text; }, 120);
 }
 
-const METHODS = ['openSection', 'startCards', 'startBuild', 'startQuiz', 'showPatterns', 'showExplain', 'back',
-  'openMixed', 'setMixed', 'startMixed', 'choose', 'next', 'said', 'cantRemember', 'tile', 'undo', 'check', 'showAnswer',
-  'mark', 'know', 'showMeanings', 'pick', 'goHome', 'showProgress', 'showDifferently', 'removeDifferently', 'dismissInstallNote'];
+const METHODS = ['setChoice', 'openPatterns', 'startBuilder', 'openQuiz', 'startQuiz', 'showExplain', 'back',
+  'choose', 'next', 'yes', 'no', 'tile', 'undo', 'check', 'showAnswer', 'know', 'cantRemember', 'showMeanings', 'pick',
+  'goHome', 'showProgress', 'dismissInstallNote'];
 // Redraws only when the tap changed something, so a refused tap (a "Show the meanings" with no
 // letter, or one inside the double-tap guard) leaves the screen, the field and the focus alone.
 const act = Object.fromEntries(METHODS.map((name) => [name, (...args) => {
@@ -70,7 +70,7 @@ const act = Object.fromEntries(METHODS.map((name) => [name, (...args) => {
 // Redraws the screens that show progress, after progress was re-read.
 function refreshProgress() {
   app.refresh();
-  if (['home', 'progress', 'differently'].includes(app.view().screen)) draw();
+  if (['home', 'progress'].includes(app.view().screen)) draw();
 }
 
 draw();

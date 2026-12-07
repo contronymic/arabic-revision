@@ -1,18 +1,19 @@
 // The app controller (exercises spec §8, §9.2): decides what the screen shows and reacts to
 // taps. It never touches the page; ui.js draws whatever view() describes. Widened from v1's
-// js/app.js: v1's cards, quiz, schedule, missed list and recall figure run as v1 has them
-// (§8.8); a lesson section and mixed practice replace v1's choice of lessons (R2, R48, R49).
-// Everything shown comes from the I2 result the round started with: the exercises compose no
-// Arabic of their own (§2).
+// js/app.js: v1's quiz questions, missed list and recall figure run as v1 has them (§8.8);
+// one home holds v1's choice of lessons and four activities (R2, R48): Notes and patterns,
+// the sentence builder, the quiz at three lengths (R49, R50) and Progress. There are no cards
+// (R3, R4, retired 6 December 2026). Everything shown comes from the I2 result the round
+// started with: the exercises compose no Arabic of their own (§2).
 import { localDay } from './dates.js';
 import { englishAnswer } from './content.js';
-import { pickCards } from './schedule.js';
-import { recordMark, recordQuizAnswer, isRemembered, isMissed, stats } from './progress.js';
-import { makeQuestion, buildQuiz, explain } from './quiz.js';
+import { recordQuizAnswer, isRemembered, isMissed, stats } from './progress.js';
+import { buildQuiz, explain } from './quiz.js';
 import { pickOne, shuffle } from './random.js';
-import { FIGURES, lastShown, drawSentences } from './rounds.js';
-import { openBuild, rowTokens, tapTile, undoTile, checkRow } from './build.js';
+import { FIGURES, LENGTHS, lastShown, drawSentences } from './rounds.js';
+import { openBuild, rowTokens, tapTile, undoTile, checkRow, RESULTS } from './build.js';
 import { openUnderstand, hasLetter, plainMeaning, TYPED_MAX } from './understand.js';
+import { withFirstCheck } from './answers.js';
 
 // Said for a right answer, one picked at random each time.
 // The course's own aywa ("yes") and tamam ("alright"), mixed with English.
@@ -36,6 +37,12 @@ function lessonsForStats(i2) {
 
 const withWho = (s) => (s.who !== undefined ? { en: s.en, who: s.who } : { en: s.en });
 
+export const HEADING = 'What do you want to work on?';
+export const ALL = 'all';
+const ALL_LABEL = 'All lessons so far';
+// A building item's prompt, by its stage and the first tap (§8.3; R12).
+export const PROMPTS = { say: 'Can you say this in Arabic?', yes: 'Show me :)', no: 'Can you build the sentence with the tiles below?' };
+
 // tapDelayMs: every answer button ignores taps this soon after its stage appears, so a quick
 // double tap can't skip a stage or give a mark.
 export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Date(), rng = Math.random, standalone, tapDelayMs = 400, noBuilt = false }) {
@@ -45,7 +52,6 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   let lastSaveOk = true;
   let content = i2;
   let screen = 'home';
-  let section = null;       // the lesson id of the open section
   let round = null;
   let explainFrom = null;   // 'patterns' or 'round': where Back goes from an explanation
   let explained = null;
@@ -74,11 +80,17 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   const hasTiles = (s) => tiles(s).length > 0;
   const hasWrong = (s) => wrongMeanings(s).length > 0;
 
-  // The lessons mixed practice draws from: the choice kept, less any lesson gone from I2.
-  const mixedChoice = () => {
-    const chosen = state.prefs.mixed;
-    const kept = chosen === 'all' ? [] : chosen.filter((id) => lessonIds(content).includes(id));
-    return kept.length > 0 ? kept : 'all';
+  // The choice (§7.1, §8.1): "all", or one lesson I2 holds; a stored lesson gone from I2 reads
+  // as all lessons so far.
+  const choice = () => (lessonIds(content).includes(state.prefs.choice) ? state.prefs.choice : ALL);
+  const chosenIds = () => (choice() === ALL ? lessonIds(content) : [choice()]);
+
+  // What each activity has to offer from the choice (§8.1).
+  const has = {
+    patterns: () => chosenIds().some((id) => patternsOf(content, id).length > 0),
+    builder: () => sentencesOf(content, chosenIds()).some(hasTiles),
+    quiz: () => cardsOf(content, chosenIds()).length > 0 || sentencesOf(content, chosenIds()).some((s) => hasTiles(s) || hasWrong(s)),
+    progress: () => true,
   };
 
   const notices = () => {
@@ -90,29 +102,30 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   // ---- Rounds ----
 
   // A round keeps the I2 result it started with: content refreshed in the meantime applies
-  // from the next round.
-  function start(kind, dir, items, sectionId) {
+  // from the next round. `of` is the number of items the round asks for (§8.2).
+  function start(activity, items, of, length) {
     if (items.length === 0) return;
-    round = { kind, ...(dir ? { dir } : {}), section: sectionId, content, items, index: 0,
+    round = { activity, ...(length ? { length } : {}), content, items, of, index: 0,
       chosen: null, praise: null, results: [], shownAt: now().getTime() };
     screen = 'round';
   }
 
-  // v1's quiz questions over some cards, then sentences for understanding and building that ask
-  // about none of their phrases and about no sentence twice (F52).
-  function mixedItems(ids, { questions, understand, build, boards }) {
+  // v1's quiz questions over the choice's phrases, then sentences for building and
+  // understanding that ask about none of their phrases and about no sentence twice (F52).
+  // Each kind gives what the choice has, up to its figure, and none is topped up (§8.2).
+  function quizItems(ids, figures) {
     const pool = cardsOf(content, ids);
-    const qs = pool.length === 0 ? [] : buildQuiz(pool, content.sets, questions, rng,
+    const qs = pool.length === 0 ? [] : buildQuiz(pool, content.sets, figures.questions, rng,
       (id) => isRemembered(state, id), (id) => isMissed(state, id));
     const asked = new Set(qs.map((q) => q.phraseId));
     const last = lastShown(store.answers());
     const sentences = sentencesOf(content, ids);
-    const builds = build ? drawSentences(sentences, build, { last, phrasesAsked: asked, usable: boards ? hasTiles : () => true, rng }) : [];
+    const builds = drawSentences(sentences, figures.build, { last, phrasesAsked: asked, usable: hasTiles, rng });
     const exclude = new Set(builds.map((s) => s.key));
-    const understands = drawSentences(sentences, understand, { last, exclude, phrasesAsked: asked, usable: hasWrong, rng });
+    const understands = drawSentences(sentences, figures.understand, { last, exclude, phrasesAsked: asked, usable: hasWrong, rng });
     return shuffle([
-      ...qs.map((q) => ({ kind: 'question', quiz: true, q })),
-      ...builds.map((s) => openBuild(s, boards ? tiles(s) : null, rng)),
+      ...qs.map((q) => ({ kind: 'question', q })),
+      ...builds.map((s) => openBuild(s, tiles(s), rng)),
       ...understands.map((s) => openUnderstand(s, wrongMeanings(s), rng)),
     ], rng);
   }
@@ -121,12 +134,13 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   const results = (r) => round.results.push(r);
 
   function record(it, fields) {
-    return { k: it.s.key, p: it.s.patterns.slice(), s: round.section, t: it.kind, d: today(), ...fields };
+    return { k: it.s.key, p: it.s.patterns.slice(), w: round.activity, t: it.kind, d: today(), ...fields };
   }
 
   function advance() {
     const it = item();
     if (it.kind === 'understand') it.typed = undefined;   // dropped when the item ends (SR15)
+    if (it.kind === 'build') results({ right: it.m === 'right', missed: { ...withWho(it.s), ar: it.s.ar, how: 'notyet' } });
     round.index += 1;
     round.chosen = null;
     round.praise = null;
@@ -134,9 +148,13 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     if (round.index >= round.items.length) screen = 'done';
   }
 
+  // A round that holds fewer items than it asks for says so (R50).
+  const shortBy = () => (round.items.length < round.of ? { short: { have: round.items.length, of: round.of } } : {});
+
   // ---- Views ----
 
-  const top = () => ({ kind: round.kind, position: round.index + 1, total: round.items.length, notices: notices() });
+  const top = () => ({ activity: round.activity, position: round.index + 1, total: round.items.length,
+    ...(round.index === 0 ? shortBy() : {}), notices: notices() });
 
   function questionView(it) {
     const q = it.q;
@@ -163,20 +181,20 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   function buildView(it) {
     const view = { screen: 'build', ...top(), stage: it.stage, key: it.s.key, english: it.s.en };
     if (it.s.who !== undefined) view.who = it.s.who;
-    if (it.stage === 'say') view.actions = ['said', 'cantRemember'];
+    view.prompt = it.stage === 'say' ? PROMPTS.say : PROMPTS[it.r ? 'no' : 'yes'];
+    if (it.stage === 'say') view.actions = ['yes', 'no'];
+    if (it.result !== null) view.result = { ...RESULTS[it.result] };
     if (it.stage === 'tiles') {
       view.tiles = it.board.map((text, i) => ({ text, spent: it.row.includes(i) }));
       view.row = rowTokens(it);
-      view.result = it.result;
       view.final = it.final;
       view.actions = it.final ? ['showAnswer'] : ['undo', 'check', 'showAnswer'];
     }
     if (it.stage === 'answer') {
       view.ar = it.s.ar;
       view.also = it.s.ways.slice(1);
-      view.result = it.result;
       view.patterns = patternLinks(it.s);
-      view.actions = it.said ? ['right', 'notyet', 'differently'] : ['next'];
+      view.actions = ['next'];
     }
     return view;
   }
@@ -205,34 +223,29 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     const right = round.results.filter((r) => r.right).length;
     const total = round.results.length;
     const missed = round.results.filter((r) => !r.right).map((r) => r.missed);
-    return { screen: 'done', kind: round.kind, ...(round.dir ? { dir: round.dir } : {}),
-      heading: round.kind === 'build' ? `${right} of ${total} said right` : `${right} of ${total} right`,
-      right, total, missed };
+    return { screen: 'done', activity: round.activity, heading: `${right} of ${total} right`, right, total, missed, ...shortBy(),
+      again: round.activity === 'quiz' ? { activity: 'quiz', length: round.length } : { activity: round.activity } };
   }
 
   function homeView() {
-    return { screen: 'home', lessons: content.lessons.map((l) => ({ ...l })), differently: state.differently.length,
+    return { screen: 'home', heading: HEADING,
+      choices: [{ id: ALL, label: ALL_LABEL }, ...content.lessons.map((l) => ({ id: l.id, label: l.title, ...(l.summary ? { summary: l.summary } : {}) }))],
+      choice: choice(),
+      activities: Object.keys(has).map((activity) => ({ activity, has: has[activity]() })),
       installNote: shouldShowInstallNote(standalone, state.prefs.installNoteDismissed), notices: notices() };
   }
 
-  function sectionView() {
-    const lesson = content.lessons.find((l) => l.id === section);
-    const cards = cardsOf(content, [section]).length > 0;
-    const sentences = sentencesOf(content, [section]);
-    return { screen: 'section', lesson: { ...lesson }, notices: notices(), parts: [
-      { part: 'cards', has: cards },
-      { part: 'patterns', has: patternsOf(content, section).length > 0 },
-      { part: 'build', has: sentences.some(hasTiles) },
-      { part: 'quiz', has: cards || sentences.some(hasWrong) },
-    ] };
-  }
-
+  // Notes and patterns (§8.6): one lesson's patterns and, under them, the earlier patterns of
+  // which it has a sentence that widens them; or every lesson's, each under its title.
   function patternsView() {
     const brief = (p) => ({ id: p.id, name: p.name, line: p.line });
-    const widened = new Set(sentencesOf(content, [section]).filter((s) => s.widens).map((s) => s.patterns[0]));
-    return { screen: 'patterns', lesson: { ...content.lessons.find((l) => l.id === section) },
-      patterns: patternsOf(content, section).map(brief),
-      widened: content.patterns.filter((p) => widened.has(p.id) && p.lesson < section).map(brief) };
+    const one = choice() !== ALL;
+    const groups = content.lessons.filter((l) => chosenIds().includes(l.id)).map((l) => {
+      const widened = one ? new Set(sentencesOf(content, [l.id]).filter((s) => s.widens).map((s) => s.patterns[0])) : new Set();
+      return { lesson: { id: l.id, title: l.title }, patterns: patternsOf(content, l.id).map(brief),
+        widened: content.patterns.filter((p) => widened.has(p.id) && p.lesson < l.id).map(brief) };
+    });
+    return { screen: 'patterns', groups, notices: notices() };
   }
 
   function explainView() {
@@ -244,19 +257,8 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     return { screen: 'explain', pattern };
   }
 
-  function mixedView() {
-    const chosen = mixedChoice();
-    return { screen: 'mixed', notices: notices(), choice: { all: chosen === 'all',
-      lessons: content.lessons.map((l) => ({ id: l.id, title: l.title, chosen: chosen !== 'all' && chosen.includes(l.id) })) } };
-  }
-
-  function differentlyView() {
-    const byKey = new Map(content.sentences.map((s) => [s.key, s]));
-    return { screen: 'differently', notices: notices(), entries: state.differently.map(({ k, d }) => {
-      const s = byKey.get(k);
-      if (!s) return { k, d, gone: true };
-      return { k, d, ...withWho(s), ar: s.ar, also: s.ways.slice(1) };
-    }) };
+  function lengthsView() {
+    return { screen: 'lengths', lengths: LENGTHS.map((length) => ({ length, items: FIGURES.quiz[length].total })), notices: notices() };
   }
 
   function progressView() {
@@ -270,8 +272,8 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     return understandView(it);
   }
 
-  const VIEWS = { home: homeView, section: sectionView, patterns: patternsView, explain: explainView,
-    mixed: mixedView, differently: differentlyView, progress: progressView, round: roundView, done: doneView };
+  const VIEWS = { home: homeView, patterns: patternsView, explain: explainView, lengths: lengthsView,
+    progress: progressView, round: roundView, done: doneView };
 
   // The current item, if it is of this kind and its stage is one of these, and taps are taken.
   const current = (kind, ...stages) => {
@@ -280,6 +282,16 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     return it.kind === kind && stages.includes(it.stage) && ready() ? it : null;
   };
 
+  // A building item's first tap (§8.3): kept at once, as not yet, then the tiles.
+  function firstTap(it, r) {
+    it.r = r;
+    it.m = 'notyet';
+    it.rec = record(it, { m: 'notyet', r });
+    it.recIndex = keep(it.rec);
+    it.stage = 'tiles';
+    staged();
+  }
+
   return {
     view() {
       return VIEWS[screen]();
@@ -287,48 +299,45 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
 
     refresh,
 
-    openSection(id) {
-      if (!content.lessons.some((l) => l.id === id)) return;
-      section = id;
-      round = null;
-      screen = 'section';
-    },
+    // ---- The home and the choice (§8.1; R2, R48) ----
 
-    // ---- A lesson section's parts (§8.1) ----
-
-    startCards(dir) {
-      if (section === null) return;
+    setChoice(id) {
+      if (screen !== 'home' || (id !== ALL && !lessonIds(content).includes(id))) return;
       refresh();
-      const phrases = cardsOf(content, [section]);
-      if (phrases.length === 0) return;
-      const ids = pickCards(phrases.map((p) => p.id), dir, state.cards, today(), FIGURES.cards, rng);
-      const qs = ids.map((id) => makeQuestion(dir, phrases.find((p) => p.id === id), phrases, content.sets, rng)).filter(Boolean);
-      start('cards', dir, qs.map((q) => ({ kind: 'question', quiz: false, q })), section);
+      state.prefs.choice = id;
+      save();
     },
 
-    startBuild() {
-      if (section === null) return;
+    openPatterns() {
+      if (screen !== 'home' || !has.patterns()) return;
+      screen = 'patterns';
+    },
+
+    startBuilder() {
+      if (!['home', 'done'].includes(screen) || !has.builder()) return;
       refresh();
       const last = lastShown(store.answers());
-      const picked = drawSentences(sentencesOf(content, [section]), FIGURES.build, { last, usable: hasTiles, rng });
-      start('build', null, picked.map((s) => openBuild(s, tiles(s), rng)), section);
+      const picked = drawSentences(sentencesOf(content, chosenIds()), FIGURES.builder, { last, usable: hasTiles, rng });
+      start('builder', picked.map((s) => openBuild(s, tiles(s), rng)), FIGURES.builder);
     },
 
-    startQuiz() {
-      if (section === null) return;
+    openQuiz() {
+      if (screen !== 'home' || !has.quiz()) return;
+      screen = 'lengths';
+    },
+
+    // The length is asked each time and not kept (§8.5; Q26).
+    startQuiz(length) {
+      if (!['home', 'lengths', 'done'].includes(screen) || !LENGTHS.includes(length) || !has.quiz()) return;
       refresh();
-      start('quiz', null, mixedItems([section], { questions: FIGURES.quiz.questions, understand: FIGURES.quiz.understand }), section);
-    },
-
-    showPatterns() {
-      if (section === null || patternsOf(content, section).length === 0) return;
-      screen = 'patterns';
+      start('quiz', quizItems(chosenIds(), FIGURES.quiz[length]), FIGURES.quiz[length].total, length);
     },
 
     showExplain(id) {
       const from = screen === 'round' ? round.content : content;
       const p = from.patterns.find((x) => x.id === id);
       if (!p || !['patterns', 'round'].includes(screen)) return;
+      if (screen === 'patterns' && !patternsView().groups.some((g) => [...g.patterns, ...g.widened].some((x) => x.id === id))) return;
       if (screen === 'round' && !roundView().patterns?.some((x) => x.id === id)) return;
       explainFrom = screen;
       explained = p;
@@ -337,34 +346,7 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
 
     back() {
       if (screen === 'explain') screen = explainFrom;
-      else if (screen === 'patterns') screen = 'section';
-    },
-
-    // ---- Mixed practice (§8.1; R49) ----
-
-    openMixed() {
-      round = null;
-      screen = 'mixed';
-    },
-
-    setMixed(id, on) {
-      refresh();
-      const chosen = mixedChoice();
-      if (id === 'all') state.prefs.mixed = 'all';
-      else if (lessonIds(content).includes(id)) {
-        const list = chosen === 'all' ? [] : chosen.filter((x) => x !== id);
-        if (on) list.push(id);
-        state.prefs.mixed = list.length > 0 ? lessonIds(content).filter((x) => list.includes(x)) : 'all';
-      }
-      save();
-    },
-
-    startMixed() {
-      refresh();
-      const chosen = mixedChoice();
-      const ids = chosen === 'all' ? lessonIds(content) : chosen;
-      start('mixed', null, mixedItems(ids, { questions: FIGURES.mixed.questions, understand: FIGURES.mixed.understand,
-        build: FIGURES.mixed.build, boards: false }), 'mixed');
+      else if (['patterns', 'lengths'].includes(screen)) screen = 'home';
     },
 
     // ---- v1's questions (§8.8): saved straight away, so closing mid-round loses nothing ----
@@ -377,8 +359,7 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       const right = i === q.answer;
       round.praise = right ? pickOne(PRAISE, rng) : null;
       refresh();
-      if (item().quiz) recordQuizAnswer(state, { phraseId: q.phraseId, right, today: today() });
-      else recordMark(state, { phraseId: q.phraseId, dir: q.dir, right, today: today() });
+      recordQuizAnswer(state, { phraseId: q.phraseId, right, today: today() });
       save();
       const phrase = round.content.cards.find((p) => p.id === q.phraseId);
       results({ right, missed: { ar: phrase.ar, en: englishAnswer(phrase.en), how: 'missed' } });
@@ -389,32 +370,19 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       const it = item();
       if (it.kind === 'question') { if (round.chosen !== null) advance(); return; }
       if (!ready()) return;
-      if ((it.kind === 'build' && it.stage === 'answer' && it.said === false) || (it.kind === 'understand' && it.stage === 'result')) advance();
+      if ((it.kind === 'build' && it.stage === 'answer') || (it.kind === 'understand' && it.stage === 'result')) advance();
     },
 
     // ---- Building (§8.3) ----
 
-    said() {
+    yes() {
       const it = current('build', 'say');
-      if (!it) return;
-      it.said = true;
-      it.stage = it.board ? 'tiles' : 'answer';
-      staged();
+      if (it) firstTap(it, false);
     },
 
-    cantRemember() {
-      const b = current('build', 'say');
-      if (b) {
-        b.said = false;
-        b.rec = record(b, { m: 'notyet', r: true });
-        b.recIndex = keep(b.rec);
-        results({ right: false, missed: { ...withWho(b.s), ar: b.s.ar, how: 'notyet' } });
-        b.stage = b.board ? 'tiles' : 'answer';
-        staged();
-        return;
-      }
-      const u = current('understand', 'ask');
-      if (u) { u.path = 'guess'; u.stage = 'guess'; staged(); }
+    no() {
+      const it = current('build', 'say');
+      if (it) firstTap(it, true);
     },
 
     tile(i) {
@@ -427,14 +395,16 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       if (it) undoTile(it);
     },
 
+    // The first Check completes the record kept at the tap; a later one changes nothing kept.
     check() {
       const it = current('build', 'tiles');
       if (!it) return;
       const first = it.result === null;
       const result = checkRow(it);
       if (result === null || !first) return;
-      it.f = result === 'right';
-      if (it.recIndex !== -1 && store.addFirstCheck(it.recIndex, it.rec, it.f)) it.rec = { ...it.rec, f: it.f };
+      const done = withFirstCheck(it.rec, result === 'right');
+      it.m = done.m;
+      if (it.recIndex !== -1 && store.addFirstCheck(it.recIndex, it.rec, done.f)) it.rec = done;
     },
 
     showAnswer() {
@@ -444,20 +414,6 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       staged();
     },
 
-    mark(m) {
-      const it = current('build', 'answer');
-      if (!it || it.said !== true || !['right', 'notyet', 'differently'].includes(m)) return;
-      keep(record(it, { m, r: false, ...(it.f !== undefined ? { f: it.f } : {}) }));
-      if (m === 'differently') {
-        refresh();
-        const entry = state.differently.find((e) => e.k === it.s.key);
-        if (entry) entry.d = today(); else state.differently.push({ k: it.s.key, d: today() });
-        save();
-      }
-      results({ right: m === 'right', missed: { ...withWho(it.s), ar: it.s.ar, how: m } });
-      advance();
-    },
-
     // ---- Understanding (§8.4) ----
 
     know() {
@@ -465,6 +421,14 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       if (!it) return;
       it.path = 'know';
       it.stage = 'type';
+      staged();
+    },
+
+    cantRemember() {
+      const it = current('understand', 'ask');
+      if (!it) return;
+      it.path = 'guess';
+      it.stage = 'guess';
       staged();
     },
 
@@ -495,25 +459,12 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     goHome() {
       screen = 'home';
       round = null;
-      section = null;
     },
 
     showProgress() {
       refresh();
       screen = 'progress';
       round = null;
-    },
-
-    showDifferently() {
-      refresh();
-      screen = 'differently';
-      round = null;
-    },
-
-    removeDifferently(k) {
-      refresh();
-      state.differently = state.differently.filter((e) => e.k !== k);
-      save();
     },
 
     dismissInstallNote() {

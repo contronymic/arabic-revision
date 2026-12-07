@@ -1,18 +1,21 @@
 // The first version's store (exercises spec §7; R7, R22, R29 (3); SR12 to SR14, SR19).
-// The first six tests are v1's test/store.test.js, copied: names changed, and three
-// assertions changed, each for a reason the spec gives (listed in se/verification.md):
+// The first six tests are v1's test/store.test.js, copied: names changed, and assertions
+// changed, each for a reason the spec gives (listed in se/verification.md):
 //   - 'fills in missing parts': rightDays is compared as {...rightDays}, since the store's
-//     maps keyed by data have no prototype (SR14);
+//     maps keyed by data have no prototype (SR14); and, from format 2 (CON-52), the card
+//     schedule is no longer read: it is held unread and written back as it was (§7.1, §8.8);
 //   - 'drops saved values of the wrong kind': is now 'sets aside saved values of the wrong
 //     kind', and four right days with one repeated fail their check and are set aside whole
-//     rather than trimmed to two (§7.4, F46: a mark that fails is never cut down);
+//     rather than trimmed to two (§7.4, F46: a mark that fails is never cut down); from
+//     format 2 its card assertion goes with the cards (R3, R4, retired 6 December 2026);
 //   - the saved maps are compared as plain copies, for the same reason as the first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { PROGRESS, ANSWERS, CEILING, emptyState, createStore } from '../js/store.js';
 import { createStore as createV1Store, STORAGE_KEY as V1_KEY } from '../../js/store.js';
 import { memoryStorage, throwingStorage } from './shell-helpers.js';
-import { readFileSync } from 'node:fs';
+import { atBuilt, writeFormat1 } from './dec497d.js';
 
 const STORAGE_KEY = PROGRESS;
 const plain = (o) => JSON.parse(JSON.stringify(o));
@@ -35,8 +38,10 @@ test('starts fresh when nothing is saved, or the saved value is junk', () => {
 test('fills in missing parts and keeps what is there', () => {
   const s = memoryStorage();
   s.setItem(STORAGE_KEY, '{"v":1,"cards":{"yes|en-ar":{"box":1,"due":"2026-11-15","seen":"2026-11-14"}},"rightDays":"bad"}');
-  const st = createStore(s).load();
-  assert.equal(st.cards['yes|en-ar'].box, 1); assert.deepEqual({ ...st.rightDays }, {}); assert.deepEqual(st.prefs, emptyState().prefs);
+  const store = createStore(s), st = store.load();
+  assert.equal(st.cards, undefined); assert.deepEqual({ ...st.rightDays }, {}); assert.deepEqual(st.prefs, emptyState().prefs);   // CHANGED: no cards (§7.1); maps have no prototype (SR14)
+  store.save(st);
+  assert.deepEqual(JSON.parse(s.getItem(STORAGE_KEY)).cards, { 'yes|en-ar': { box: 1, due: '2026-11-15', seen: '2026-11-14' } });   // CHANGED: held, written back (§7.1)
 });
 
 test('never throws when storage throws or is missing', () => {
@@ -52,8 +57,7 @@ test('sets aside saved values of the wrong kind', () => {
     cards: { 'a|en-ar': { box: 'x', due: '2026-11-15', seen: '2026-11-14' }, 'b|en-ar': { box: 2, due: '2026-11-18', seen: '2026-11-15' } },
     rightDays: { x: 'bad', y: ['2026-11-14', '2026-11-14', '2026-11-15', '2026-11-16'], z: [3] } }));
   const st = createStore(s).load();
-  assert.deepEqual(Object.keys(st.cards), ['b|en-ar']);
-  assert.deepEqual({ ...st.rightDays }, {});
+  assert.deepEqual({ ...st.rightDays }, {});   // CHANGED: set aside whole (F46); the cards' assertion goes with the cards (R3, R4)
 });
 
 test('says whether progress can be saved, leaving no probe behind', () => {
@@ -65,93 +69,104 @@ test('says whether progress can be saved, leaving no probe behind', () => {
 // ---- The first version's own (§7) ----
 
 const DAY = '2026-11-28';
-const record = (over = {}) => ({ k: 'p1-1/main(person=ana:m,state=taban)', p: ['p1-1'], s: 'lesson-01', t: 'build', d: DAY, m: 'right', r: false, ...over });
+// A format-2 record: a "Yes" in the sentence builder, built right at the first Check.
+const record = (over = {}) => ({ k: 'p1-1/main(person=ana:m,state=taban)', p: ['p1-1'], w: 'builder', t: 'build', d: DAY, m: 'right', r: false, f: true, ...over });
+// A format-1 record, as the first version as built wrote them.
+const record1 = (over = {}) => ({ k: 'p1-1/main(person=ana:m,state=taban)', p: ['p1-1'], s: 'lesson-01', t: 'build', d: DAY, m: 'right', r: false, ...over });
 
-test('R22: an answer is kept at once under its own name, and read back whole', () => {
+test('R22: an answer is kept at once under its own name, in format 2, and read back whole', () => {
   const s = memoryStorage(), store = createStore(s);
-  const a = record({ f: true }), b = record({ t: 'understand', m: 'notyet', r: true, g: false, s: 'mixed' });
+  const a = record(), b = record({ w: 'quiz', t: 'understand', m: 'notyet', r: true, g: false, f: undefined });
+  delete b.f;
   assert.equal(store.addAnswer(a), 0);
   assert.equal(store.addAnswer(b), 1);
-  assert.deepEqual(JSON.parse(s.getItem(ANSWERS)), { v: 1, a: [a, b] });
+  assert.deepEqual(JSON.parse(s.getItem(ANSWERS)), { v: 2, a: [a, b] });
   assert.deepEqual(createStore(s).answers().map((x) => x.rec), [a, b]);
   assert.deepEqual(createStore(s).answers().map((x) => x.i), [0, 1]);
 });
 
-test('R22: a first check is added to the record already kept, and only to it', () => {
+// R12 (the founder's ruling of 6 December 2026, Q1): kept at the tap, completed by the first Check.
+test('R12, R22: the first Check completes the record kept at the tap: after "Yes" right exactly when it was right; after "No" not yet, with f', () => {
   const s = memoryStorage(), store = createStore(s);
-  const a = record({ m: 'notyet', r: true });
-  const i = store.addAnswer(a);
+  const yes = { k: 'p1-1/a', p: ['p1-1'], w: 'builder', t: 'build', d: DAY, m: 'notyet', r: false };
+  const no = { ...yes, k: 'p1-1/b', r: true };
+  const yesWrong = { ...yes, k: 'p1-1/c', w: 'quiz' };
+  const iYes = store.addAnswer(yes), iNo = store.addAnswer(no), iWrong = store.addAnswer(yesWrong);
   store.addAnswer(record({ k: 'other' }));
-  assert.equal(store.addFirstCheck(i, a, false), true);
-  assert.deepEqual(createStore(s).answers()[0].rec, { ...a, f: false });
-  assert.equal(store.addFirstCheck(i, a, true), false, 'the record is no longer the one written');
-  assert.deepEqual(createStore(s).answers()[1].rec, record({ k: 'other' }));
-});
-
-test('R20: a said-differently entry is kept as an identity and a day, and survives a reload', () => {
-  const s = memoryStorage(), store = createStore(s);
-  const st = store.load();
-  st.differently.push({ k: 'p1-1/main(person=ana:m,state=taban)', d: DAY });
-  assert.equal(store.save(st), true);
-  assert.deepEqual(createStore(s).load().differently, [{ k: 'p1-1/main(person=ana:m,state=taban)', d: DAY }]);
+  assert.equal(store.addFirstCheck(iYes, yes, true), true);
+  assert.equal(store.addFirstCheck(iNo, no, true), true);
+  assert.equal(store.addFirstCheck(iWrong, yesWrong, false), true);
+  const recs = createStore(s).answers().map((x) => x.rec);
+  assert.deepEqual(recs[0], { ...yes, m: 'right', f: true });
+  assert.deepEqual(recs[1], { ...no, f: true });
+  assert.deepEqual(recs[2], { ...yesWrong, f: false });
+  assert.equal(store.addFirstCheck(iYes, yes, false), false, 'the record is no longer the one written');
+  assert.deepEqual(recs[3], record({ k: 'other' }));
 });
 
 // SR13: a fixture for each kind of wrong shape; each is set aside, used for nothing, and
 // written back as it was stored at the next save, and the learner is told.
 const BAD_PROGRESS = {
-  cards: {
-    'A|en-ar': { box: 1, due: DAY, seen: DAY }, 'yes|xx': { box: 1, due: DAY, seen: DAY }, 'yes': { box: 1, due: DAY, seen: DAY },
-    'no|en-ar': { box: 5, due: DAY, seen: DAY }, 'ok|en-ar': { box: 1, due: '2026-02-30', seen: DAY },
-    'hi|en-ar': { box: 1, due: DAY, seen: DAY, extra: 1 }, 'bye|ar-en': { box: 1.5, due: DAY, seen: DAY },
-  },
   rightDays: { 'Bad': [DAY], 'two': [DAY, DAY], 'three': ['2026-11-01', '2026-11-02', '2026-11-03'], 'none': [], 'day': ['28/11/2026'] },
   quizMissed: ['Bad id', 7],
-  differently: [{ k: 'UPPER', d: DAY }, { k: 'x'.repeat(1001), d: DAY }, { k: 'ok', d: 'today' }, { k: 'ok2', d: DAY, extra: 1 }, 'text', { k: 'a b', d: DAY }],
 };
 const BAD_RECORDS = [
-  record({ k: 'Has Upper' }), record({ k: 'y'.repeat(1001) }), record({ p: [] }), record({ p: ['Bad'] }), record({ s: 'Lesson 1' }),
-  record({ t: 'swap' }), record({ d: '2026-13-01' }), record({ m: 'wrong' }), record({ r: 'no' }),
-  record({ r: true, m: 'right' }), record({ g: true }), record({ t: 'understand', r: true, m: 'notyet' }),
-  record({ t: 'understand', m: 'differently' }), record({ s: 'mixed', f: true }), record({ t: 'understand', f: true }),
-  record({ extra: 1 }), (() => { const r = record(); delete r.d; return r; })(), 'text', null,
-];
+  // format 2
+  record({ k: 'Has Upper' }), record({ k: 'y'.repeat(1001) }), record({ p: [] }), record({ p: ['Bad'] }), record({ w: 'mixed' }),
+  record({ t: 'swap' }), record({ d: '2026-13-01' }), record({ m: 'wrong' }), record({ m: 'differently' }), record({ r: 'no' }),
+  record({ r: true, m: 'right' }), record({ g: true }), record({ m: 'right', f: false }), (() => { const r = record(); delete r.f; return r; })(),
+  record({ r: true, m: 'notyet', f: true, k: 'p1-1/ok', m2: 1 }), record({ f: 'yes' }), record({ t: 'understand', w: 'builder', m: 'right', f: undefined }),
+  record({ t: 'understand', w: 'quiz', r: true, m: 'notyet', f: undefined }), record({ t: 'understand', w: 'quiz', m: 'notyet', f: true }),
+  record({ s: 'lesson-01' }), record({ extra: 1 }), (() => { const r = record(); delete r.d; return r; })(), (() => { const r = record(); delete r.w; return r; })(),
+  // format 1
+  record1({ s: 'Lesson 1' }), record1({ m: 'wrong' }), record1({ r: true, m: 'right' }), record1({ t: 'understand', m: 'differently' }),
+  record1({ s: 'mixed', f: true }), record1({ t: 'understand', f: true }), record1({ t: 'understand', r: true, m: 'notyet' }), record1({ extra: 1 }),
+  'text', null,
+].map((r) => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) : r));
 
-test('SR13: every wrong shape of mark is set aside, used for nothing, and written back unchanged, with the learner told', () => {
+test('SR13: every wrong shape of mark, in either format, is set aside, used for nothing, and written back unchanged, with the learner told', () => {
   const s = memoryStorage();
-  const good = record();
-  s.setItem(PROGRESS, JSON.stringify({ v: 1, ...BAD_PROGRESS, cards: { ...BAD_PROGRESS.cards, 'b|en-ar': { box: 2, due: DAY, seen: DAY } } }));
-  s.setItem(ANSWERS, JSON.stringify({ v: 1, a: [...BAD_RECORDS, good] }));
+  const good = [record(), record1()];
+  s.setItem(PROGRESS, JSON.stringify({ v: 2, ...BAD_PROGRESS }));
+  s.setItem(ANSWERS, JSON.stringify({ v: 2, a: [...BAD_RECORDS, ...good] }));
   const store = createStore(s);
   const st = store.load();
-  assert.deepEqual(Object.keys(st.cards), ['b|en-ar']);
   assert.deepEqual(Object.keys(st.rightDays), []);
   assert.deepEqual(st.quizMissed, []);
-  assert.deepEqual(st.differently, []);
-  assert.deepEqual(store.answers().map((x) => x.rec), [good]);
-  assert.deepEqual(store.answers().map((x) => x.i), [BAD_RECORDS.length]);
+  assert.deepEqual(store.answers().map((x) => x.rec), good);
+  assert.deepEqual(store.answers().map((x) => x.i), [BAD_RECORDS.length, BAD_RECORDS.length + 1]);
   assert.equal(store.status().setAside, true);
   st.rightDays.yes = [DAY];
-  st.differently.push({ k: 'p1-1/x', d: DAY });
   assert.equal(store.save(st), true);
   assert.notEqual(store.addAnswer(record({ k: 'new' })), -1);
   const saved = JSON.parse(s.getItem(PROGRESS));
-  for (const [k, v] of Object.entries(BAD_PROGRESS.cards)) assert.deepEqual(saved.cards[k], v, k);
   for (const [k, v] of Object.entries(BAD_PROGRESS.rightDays)) assert.deepEqual(saved.rightDays[k], v, k);
   assert.deepEqual(saved.rightDays.yes, [DAY]);
   for (const v of BAD_PROGRESS.quizMissed) assert.ok(saved.quizMissed.some((x) => JSON.stringify(x) === JSON.stringify(v)));
-  for (const v of BAD_PROGRESS.differently) assert.ok(saved.differently.some((x) => JSON.stringify(x) === JSON.stringify(v)));
-  assert.ok(saved.differently.some((x) => x.k === 'p1-1/x'));
-  assert.deepEqual(JSON.parse(s.getItem(ANSWERS)).a, [...BAD_RECORDS, good, record({ k: 'new' })]);
+  assert.deepEqual(JSON.parse(s.getItem(ANSWERS)).a, [...BAD_RECORDS, ...good, record({ k: 'new' })]);
 });
 
-test('SR13: a choice that fails falls back to its default; a lesson choice that passes is kept', () => {
-  for (const [prefs, want] of [[{ mixed: 'some', installNoteDismissed: 'yes' }, { mixed: 'all', installNoteDismissed: false }],
-    [{ mixed: ['Bad'] }, { mixed: 'all', installNoteDismissed: false }], ['x', { mixed: 'all', installNoteDismissed: false }],
-    [{ mixed: ['lesson-02'], installNoteDismissed: true }, { mixed: ['lesson-02'], installNoteDismissed: true }]]) {
+test('SR13: the format-1 records the first version wrote, every case, pass their own format\'s check', () => {
+  const s = memoryStorage();
+  const ones = [record1({ f: true }), record1({ m: 'notyet', r: true, f: false }), record1({ m: 'differently' }), record1({ s: 'mixed' }),
+    record1({ s: 'mixed', m: 'notyet', r: true }), record1({ t: 'understand' }), record1({ t: 'understand', m: 'notyet', r: true, g: true })];
+  s.setItem(ANSWERS, JSON.stringify({ v: 1, a: ones }));
+  assert.deepEqual(createStore(s).answers().map((x) => x.rec), ones);
+});
+
+test('R2, SR13: the choice is "all" by default; a lesson\'s id is kept; one that fails falls back to "all"', () => {
+  for (const [prefs, want] of [[{ choice: 'some one', installNoteDismissed: 'yes' }, { choice: 'all', installNoteDismissed: false }],
+    [{ choice: ['lesson-01'] }, { choice: 'all', installNoteDismissed: false }], ['x', { choice: 'all', installNoteDismissed: false }],
+    [{ choice: 'lesson-02', installNoteDismissed: true }, { choice: 'lesson-02', installNoteDismissed: true }],
+    [{ choice: 'all' }, { choice: 'all', installNoteDismissed: false }]]) {
     const s = memoryStorage();
-    s.setItem(PROGRESS, JSON.stringify({ v: 1, prefs }));
+    s.setItem(PROGRESS, JSON.stringify({ v: 2, prefs }));
     assert.deepEqual(createStore(s).load().prefs, want, JSON.stringify(prefs));
   }
+  const s = memoryStorage(), store = createStore(s), st = store.load();
+  st.prefs.choice = 'lesson-02';
+  store.save(st);
+  assert.equal(createStore(s).load().prefs.choice, 'lesson-02');
 });
 
 test('SR13: a part of the wrong kind is kept whole and written back unchanged', () => {
@@ -160,16 +175,15 @@ test('SR13: a part of the wrong kind is kept whole and written back unchanged', 
   const store = createStore(s);
   const st = store.load();
   assert.equal(store.status().setAside, true);
-  st.differently.push({ k: 'p1-1/x', d: DAY });
   assert.equal(store.save(st), true);
   const saved = JSON.parse(s.getItem(PROGRESS));
   assert.deepEqual([saved.cards, saved.rightDays, saved.quizMissed, saved.differently, saved.later], [[1, 2], 'bad', { a: 1 }, 'x', { kept: true }]);
 });
 
 test('SR13: an entry that does not read whole, or names a later format, is never written, and the learner is told', () => {
-  for (const raw of ['{not json', '{"v":2,"a":[]}', '"text"', 'null', '[]', '{"v":1,"a":"x"}']) {
+  for (const raw of ['{not json', '{"v":3,"a":[]}', '{"v":0}', '"text"', 'null', '[]', '{"v":1,"a":"x"}', '{"v":2,"a":"x"}']) {
     for (const name of [PROGRESS, ANSWERS]) {
-      if (name === PROGRESS && raw === '{"v":1,"a":"x"}') continue;   // a field the progress entry does not know is kept
+      if (name === PROGRESS && raw.includes('"a":"x"')) continue;   // a field the progress entry does not know is kept
       const s = memoryStorage(); s.setItem(name, raw);
       const store = createStore(s);
       const st = store.load();
@@ -182,23 +196,12 @@ test('SR13: an entry that does not read whole, or names a later format, is never
   }
 });
 
-test('SR13: a set-aside card keeps its stored value even when the same card is marked again', () => {
-  const s = memoryStorage();
-  s.setItem(PROGRESS, JSON.stringify({ v: 1, cards: { 'yes|en-ar': { box: 9, due: DAY, seen: DAY } } }));
-  const store = createStore(s), st = store.load();
-  st.cards['yes|en-ar'] = { box: 1, due: DAY, seen: DAY };
-  store.save(st);
-  assert.deepEqual(JSON.parse(s.getItem(PROGRESS)).cards, { 'yes|en-ar': { box: 9, due: DAY, seen: DAY } });
-});
-
 test('SR14: stored keys __proto__, constructor and toString change no prototype; two are set aside, one counts for nothing', () => {
   const s = memoryStorage();
   const text = '{"v":1,"cards":{"__proto__":{"box":1,"due":"2026-11-28","seen":"2026-11-28"}},"rightDays":{"__proto__":["2026-11-28"],"constructor":["2026-11-27","2026-11-28"],"toString":["2026-11-28"]}}';
   s.setItem(PROGRESS, text);
   const store = createStore(s), st = store.load();
-  assert.equal(Object.getPrototypeOf(st.cards), null);
   assert.equal(Object.getPrototypeOf(st.rightDays), null);
-  assert.deepEqual(Object.keys(st.cards), []);
   assert.deepEqual(Object.keys(st.rightDays), ['constructor']);
   assert.equal(st.rightDays.toString, undefined);
   assert.equal({}.polluted, undefined); assert.equal(Object.prototype.box, undefined);
@@ -206,6 +209,7 @@ test('SR14: stored keys __proto__, constructor and toString change no prototype;
   const saved = s.getItem(PROGRESS);
   assert.ok(saved.includes('"cards":{"__proto__":{"box":1,"due":"2026-11-28","seen":"2026-11-28"}}'), saved);
   assert.ok(saved.includes('"__proto__":["2026-11-28"]') && saved.includes('"toString":["2026-11-28"]') && saved.includes('"constructor":["2026-11-27","2026-11-28"]'), saved);
+  assert.equal(Object.prototype.box, undefined);
 });
 
 test('SR19: a save that would pass the ceiling is refused, nothing kept is dropped, and the learner is told', () => {
@@ -213,8 +217,8 @@ test('SR19: a save that would pass the ceiling is refused, nothing kept is dropp
   const first = record();
   assert.equal(store.addAnswer(first), 0);
   const big = emptyState();
-  big.differently = Array.from({ length: 6000 }, (_, i) => ({ k: `p1-1/x${'y'.repeat(70)}${i}`, d: DAY }));
-  assert.ok(JSON.stringify(big).length + JSON.stringify({ v: 1, a: [first] }).length > CEILING);
+  for (let i = 0; i < 9000; i++) big.rightDays[`p${'y'.repeat(40)}${i}`] = [DAY];
+  assert.ok(JSON.stringify(big).length + JSON.stringify({ v: 2, a: [first] }).length > CEILING);
   const before = s.getItem(PROGRESS);
   assert.equal(store.save(big), false);
   assert.equal(s.getItem(PROGRESS), before);
@@ -224,7 +228,7 @@ test('SR19: a save that would pass the ceiling is refused, nothing kept is dropp
 
 test('SR19: an entry longer than the ceiling is set aside unread, even when it is good JSON', () => {
   const s = memoryStorage();
-  const long = JSON.stringify({ v: 1, a: Array.from({ length: 5000 }, () => record()) });
+  const long = JSON.stringify({ v: 2, a: Array.from({ length: 5000 }, () => record()) });
   assert.ok(long.length > CEILING);
   s.setItem(ANSWERS, long);
   const store = createStore(s);
@@ -245,8 +249,10 @@ test("R29 (3): the first version's store leaves v1's entry byte for byte, and wr
   v1.save(v1State);
   const before = s.getItem(V1_KEY);
   const store = createStore(s), st = store.load();
-  st.rightDays.yes = [DAY]; st.prefs.mixed = ['lesson-01']; st.differently.push({ k: 'p1-1/x', d: DAY });
-  store.save(st); store.addAnswer(record()); store.addFirstCheck(0, record(), true);
+  st.rightDays.yes = [DAY]; st.prefs.choice = 'lesson-01';
+  store.save(st);
+  const yes = record({ m: 'notyet' }); delete yes.f;
+  store.addAnswer(yes); store.addFirstCheck(0, yes, true);
   createStore(s).load();
   assert.equal(s.getItem(V1_KEY), before);
   assert.deepEqual(s.keys().sort(), [ANSWERS, PROGRESS, V1_KEY].sort());
@@ -261,24 +267,104 @@ test('the store re-reads before each answer, so two copies open on one phone nev
   assert.deepEqual(createStore(s).answers().map((x) => x.rec.k), ['one', 'two', 'three']);
 });
 
-test('the saved progress holds every part §7.1 names', () => {
+test('the saved progress holds every part §7.1 names, in format 2, and nothing a phone never held', () => {
   const s = memoryStorage(), store = createStore(s);
   store.save(emptyState());
-  assert.deepEqual(plain(JSON.parse(s.getItem(PROGRESS))), { v: 1, cards: {}, rightDays: {}, quizMissed: [], prefs: { mixed: 'all', installNoteDismissed: false }, differently: [] });
+  assert.deepEqual(plain(JSON.parse(s.getItem(PROGRESS))), { v: 2, rightDays: {}, quizMissed: [], prefs: { choice: 'all', installNoteDismissed: false } });
 });
 
-// R22, R30(e): a fixture of records in §7.1's format, every case, kept for the release's reader.
-test('R22: the fixture of answers in §7.1\'s format holds every case, and each record reads back whole', () => {
+// ---- What a phone already holds: format 1, carried (§7.1, §7.4; R22) ----
+
+test('R22: format 1, as the first version\'s own code wrote it at dec497d, is read whole and carried into format 2 at the first save, nothing dropped', async () => {
+  const s = await writeFormat1();
+  const progress1 = JSON.parse(s.getItem(PROGRESS)), answers1 = JSON.parse(s.getItem(ANSWERS));
+  assert.equal(progress1.v, 1); assert.equal(answers1.v, 1);
+  for (const part of ['cards', 'differently']) assert.ok(Object.keys(progress1[part]).length > 0, `the fixture holds ${part}`);
+  assert.ok(Array.isArray(progress1.prefs.mixed), 'the fixture holds a mixed-practice choice');
+  assert.ok(answers1.a.length > 0);
+
+  const store = createStore(s);
+  const st = store.load();
+  assert.deepEqual(Object.keys(st).sort(), ['prefs', 'quizMissed', 'rightDays', 'v'], 'nothing reads the parts no longer read');
+  assert.deepEqual(Object.keys(st.prefs).sort(), ['choice', 'installNoteDismissed']);
+  assert.deepEqual(store.answers().map((x) => x.rec), answers1.a, 'every format-1 record reads whole');
+  assert.equal(store.status().setAside, false);
+  st.rightDays['new-one'] = [DAY];
+  assert.equal(store.save(st), true);
+  const added = record({ k: 'p1-1/new' });
+  assert.equal(store.addAnswer(added), answers1.a.length);
+
+  const progress2 = JSON.parse(s.getItem(PROGRESS)), answers2 = JSON.parse(s.getItem(ANSWERS));
+  assert.equal(progress2.v, 2); assert.equal(answers2.v, 2);
+  assert.deepEqual(progress2.cards, progress1.cards);
+  assert.deepEqual(progress2.differently, progress1.differently);
+  assert.deepEqual(progress2.prefs.mixed, progress1.prefs.mixed);
+  assert.equal(progress2.prefs.installNoteDismissed, progress1.prefs.installNoteDismissed);
+  assert.equal(progress2.prefs.choice, 'all');
+  assert.deepEqual(progress2.rightDays, { ...progress1.rightDays, 'new-one': [DAY] });
+  assert.deepEqual(progress2.quizMissed, progress1.quizMissed);
+  assert.deepEqual(answers2.a, [...answers1.a, added], 'each format-1 record in its place, never rewritten');
+});
+
+test('R22: a phone that never held the parts no longer read is given none of them', () => {
+  const s = memoryStorage();
+  s.setItem(PROGRESS, JSON.stringify({ v: 1, rightDays: { yes: [DAY] }, quizMissed: [], prefs: { installNoteDismissed: true } }));
+  const store = createStore(s);
+  store.save(store.load());
+  const saved = JSON.parse(s.getItem(PROGRESS));
+  assert.deepEqual(Object.keys(saved).sort(), ['prefs', 'quizMissed', 'rightDays', 'v']);
+  assert.deepEqual(saved.prefs, { choice: 'all', installNoteDismissed: true });
+});
+
+test('R22 (F46, F55): the first version as built, run on entries the changed code has written, sets them aside and writes nothing', async () => {
+  const old = await atBuilt();
+  const s = await writeFormat1();
+  const store = createStore(s);
+  store.save(store.load());
+  store.addAnswer(record());
+  const before = [s.getItem(PROGRESS), s.getItem(ANSWERS)];
+  const stale = old.createStore(s);
+  const st = stale.load();
+  st.rightDays.stale = [DAY];
+  assert.equal(stale.save(st), false);
+  assert.equal(stale.addAnswer({ ...record1(), k: 'p1-1/stale' }), -1);
+  assert.equal(stale.status().unreadable, true);
+  assert.deepEqual([s.getItem(PROGRESS), s.getItem(ANSWERS)], before);
+});
+
+// R22, R30(e): fixtures of records in each format, every case, kept for the release's reader.
+test('R22: the fixture of format 1 is what the first version as built at dec497d writes, and reads back whole', async () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/format1-dec497d.json', import.meta.url), 'utf8'));
+  const s = await writeFormat1();
+  assert.deepEqual(fixture, { [PROGRESS]: s.getItem(PROGRESS), [ANSWERS]: s.getItem(ANSWERS) });
+  assert.deepEqual(createStore(s).answers().map((x) => x.rec), JSON.parse(fixture[ANSWERS]).a);
+});
+
+test('R22: the fixture of answers in format 1 holds every case, and each record reads back whole', () => {
   const text = readFileSync(new URL('./fixtures/answers-v1.json', import.meta.url), 'utf8');
   const s = memoryStorage(); s.setItem(ANSWERS, text);
-  const store = createStore(s);
   const fixture = JSON.parse(text);
   assert.equal(fixture.v, 1);
-  assert.deepEqual(store.answers().map((x) => x.rec), fixture.a);
+  assert.deepEqual(createStore(s).answers().map((x) => x.rec), fixture.a);
   const cases = new Set(fixture.a.map((r) => `${r.t}:${r.s === 'mixed' ? 'mixed' : 'section'}:${r.m}:${r.r}:${'f' in r}:${'g' in r}`));
   for (const c of ['build:section:right:false:true:false', 'build:section:notyet:true:true:false', 'build:section:differently:false:false:false',
     'build:mixed:right:false:false:false', 'build:mixed:notyet:true:false:false', 'understand:section:right:false:false:false',
     'understand:mixed:notyet:false:false:false', 'understand:section:notyet:true:false:true']) assert.ok(cases.has(c), c);
+});
+
+test('R22: the fixture of answers in format 2 holds every case, and each record reads back whole', () => {
+  const text = readFileSync(new URL('./fixtures/answers-v2.json', import.meta.url), 'utf8');
+  const s = memoryStorage(); s.setItem(ANSWERS, text);
+  const fixture = JSON.parse(text);
+  assert.equal(fixture.v, 2);
+  assert.deepEqual(createStore(s).answers().map((x) => x.rec), fixture.a);
+  const cases = new Set(fixture.a.map((r) => `${r.w}:${r.t}:${r.m}:${r.r}:${'f' in r ? r.f : '-'}:${'g' in r ? r.g : '-'}`));
+  for (const w of ['builder', 'quiz']) {
+    for (const c of ['build:right:false:true:-', 'build:notyet:false:false:-', 'build:notyet:false:-:-', 'build:notyet:true:true:-',
+      'build:notyet:true:false:-', 'build:notyet:true:-:-']) assert.ok(cases.has(`${w}:${c}`), `${w}:${c}`);
+  }
+  for (const c of ['quiz:understand:right:false:-:-', 'quiz:understand:notyet:false:-:-', 'quiz:understand:notyet:true:-:true',
+    'quiz:understand:notyet:true:-:false']) assert.ok(cases.has(c), c);
 });
 
 // Review finding 1: a read that throws did not read whole, so nothing is written from it.
@@ -291,9 +377,24 @@ test('SR13: a read that throws counts as unreadable, and nothing is written over
   s.getItem = () => { throw new Error('SecurityError'); };
   const blind = store.load();
   assert.equal(store.addAnswer(record({ k: 'second' })), -1);
-  blind.cards['no|en-ar'] = { box: 1, due: DAY, seen: DAY };
+  blind.rightDays.no = [DAY];
   assert.equal(store.save(blind), false);
   s.getItem = getItem;
   assert.equal(s.getItem(ANSWERS), answersBefore);
   assert.equal(s.getItem(PROGRESS), progressBefore);
+});
+
+// The review of the build, finding 1: the saved prefs are written pair by pair, so a value
+// JSON cannot write (an undefined choice) must never make the entry unreadable, and so locked.
+test('SR13: a choice or note setting of the wrong kind is saved as its default, and the entry still reads whole', () => {
+  for (const prefs of [{ choice: undefined, installNoteDismissed: undefined }, { choice: 'Bad id', installNoteDismissed: 'yes' }, {}]) {
+    const s = memoryStorage(), store = createStore(s), st = store.load();
+    st.prefs = prefs;
+    st.rightDays.yes = [DAY];
+    assert.equal(store.save(st), true);
+    const again = createStore(s);
+    assert.deepEqual(again.load().prefs, { choice: 'all', installNoteDismissed: false }, JSON.stringify(prefs));
+    assert.deepEqual({ ...again.load().rightDays }, { yes: [DAY] });
+    assert.equal(again.status().unreadable, false);
+  }
 });

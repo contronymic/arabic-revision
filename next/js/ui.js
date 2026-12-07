@@ -10,16 +10,18 @@ const TEXT = {
   setAside: "Some saved marks couldn't be read. They are kept as they were, and not counted.",
   full: "This first version's storage is full, so new marks aren't being kept.",
   someMissing: "Some lessons or patterns couldn't be loaded. They'll appear next time you're online.",
-  noBuilt: "Built sentences aren't available, because the lesson data couldn't be read. Cards and the quiz still work.",
+  noBuilt: "Built sentences aren't available, because the lesson data couldn't be read. The quiz still asks its questions.",
   noLessons: 'No lessons yet. Open the site once with a signal to download them.',
   progressNote: 'A phrase counts as remembered once you answer it correctly in the quiz on two different days.',
 };
 const NOTICES = ['saveFailed', 'unreadable', 'setAside', 'full', 'someMissing', 'noBuilt'];
-const EMPTY = { cards: 'No phrases for this lesson yet.', patterns: 'No patterns for this lesson yet.',
-  build: 'No sentences to build for this lesson yet.', quiz: 'Nothing to quiz for this lesson yet.' };
-const RESULT = { right: 'Built right', notyet: 'Not an accepted way yet' };
-const MARKS = { right: 'I said it right', notyet: 'Not yet', differently: 'I said it differently' };
-const HOW = { missed: '', notyet: ' · not yet', differently: ' · said differently' };
+// The home's four activities, in this order (R48), and what each says when it has nothing.
+const ACTIVITIES = { patterns: 'Notes and patterns', builder: 'Sentence builder', quiz: 'Quiz', progress: 'Progress' };
+const OPEN = { patterns: 'openPatterns', builder: 'startBuilder', quiz: 'openQuiz', progress: 'showProgress' };
+const EMPTY = { patterns: 'No patterns for this choice yet.', builder: 'No sentences to build for this choice yet.',
+  quiz: 'Nothing to quiz for this choice yet.' };
+const LENGTHS = { short: 'Short', medium: 'Medium', long: 'Long' };
+const HOW = { missed: '', notyet: ' · not yet' };
 
 // Builds an element. props: class, text, on<Event> handlers, or any attribute.
 function el(tag, props = {}, ...children) {
@@ -68,11 +70,21 @@ function topbar(position, total, act) {
     btn('Home', () => act.goHome()));
 }
 
-// The way into each pattern a sentence uses (§8.6), once its answer is shown.
-const ways = (view, act) => (view.patterns ?? []).map((p) => btn(`How it works: ${p.name}`, () => act.showExplain(p.id), 'way'));
+// A round that holds fewer items than its length says so, with both numbers (R50).
+const shortLine = (view) => view.short && el('p', { class: 'notice short',
+  text: `A shorter ${view.activity === 'quiz' ? 'quiz' : 'round'}: ${view.short.have} of ${view.short.of}. This choice has no more.` });
 
+// The way into each pattern a sentence uses (§8.6), once its answer is shown.
+const ways = (view, act) => (view.patterns ?? []).map((p) => btn(`Notes and patterns: ${p.name}`, () => act.showExplain(p.id), 'way'));
+
+// Check's result (§8.3; R12): its words in a polite live region, and beside them a face drawn
+// by the stylesheet in the site's pixel style, hidden from the screen reader since the words
+// say it. The row's colour is set where the row is drawn.
+const face = (result) => result && el('span', { class: `face face-${result.face}`, 'aria-hidden': 'true' });
+
+// The home (§8.1; R48), in v1's layout: the choice of lessons, then the four activities.
 function home(view, act) {
-  const hasLessons = view.lessons.length > 0;
+  const hasLessons = view.choices.length > 1;
   return [el('div', { class: 'content home' },
     el('div', { class: 'flag', role: 'img', 'aria-label': 'Flag of Palestine' }),
     el('h1', { tabindex: '-1', 'data-focus': true }, 'Palestinian Arabic Revision'),
@@ -81,38 +93,37 @@ function home(view, act) {
       btn('OK', () => act.dismissInstallNote())),
     notices(view),
     !hasLessons && el('p', { text: TEXT.noLessons }),
-    hasLessons && el('h2', { text: 'Lessons' }),
-    hasLessons && el('div', { class: 'modes' }, view.lessons.map((l) => el('button', { type: 'button', class: 'mode', onClick: () => act.openSection(l.id) },
-      l.title, l.summary && el('span', { class: 'sub', text: l.summary })))),
-    hasLessons && el('h2', { text: 'Practise' }),
-    hasLessons && el('div', { class: 'modes' },
-      btn('Mixed practice', () => act.openMixed(), 'mode primary'),
-      btn(`Said differently (${view.differently})`, () => act.showDifferently()),
-      btn('Progress', () => act.showProgress())))];
+    hasLessons && el('fieldset', {},
+      el('legend', {}, el('h2', { text: view.heading })),
+      el('div', { class: 'scope' }, view.choices.map((c) => el('label', {},
+        el('input', { type: 'radio', name: 'choice', value: c.id, checked: c.id === view.choice, onChange: () => act.setChoice(c.id) }),
+        el('span', { class: c.summary ? 'choice' : 'choice lone' }, c.label, c.summary && el('span', { class: 'sub', text: c.summary })))))),
+    el('div', { class: 'modes' }, view.activities.map((a) => el('button', { type: 'button', class: a.activity === 'quiz' ? 'mode primary' : 'mode',
+      disabled: !a.has, onClick: () => act[OPEN[a.activity]]() }, ACTIVITIES[a.activity]))),
+    hasLessons && view.activities.filter((a) => !a.has).map((a) => el('p', { class: 'muted', text: EMPTY[a.activity] })))];
 }
 
-function section(view, act) {
-  const has = Object.fromEntries(view.parts.map((p) => [p.part, p.has]));
-  const part = (key, title, ...open) => [el('h3', { text: title }), has[key] ? el('div', { class: 'modes' }, ...open) : el('p', { class: 'muted', text: EMPTY[key] })];
+// The quiz's three lengths (§8.5; R50), each with its number of items.
+function lengths(view, act) {
   const content = el('div', { class: 'content' },
-    el('h2', { tabindex: '-1', 'data-focus': true, text: view.lesson.title }),
-    view.lesson.summary && el('p', { class: 'muted', text: view.lesson.summary }),
+    el('h2', { tabindex: '-1', 'data-focus': true, text: 'Quiz' }),
     notices(view),
-    part('cards', '1. Revise the phrases', btn('English → Arabic', () => act.startCards('en-ar'), 'mode'), btn('Arabic → English', () => act.startCards('ar-en'), 'mode')),
-    part('patterns', '2. How it works', btn('How it works', () => act.showPatterns(), 'mode')),
-    part('build', '3. Build sentences', btn('Build sentences', () => act.startBuild(), 'mode')),
-    part('quiz', '4. Quiz', btn('Start the quiz', () => act.startQuiz(), 'mode primary')));
-  return [content, actions(btn('Home', () => act.goHome()))];
+    el('div', { class: 'modes' }, view.lengths.map((l) => el('button', { type: 'button', class: 'mode', onClick: () => act.startQuiz(l.length) },
+      LENGTHS[l.length], el('span', { class: 'sub', text: `${l.items} items` })))));
+  return [content, actions(btn('Back', () => act.back()))];
 }
 
+// Notes and patterns (§8.6; R18): each lesson's patterns under its title, then the earlier
+// patterns it adds to.
 function patterns(view, act) {
   const list = (ps) => el('div', { class: 'modes' }, ps.map((p) => el('button', { type: 'button', class: 'mode', onClick: () => act.showExplain(p.id) },
     p.name, el('span', { class: 'sub', text: p.line }))));
   const content = el('div', { class: 'content' },
-    el('h2', { tabindex: '-1', 'data-focus': true, text: `How it works: ${view.lesson.title}` }),
-    list(view.patterns),
-    view.widened.length > 0 && el('h3', { text: 'Also added to in this lesson' }),
-    view.widened.length > 0 && list(view.widened));
+    el('h2', { tabindex: '-1', 'data-focus': true, text: 'Notes and patterns' }),
+    notices(view),
+    view.groups.map((g) => [el('h3', { text: g.lesson.title }), list(g.patterns),
+      g.widened.length > 0 && el('h3', { text: 'Also added to in this lesson' }),
+      g.widened.length > 0 && list(g.widened)]).flat());
   return [content, actions(btn('Back', () => act.back(), 'primary'), btn('Home', () => act.goHome()))];
 }
 
@@ -130,20 +141,6 @@ function explanation(view, act) {
   return [content, actions(btn('Back', () => act.back(), 'primary'))];
 }
 
-function mixed(view, act) {
-  const box = (label, checked, onChange) => el('label', {},
-    el('input', { type: 'checkbox', checked, onChange }), el('span', { class: 'choice lone' }, label));
-  const content = el('div', { class: 'content mixed' },
-    el('h2', { tabindex: '-1', 'data-focus': true, text: 'Mixed practice' }),
-    notices(view),
-    el('fieldset', {},
-      el('legend', {}, el('h3', { text: 'Which lessons?' })),
-      el('div', { class: 'scope' },
-        box('All lessons so far', view.choice.all, (e) => act.setMixed('all', e.target.checked)),
-        view.choice.lessons.map((l) => box(l.title, l.chosen, (e) => act.setMixed(l.id, e.target.checked))))));
-  return [content, actions(btn('Start', () => act.startMixed(), 'primary'), btn('Home', () => act.goHome()))];
-}
-
 function question(view, act) {
   const q = view.question;
   const answered = view.chosen !== null;
@@ -159,6 +156,7 @@ function question(view, act) {
 
   const content = el('div', { class: 'content' },
     topbar(view.position, view.total, act),
+    shortLine(view),
     el('div', { class: 'card', tabindex: '-1', 'data-focus': true },
       el('p', { class: 'ask' }, q.ask.map((part) => (part.strong ? el('strong', { text: part.text }) : part.text))),
       q.prompt && el('p', { class: 'big', text: q.prompt }),
@@ -177,32 +175,35 @@ function question(view, act) {
   return [content, bar];
 }
 
-// A building item (§8.3): the English always; the tiles in a lesson section; the answer last.
+// A building item (§8.3): the prompt and the English always; the tiles after "Yes" or "No";
+// then the answer, with "Next" alone. Check's result in words, by colour and with a face.
 function build(view, act) {
   const card = el('div', { class: 'card', tabindex: '-1', 'data-focus': true },
-    el('p', { class: 'ask', text: 'Say it in Arabic:' }),
+    el('p', { class: 'ask', text: view.prompt }),
     el('p', { class: 'big', text: view.english }),
     view.who !== undefined && el('p', { class: 'hint', text: view.who }));
-  const parts = [topbar(view.position, view.total, act), card];
+  const parts = [topbar(view.position, view.total, act), shortLine(view), card];
+  const result = view.result;
   let bar;
   if (view.stage === 'say') {
-    bar = actions(btn('I said it', () => act.said(), 'primary'), btn('I can\'t remember', () => act.cantRemember()));
+    bar = actions(btn('Yes', () => act.yes(), 'primary', 'yes'), btn('No', () => act.no(), undefined, 'no'));
   } else if (view.stage === 'tiles') {
+    const rowClass = result ? `row ${result.mark === 'right' ? 'is-right' : 'is-wrong'}` : 'row';
     parts.push(
-      el('div', { class: 'row', 'aria-label': 'Your row' }, view.row.map((t) => el('span', { class: 'tile placed ar', text: t }))),
+      el('div', { class: rowClass, 'aria-label': 'Your row' }, view.row.map((t) => el('span', { class: 'tile placed ar', text: t }))),
       el('div', { class: 'tiles' }, view.tiles.map((t, i) => el('button', { type: 'button', class: 'tile ar', disabled: t.spent || view.final, onClick: () => act.tile(i), 'data-act': `tile-${i}` }, t.text))),
-      el('div', { 'aria-live': 'polite' }, el('p', { class: view.result === 'right' ? 'feedback praise' : 'feedback', text: view.result ? RESULT[view.result] : '' })));
+      el('div', { class: 'result' }, face(result),
+        el('div', { 'aria-live': 'polite' }, el('p', { class: result?.mark === 'right' ? 'feedback praise' : 'feedback', text: result ? result.words : '' }))));
     bar = actions(!view.final && btn('Undo', () => act.undo(), undefined, 'undo'), !view.final && btn('Check', () => act.check(), undefined, 'check'), btn('Show the answer', () => act.showAnswer(), 'primary', 'showAnswer'));
   } else {
     parts.push(
       el('p', { class: 'big ar answer', text: view.ar }),
       view.also.length > 0 && el('h3', { text: 'Also right' }),
       view.also.length > 0 && el('ul', { class: 'set' }, view.also.map((w) => el('li', { class: 'ar', text: w }))),
-      el('div', { 'aria-live': 'polite' }, el('p', { class: 'feedback', text: view.result ? `Your tiles: ${RESULT[view.result]}` : '' })),
+      el('div', { class: 'result' }, face(result),
+        el('div', { 'aria-live': 'polite' }, el('p', { class: 'feedback', text: result ? `Your tiles: ${result.words}` : '' }))),
       ...ways(view, act));
-    bar = view.actions.includes('next')
-      ? actions(btn('Next', () => act.next(), 'primary'))
-      : actions(...['right', 'notyet', 'differently'].map((m) => btn(MARKS[m], () => act.mark(m), m === 'right' ? 'primary' : undefined)));
+    bar = actions(btn('Next', () => act.next(), 'primary'));
   }
   parts.push(...notices(view));
   return [el('div', { class: 'content' }, ...parts), bar];
@@ -215,7 +216,7 @@ function understand(view, act) {
   const arabic = el('p', { class: 'big ar', text: view.ar });
   const card = el('div', { class: 'card', tabindex: '-1', 'data-focus': true },
     el('p', { class: 'ask', text: 'What does this mean?' }), arabic);
-  const parts = [topbar(view.position, view.total, act), card];
+  const parts = [topbar(view.position, view.total, act), shortLine(view), card];
   let bar = null;
   const meaningButtons = () => el('div', { class: 'options' }, view.meanings.map((m, i) => btn(meaningText(m), () => act.pick(i))),
     view.stage === 'meanings' && btn('Mine isn\'t here', () => act.pick('none')));
@@ -247,9 +248,10 @@ function understand(view, act) {
 }
 
 function done(view, act) {
-  const again = { cards: () => act.startCards(view.dir), build: () => act.startBuild(), quiz: () => act.startQuiz(), mixed: () => act.startMixed() }[view.kind];
+  const again = view.again.activity === 'quiz' ? () => act.startQuiz(view.again.length) : () => act.startBuilder();
   const content = el('div', { class: 'content' },
     el('h2', { class: 'score', tabindex: '-1', 'data-focus': true, text: view.heading }),
+    shortLine(view),
     view.missed.length > 0 && el('h3', { text: 'Look at these again' }),
     view.missed.length > 0 && el('ul', { class: 'missed' },
       view.missed.map((m) => el('li', {}, el('span', { class: 'ar', text: m.ar }), ' — ', el('span', { text: meaningText(m) }), HOW[m.how] ?? ''))));
@@ -269,23 +271,7 @@ function progress(view, act) {
   return [content, actions(btn('Home', () => act.goHome(), 'primary'))];
 }
 
-// The said-differently list (§7.3): from I2 by identity, never from storage's text.
-function differently(view, act) {
-  const entry = (e) => el('li', {},
-    e.gone ? el('p', { text: 'A sentence no longer offered' }) : [
-      el('p', { text: meaningText(e) }),
-      el('p', { class: 'ar', text: e.ar }),
-      e.also.length > 0 && el('p', { class: 'muted' }, 'Also right: ', e.also.flatMap((w, i) => [i ? '; ' : '', el('span', { class: 'ar', text: w })]))],
-    el('p', { class: 'muted', text: e.d }),
-    btn('Remove', () => act.removeDifferently(e.k)));
-  const content = el('div', { class: 'content' },
-    el('h2', { tabindex: '-1', 'data-focus': true, text: 'Said differently' }),
-    notices(view),
-    view.entries.length === 0 ? el('p', { text: 'Nothing marked yet.' }) : el('ul', { class: 'missed' }, view.entries.map(entry)));
-  return [content, actions(btn('Home', () => act.goHome(), 'primary'))];
-}
-
-const SCREENS = { home, section, patterns, explain: explanation, mixed, question, build, understand, done, progress, differently };
+const SCREENS = { home, lengths, patterns, explain: explanation, question, build, understand, done, progress };
 
 export function render(root, view, act) {
   root.replaceChildren(...SCREENS[view.screen](view, act).filter(Boolean));

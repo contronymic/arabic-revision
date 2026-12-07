@@ -1,0 +1,18 @@
+{ "v": 2, "a": [
+  { "k": "p1-1/main(person=ana:m,state=taban)", "p": ["p1-1"], "w": "builder", "t": "build", "d": "2026-12-07", "m": "right", "r": false, "f": true },
+  { "k": "p1-1/main(person=hiyye,state=mashghul)", "p": ["p1-1"], "w": "builder", "t": "build", "d": "2026-12-07", "m": "notyet", "r": false, "f": false },
+  { "k": "p1-1/main(person=huwwe,state=mashghul)", "p": ["p1-1"], "w": "builder", "t": "build", "d": "2026-12-07", "m": "notyet", "r": false },
+  { "k": "p1-1/main(person=humme,state=mashghul)", "p": ["p1-1"], "w": "builder", "t": "build", "d": "2026-12-07", "m": "notyet", "r": true, "f": true },
+  { "k": "p1-1/main(person=nihna,state=mashghul)", "p": ["p1-1"], "w": "builder", "t": "build", "d": "2026-12-07", "m": "notyet", "r": true, "f": false },
+  { "k": "p1-1/main(person=inti,state=taban)", "p": ["p1-1"], "w": "builder", "t": "build", "d": "2026-12-07", "m": "notyet", "r": true },
+  { "k": "p1-3/yes(q=p1-1/main(person=intu,state=taban),yes=p1-1/main(person=nihna,state=taban))", "p": ["p1-3", "p1-1"], "w": "quiz", "t": "build", "d": "2026-12-07", "m": "right", "r": false, "f": true },
+  { "k": "p1-1/main(person=huwwe,state=taban)", "p": ["p1-1"], "w": "quiz", "t": "build", "d": "2026-12-07", "m": "notyet", "r": false, "f": false },
+  { "k": "p1-1/main(person=hiyye,state=taban)", "p": ["p1-1"], "w": "quiz", "t": "build", "d": "2026-12-07", "m": "notyet", "r": false },
+  { "k": "p1-1/main(person=humme,state=taban)", "p": ["p1-1"], "w": "quiz", "t": "build", "d": "2026-12-07", "m": "notyet", "r": true, "f": true },
+  { "k": "p1-1/main(person=ana:f,state=mashghul)", "p": ["p1-1"], "w": "quiz", "t": "build", "d": "2026-12-07", "m": "notyet", "r": true, "f": false },
+  { "k": "p1-1/main(person=into,state=mashghul)", "p": ["p1-1"], "w": "quiz", "t": "build", "d": "2026-12-07", "m": "notyet", "r": true },
+  { "k": "p1-1/main(person=inti,state=mashghul)", "p": ["p1-1"], "w": "quiz", "t": "understand", "d": "2026-12-07", "m": "right", "r": false },
+  { "k": "p1-1/main(person=intu,state=mashghul)", "p": ["p1-1"], "w": "quiz", "t": "understand", "d": "2026-12-08", "m": "notyet", "r": false },
+  { "k": "p1-1/main(person=ana:f,state=taban)", "p": ["p1-1"], "w": "quiz", "t": "understand", "d": "2026-12-08", "m": "notyet", "r": true, "g": true },
+  { "k": "p1-1/main(person=ana:m,state=mashghul)", "p": ["p1-1"], "w": "quiz", "t": "understand", "d": "2026-12-08", "m": "notyet", "r": true, "g": false }
+] }

@@ -6,25 +6,29 @@
 // write over an entry that did not read whole or names a format it does not know; drop a mark
 // that fails its check (it is set aside and written back as it was stored); let a stored key
 // become a property path (maps keyed by data have no prototype; a key set aside is held as a
-// key and value pair); or pass the ceiling on its own entries (SR19).
-import { ID, isPlainObject, isId, isDay, isRecord, isDifferently } from './answers.js';
+// key and value pair); pass the ceiling on its own entries (SR19); or look into, delete,
+// empty or write anew a part it no longer reads (§7.1, §5 item 9).
+//
+// It reads format 1, as the first version as built at dec497d wrote it, and format 2, and
+// writes only format 2: a format-1 entry is carried whole at its first save, its records
+// never rewritten, and its card schedules, said-differently list and mixed-practice choice
+// held as JSON.parse gave them and written back value for value (§7.1, §7.4).
+import { ID, isPlainObject, isId, isDay, isRecord, withFirstCheck } from './answers.js';
 
 export const PROGRESS = 'arabic-revision-next:progress';
 export const ANSWERS = 'arabic-revision-next:answers';
 const PROBE = 'arabic-revision-next:probe';
 export const CEILING = 500000;
 
-const CARD_KEY = /^[a-z0-9-]+\|(en-ar|ar-en)$/;
-const KNOWN = new Set(['v', 'cards', 'rightDays', 'quizMissed', 'prefs', 'differently']);
+const FORMAT = 2;
+const READS = new Set([1, 2]);
+// The parts of the progress entry this version reads; every other part is held as it was.
+const KNOWN = new Set(['v', 'rightDays', 'quizMissed', 'prefs']);
 
 export function emptyState() {
-  return { v: 1, cards: Object.create(null), rightDays: Object.create(null), quizMissed: [],
-    prefs: { mixed: 'all', installNoteDismissed: false }, differently: [] };
+  return { v: FORMAT, rightDays: Object.create(null), quizMissed: [], prefs: { choice: 'all', installNoteDismissed: false } };
 }
 
-const hasExactly = (o, keys) => Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
-const isCard = (v) => isPlainObject(v) && hasExactly(v, ['box', 'due', 'seen'])
-  && Number.isInteger(v.box) && v.box >= 0 && v.box <= 4 && isDay(v.due) && isDay(v.seen);
 const isDays = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 2 && v.every(isDay) && new Set(v).size === v.length;
 
 // A map part: the passing pairs in a map with no prototype; the failing pairs set aside as
@@ -50,11 +54,12 @@ function splitList(raw, ok) {
   return { list, aside };
 }
 
+// The choice is "all" or a lesson's id (R2); whether that lesson is still offered is the
+// app's to say (§7.1).
 function cleanPrefs(raw) {
-  const prefs = { mixed: 'all', installNoteDismissed: false };
+  const prefs = { choice: 'all', installNoteDismissed: false };
   if (!isPlainObject(raw)) return prefs;
-  const m = raw.mixed;
-  if (Array.isArray(m) && m.length > 0 && m.every(isId) && new Set(m).size === m.length) prefs.mixed = [...m];
+  if (raw.choice === 'all' || isId(raw.choice)) prefs.choice = raw.choice;
   if (typeof raw.installNoteDismissed === 'boolean') prefs.installNoteDismissed = raw.installNoteDismissed;
   return prefs;
 }
@@ -89,7 +94,8 @@ export function createStore(storage) {
   let answersAside = false;
   let full = false;
   // What the last read of the progress entry set aside, written back at each save.
-  let kept = { cards: { aside: [] }, rightDays: { aside: [] }, quizMissed: { aside: [] }, differently: { aside: [] }, extra: [] };
+  const nothingKept = () => ({ rightDays: { aside: [] }, quizMissed: { aside: [] }, mixed: [], extra: [] });
+  let kept = nothingKept();
 
   // An entry by its exact name: none, unreadable (kept whole and never written), or its value.
   // A read that throws did not read whole, so it counts as unreadable: nothing is written from it.
@@ -106,7 +112,7 @@ export function createStore(storage) {
     if (typeof text === 'string' && text.length <= CEILING) {
       try { value = JSON.parse(text); } catch { value = undefined; }
     }
-    if (!isPlainObject(value) || value.v !== 1 || (name === ANSWERS && value.a !== undefined && !Array.isArray(value.a))) {
+    if (!isPlainObject(value) || !READS.has(value.v) || (name === ANSWERS && value.a !== undefined && !Array.isArray(value.a))) {
       unreadable.add(name);
       return { kind: 'unreadable', text: String(text) };
     }
@@ -142,31 +148,33 @@ export function createStore(storage) {
     load() {
       const entry = read(PROGRESS);
       const state = emptyState();
-      kept = { cards: { aside: [] }, rightDays: { aside: [] }, quizMissed: { aside: [] }, differently: { aside: [] }, extra: [] };
+      kept = nothingKept();
       progressAside = false;
       if (entry.kind !== 'ok') return state;
       const raw = entry.value;
-      const cards = splitMap(raw.cards, (k) => CARD_KEY.test(k), isCard);
       const rightDays = splitMap(raw.rightDays, (k) => ID.test(k), isDays);
       const quizMissed = splitList(raw.quizMissed, (v, list) => isId(v) && !list.includes(v));
-      const differently = splitList(raw.differently, (v, list) => isDifferently(v) && !list.some((e) => e.k === v.k));
-      state.cards = cards.map;
       state.rightDays = rightDays.map;
       state.quizMissed = quizMissed.list;
-      state.differently = differently.list;
       state.prefs = cleanPrefs(raw.prefs);
-      kept = { cards, rightDays, quizMissed, differently, extra: Object.entries(raw).filter(([k]) => !KNOWN.has(k)) };
-      progressAside = [cards, rightDays, quizMissed, differently].some((p) => p.whole !== undefined || p.aside.length > 0);
+      // Held, never looked into: the mixed-practice choice a phone may hold, and every part
+      // this version does not read (the card schedules and the said-differently list among them).
+      const mixed = isPlainObject(raw.prefs) && Object.hasOwn(raw.prefs, 'mixed') ? [['mixed', raw.prefs.mixed]] : [];
+      kept = { rightDays, quizMissed, mixed, extra: Object.entries(raw).filter(([k]) => !KNOWN.has(k)) };
+      progressAside = [rightDays, quizMissed].some((p) => p.whole !== undefined || p.aside.length > 0);
       return state;
     },
 
     save(state) {
-      const parts = ['"v":1',
-        `"cards":${mapText(state.cards, kept.cards)}`,
+      // Each value is checked as it is read, so nothing JSON cannot write (an undefined choice)
+      // makes the entry unreadable, and so never written again (the review of the build, 1).
+      const choice = state.prefs?.choice === 'all' || isId(state.prefs?.choice) ? state.prefs.choice : 'all';
+      const dismissed = state.prefs?.installNoteDismissed === true;
+      const prefs = [['choice', choice], ['installNoteDismissed', dismissed], ...kept.mixed];
+      const parts = [`"v":${FORMAT}`,
         `"rightDays":${mapText(state.rightDays, kept.rightDays)}`,
         `"quizMissed":${listText(state.quizMissed, kept.quizMissed)}`,
-        `"prefs":${JSON.stringify({ mixed: state.prefs.mixed, installNoteDismissed: state.prefs.installNoteDismissed })}`,
-        `"differently":${listText(state.differently, kept.differently)}`,
+        `"prefs":{${prefs.map(pairText).join(',')}}`,
         ...kept.extra.map(pairText)];
       return write(PROGRESS, `{${parts.join(',')}}`);
     },
@@ -185,19 +193,19 @@ export function createStore(storage) {
     addAnswer(rec) {
       const { entry, list } = readAnswers();
       if (entry.kind === 'unreadable') return -1;
-      const value = entry.kind === 'ok' ? entry.value : { v: 1 };
+      const value = entry.kind === 'ok' ? entry.value : {};
       const a = [...list, rec];
-      return write(ANSWERS, JSON.stringify({ ...value, a })) ? a.length - 1 : -1;
+      return write(ANSWERS, JSON.stringify({ ...value, v: FORMAT, a })) ? a.length - 1 : -1;
     },
 
-    // Adds the first check of the tiles to the record already kept at place i, if that
-    // record is still the one written there.
+    // Completes the building record already kept at place i with the first Check of the
+    // tiles (§8.3), if that record is still the one written there.
     addFirstCheck(i, rec, f) {
       const { entry, list } = readAnswers();
       if (entry.kind !== 'ok' || JSON.stringify(list[i]) !== JSON.stringify(rec)) return false;
       const a = list.slice();
-      a[i] = { ...rec, f };
-      return write(ANSWERS, JSON.stringify({ ...entry.value, a }));
+      a[i] = withFirstCheck(rec, f);
+      return write(ANSWERS, JSON.stringify({ ...entry.value, v: FORMAT, a }));
     },
 
     // What the learner is told: an entry not being added to, a mark set aside, storage full.
