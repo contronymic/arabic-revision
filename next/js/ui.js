@@ -15,9 +15,10 @@ const TEXT = {
   progressNote: 'A phrase counts as remembered once you answer it correctly in the quiz on two different days.',
 };
 const NOTICES = ['saveFailed', 'unreadable', 'setAside', 'full', 'someMissing', 'noBuilt'];
-// The home's four activities, in this order (R48), and what each says when it has nothing.
-const ACTIVITIES = { patterns: 'Notes and patterns', builder: 'Sentence builder', quiz: 'Quiz', progress: 'Progress' };
-const OPEN = { patterns: 'openPatterns', builder: 'startBuilder', quiz: 'openQuiz', progress: 'showProgress' };
+// The three activities of a choice's screen, in this order (R48), and what each says when it
+// has nothing.
+const ACTIVITIES = { patterns: 'Notes and patterns', builder: 'Sentence builder', quiz: 'Quiz' };
+const OPEN = { patterns: 'openPatterns', builder: 'startBuilder', quiz: 'openQuiz' };
 const EMPTY = { patterns: 'No patterns for this choice yet.', builder: 'No sentences to build for this choice yet.',
   quiz: 'Nothing to quiz for this choice yet.' };
 const LENGTHS = { short: 'Short', medium: 'Medium', long: 'Long' };
@@ -82,9 +83,12 @@ const ways = (view, act) => (view.patterns ?? []).map((p) => btn(`Notes and patt
 // say it. The row's colour is set where the row is drawn.
 const face = (result) => result && el('span', { class: `face face-${result.face}`, 'aria-hidden': 'true' });
 
-// The home (§8.1; R48), in v1's layout: the choice of lessons, then the four activities.
+// The home (§8.1; R48), in v1's layout: all lessons so far and each lesson, then Progress, each
+// a button. A tap opens a screen and marks nothing, so none is drawn as chosen; a lesson's
+// button is named by its title and its summary together (§9.2). With no lesson loaded there
+// is no choice to offer, and Progress still.
 function home(view, act) {
-  const hasLessons = view.choices.length > 1;
+  const hasLessons = view.choices.length > 0;
   return [el('div', { class: 'content home' },
     el('div', { class: 'flag', role: 'img', 'aria-label': 'Flag of Palestine' }),
     el('h1', { tabindex: '-1', 'data-focus': true }, 'Palestinian Arabic Revision'),
@@ -93,14 +97,24 @@ function home(view, act) {
       btn('OK', () => act.dismissInstallNote())),
     notices(view),
     !hasLessons && el('p', { text: TEXT.noLessons }),
-    hasLessons && el('fieldset', {},
-      el('legend', {}, el('h2', { text: view.heading })),
-      el('div', { class: 'scope' }, view.choices.map((c) => el('label', {},
-        el('input', { type: 'radio', name: 'choice', value: c.id, checked: c.id === view.choice, onChange: () => act.setChoice(c.id) }),
-        el('span', { class: c.summary ? 'choice' : 'choice lone' }, c.label, c.summary && el('span', { class: 'sub', text: c.summary })))))),
+    hasLessons && el('h2', { text: view.heading }),
+    hasLessons && el('div', { class: 'modes' }, view.choices.map((c) => el('button', { type: 'button', class: 'mode', onClick: () => act.openChoice(c.id) },
+      c.label, c.summary && el('span', { class: 'sub', text: c.summary })))),
+    el('div', { class: 'modes' }, btn('Progress', () => act.showProgress(), 'mode')))];
+}
+
+// A choice's screen (§8.1; R48): the choice's name, a lesson's summary under it, its three
+// activities, each saying so when it has nothing, and "Home". It shows no progress figure and
+// never the iPhone note, which is the home's alone.
+function choice(view, act) {
+  const content = el('div', { class: 'content' },
+    el('h2', { tabindex: '-1', 'data-focus': true, text: view.name }),
+    view.summary !== undefined && el('p', { class: 'muted', text: view.summary }),
+    notices(view),
     el('div', { class: 'modes' }, view.activities.map((a) => el('button', { type: 'button', class: a.activity === 'quiz' ? 'mode primary' : 'mode',
       disabled: !a.has, onClick: () => act[OPEN[a.activity]]() }, ACTIVITIES[a.activity]))),
-    hasLessons && view.activities.filter((a) => !a.has).map((a) => el('p', { class: 'muted', text: EMPTY[a.activity] })))];
+    view.activities.filter((a) => !a.has).map((a) => el('p', { class: 'muted', text: EMPTY[a.activity] })));
+  return [content, actions(btn('Home', () => act.goHome()))];
 }
 
 // The quiz's three lengths (§8.5; R50), each with its number of items.
@@ -255,7 +269,7 @@ function done(view, act) {
     view.missed.length > 0 && el('h3', { text: 'Look at these again' }),
     view.missed.length > 0 && el('ul', { class: 'missed' },
       view.missed.map((m) => el('li', {}, el('span', { class: 'ar', text: m.ar }), ' — ', el('span', { text: meaningText(m) }), HOW[m.how] ?? ''))));
-  return [content, actions(btn('Another round', again, 'primary'), btn('Home', () => act.goHome()))];
+  return [content, actions(btn('Another round', again, 'primary'), btn('Back', () => act.back()), btn('Home', () => act.goHome()))];
 }
 
 // Progress on its own page: each lesson's figures, the overall line, what "remembered" means,
@@ -271,7 +285,7 @@ function progress(view, act) {
   return [content, actions(btn('Home', () => act.goHome(), 'primary'))];
 }
 
-const SCREENS = { home, lengths, patterns, explain: explanation, question, build, understand, done, progress };
+const SCREENS = { home, choice, lengths, patterns, explain: explanation, question, build, understand, done, progress };
 
 export function render(root, view, act) {
   root.replaceChildren(...SCREENS[view.screen](view, act).filter(Boolean));

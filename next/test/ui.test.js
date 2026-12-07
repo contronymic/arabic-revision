@@ -1,7 +1,9 @@
 // Drawing (exercises spec §9.2; R5, R9, R17, R36; SR10, SR15). The progress-page and question
 // tests are v1's test/ui.test.js, copied, the progress view given the first version's lines;
 // v1's two home tests are replaced by the first version's home (§8.8: R2, R48), redrawn for
-// the screen changes of 6 December 2026 (CON-52) in v1's layout.
+// the screen changes of 6 December 2026 (CON-52) in v1's layout, and again for the two-level
+// home of 7 December 2026 (CON-66): the home's choices and Progress are buttons, and a choice's
+// screen is new.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeDocument, findAll } from './shell-helpers.js';
@@ -51,39 +53,67 @@ test('a question reads out its whole wording, the English phrase included', () =
 
 // ---- The first version's screens ----
 
-const activities = [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }, { activity: 'progress', has: true }];
+const activities = [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }];
 const home = { screen: 'home', heading: 'What do you want to work on?',
   choices: [{ id: 'all', label: 'All lessons so far' }, { id: 'lesson-01', label: 'Lesson 1', summary: 'Greetings' }, { id: 'lesson-02', label: 'Lesson 2' }],
-  choice: 'lesson-01', activities, installNote: false, notices: quiet };
+  actions: ['progress'], installNote: false, notices: quiet };
+const choice = { screen: 'choice', choice: 'lesson-01', name: 'Lesson 1', summary: 'Greetings', activities, actions: ['home'], notices: quiet };
+const recorder = (calls) => new Proxy({}, { get: (_, name) => (...args) => calls.push([name, ...args]) });
 
-test('R48: home has the flag, the heading over the choice in v1\'s layout, then Notes and patterns, Sentence builder, Quiz and Progress', () => {
+test('R48, R9: home has the flag and the heading in v1\'s layout, then all lessons so far, each lesson and Progress, each a button, a lesson\'s named by its title and summary together, and none marked as chosen', () => {
   const calls = [];
-  const root = draw(home, new Proxy({}, { get: (_, name) => (...args) => calls.push([name, ...args]) }));
+  const root = draw(home, recorder(calls));
   assert.equal(findAll(root, (n) => n.className === 'flag')[0].getAttribute('role'), 'img');
   assert.deepEqual(findAll(root, (n) => /^h[1-3]$/.test(n.tagName)).map((n) => n.textContent), ['Palestinian Arabic Revision', 'What do you want to work on?']);
-  assert.equal(findAll(root, (n) => n.tagName === 'legend')[0].textContent, 'What do you want to work on?');
-  const radios = findAll(root, (n) => n.tagName === 'input');
-  assert.deepEqual(radios.map((r) => [r.getAttribute('type'), r.getAttribute('value'), r.getAttribute('checked') !== null]),
-    [['radio', 'all', false], ['radio', 'lesson-01', true], ['radio', 'lesson-02', false]]);
-  assert.deepEqual(findAll(root, (n) => n.tagName === 'label').map((l) => l.textContent), ['All lessons so far', 'Lesson 1Greetings', 'Lesson 2']);
-  radios[2].listeners.change();
-  assert.deepEqual(buttons(root), ['Notes and patterns', 'Sentence builder', 'Quiz', 'Progress']);
+  assert.equal(findAll(root, (n) => n.getAttribute?.('data-focus') != null).length, 1);
+  assert.deepEqual(buttons(root), ['All lessons so far', 'Lesson 1Greetings', 'Lesson 2', 'Progress']);
   for (const b of findAll(root, (n) => n.tagName === 'button')) b.listeners.click();
-  assert.deepEqual(calls, [['setChoice', 'lesson-02'], ['openPatterns'], ['startBuilder'], ['openQuiz'], ['showProgress']]);
+  assert.deepEqual(calls, [['openChoice', 'all'], ['openChoice', 'lesson-01'], ['openChoice', 'lesson-02'], ['showProgress']]);
+  // A tap opens a screen and marks nothing: no radio, and no button pressed, checked or current.
+  assert.deepEqual(findAll(root, (n) => ['input', 'fieldset', 'legend', 'label'].includes(n.tagName)), []);
+  assert.deepEqual(findAll(root, (n) => ['checked', 'aria-pressed', 'aria-checked', 'aria-current', 'disabled'].some((a) => n.getAttribute?.(a) != null)), []);
   assert.equal(findAll(root, (n) => n.className === 'bar').length, 0, 'progress stays off the home');
-  for (const gone of ['Mixed practice', 'Said differently', 'English → Arabic', 'Arabic → English', 'How it works', 'Build sentences']) assert.ok(!root.textContent.includes(gone), gone);
+  for (const gone of ['Notes and patterns', 'Sentence builder', 'Quiz', 'Mixed practice', 'Said differently', 'English → Arabic', 'Arabic → English', 'How it works', 'Build sentences']) assert.ok(!root.textContent.includes(gone), gone);
+});
+
+test('R48: with no lesson loaded the home offers no choice, says so, and still offers Progress', () => {
+  const root = draw({ ...home, choices: [] });
+  assert.deepEqual(buttons(root), ['Progress']);
+  assert.ok(texts(root, 'p').includes('No lessons yet. Open the site once with a signal to download them.'));
+});
+
+test('R48, R9: a choice\'s screen is headed with the choice\'s name, a lesson\'s summary under it, then Notes and patterns, Sentence builder and Quiz, then Home, and no progress figure', () => {
+  const calls = [];
+  const root = draw(choice, recorder(calls));
+  const headings = findAll(root, (n) => /^h[1-3]$/.test(n.tagName));
+  assert.deepEqual(headings.map((n) => n.textContent), ['Lesson 1']);
+  assert.ok(headings[0].getAttribute('data-focus') != null, 'the heading takes the focus, so the screen reader reads the screen whole');
+  assert.equal(findAll(root, (n) => n.getAttribute?.('data-focus') != null).length, 1);
+  assert.deepEqual(texts(root, 'p'), ['Greetings']);
+  assert.deepEqual(buttons(root), ['Notes and patterns', 'Sentence builder', 'Quiz', 'Home']);
+  for (const b of findAll(root, (n) => n.tagName === 'button')) b.listeners.click();
+  assert.deepEqual(calls, [['openPatterns'], ['startBuilder'], ['openQuiz'], ['goHome']]);
+  assert.equal(findAll(root, (n) => n.className === 'bar' || n.tagName === 'progress').length, 0, 'no progress figure');
+  assert.ok(!root.textContent.includes('Progress') && !root.textContent.includes('remembered'));
+  const all = draw({ ...choice, choice: 'all', name: 'All lessons so far', summary: undefined });
+  assert.deepEqual(findAll(all, (n) => /^h[1-3]$/.test(n.tagName)).map((n) => n.textContent), ['All lessons so far']);
+  assert.deepEqual(texts(all, 'p'), []);
 });
 
 test('R48: an activity with nothing to offer says so, and its button opens nothing', () => {
-  const root = draw({ ...home, activities: [{ activity: 'patterns', has: false }, { activity: 'builder', has: false }, { activity: 'quiz', has: true }, { activity: 'progress', has: true }] });
+  const root = draw({ ...choice, activities: [{ activity: 'patterns', has: false }, { activity: 'builder', has: false }, { activity: 'quiz', has: true }] });
   assert.deepEqual(findAll(root, (n) => n.tagName === 'button' && n.getAttribute('disabled') !== null).map((b) => b.textContent), ['Notes and patterns', 'Sentence builder']);
   for (const t of ['No patterns for this choice yet.', 'No sentences to build for this choice yet.']) assert.ok(texts(root, 'p').includes(t), t);
 });
 
-test('home draws each notice that is set, and none that is not', () => {
+test('the home and a choice\'s screen draw each notice that is set, and none that is not; the iPhone note is the home\'s alone', () => {
   assert.equal(findAll(draw(home), (n) => /notice/.test(n.className)).length, 0);
+  assert.equal(findAll(draw(choice), (n) => /notice/.test(n.className)).length, 0);
   const all = Object.fromEntries(Object.keys(quiet).map((k) => [k, true]));
   assert.equal(findAll(draw({ ...home, notices: all, installNote: true }), (n) => /notice/.test(n.className)).length, 7);
+  const onChoice = draw({ ...choice, notices: all, installNote: true });
+  assert.equal(findAll(onChoice, (n) => /notice/.test(n.className)).length, 6);
+  assert.ok(!onChoice.textContent.includes('Add to Home Screen'));
 });
 
 test('R50: the quiz\'s lengths are three buttons, each with its number of items, and a way back', () => {
@@ -231,7 +261,7 @@ test('R18: Notes and patterns is headed so, lists each lesson\'s patterns under 
   assert.deepEqual(texts(all, 'h3'), ['Lesson 1', 'Lesson 2']);
 });
 
-test('the finish says how it went, whether it ran short, and lists each item to look at again; "Another round" draws again at the same length', () => {
+test('the finish says how it went, whether it ran short, and lists each item to look at again; then "Another round", at the same length, "Back" and "Home"', () => {
   const calls = [];
   const act = new Proxy({}, { get: (_, name) => (...args) => calls.push([name, ...args]) });
   const root = draw({ screen: 'done', activity: 'quiz', heading: '3 of 31 right', right: 3, total: 31, short: { have: 31, of: 40 }, again: { activity: 'quiz', length: 'long' },
@@ -239,17 +269,21 @@ test('the finish says how it went, whether it ran short, and lists each item to 
   assert.equal(texts(root, 'h2')[0], '3 of 31 right');
   assert.ok(texts(root, 'p').includes('A shorter quiz: 31 of 40. This choice has no more.'));
   assert.equal(texts(root, 'li')[0], 'ana taعbān — I am tired. (a man speaking) · not yet');
+  assert.deepEqual(buttons(root), ['Another round', 'Back', 'Home']);
   for (const b of findAll(root, (n) => n.tagName === 'button')) b.listeners.click();
   const builder = draw({ screen: 'done', activity: 'builder', heading: '5 of 5 right', right: 5, total: 5, again: { activity: 'builder' }, missed: [] }, act);
   for (const b of findAll(builder, (n) => n.tagName === 'button')) b.listeners.click();
-  assert.deepEqual(calls, [['startQuiz', 'long'], ['goHome'], ['startBuilder'], ['goHome']]);
+  assert.deepEqual(calls, [['startQuiz', 'long'], ['back'], ['goHome'], ['startBuilder'], ['back'], ['goHome']]);
 });
 
 // R36, SR10: markup and script in every string the page draws are drawn as the same text.
 test('R36: markup and script in the data are drawn as text, and no element is made from them', () => {
+  // (Eight screens: the home, a choice's screen, building's tiles and answer, understanding's
+  // result, an explanation, Notes and patterns and the finish.)
   const evil = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
   const roots = [
     draw({ ...home, choices: [{ id: 'all', label: 'All lessons so far' }, { id: 'lesson-01', label: evil, summary: evil }] }),
+    draw({ ...choice, name: evil, summary: evil }),
     draw({ ...buildBase, english: evil, who: evil, stage: 'tiles', prompt: 'Show me :)', tiles: [{ text: evil, spent: false }], row: [evil], result: WRONG, final: false, actions: ['undo', 'check', 'showAnswer'] }),
     draw({ ...buildBase, english: evil, who: evil, stage: 'answer', prompt: 'Show me :)', ar: evil, also: [evil], patterns: [{ id: 'p', name: evil }], actions: ['next'] }),
     draw({ ...understandBase, ar: evil, stage: 'result', rightMeaning: { en: evil, who: evil }, picked: { en: evil }, mark: 'right', typed: evil, patterns: [], actions: ['next'] }),
@@ -281,7 +315,7 @@ test('every tap the screens offer reaches the app through main.js, and main.js w
   for (const m of ui.match(/const OPEN = \{[^}]*\}/)[0].matchAll(/: '(\w+)'/g)) called.add(m[1]);   // the activities' table
   const wired = new Set(JSON.parse(main.match(/const METHODS = (\[[^\]]*\]);/)[1].replace(/'/g, '"')));
   const app = createApp({ i2: { lessons: [], cards: [], sets: new Map(), patterns: [], sentences: [], problems: [] }, tiles: () => [], wrongMeanings: () => [],
-    store: { load: () => ({ v: 2, rightDays: Object.create(null), quizMissed: [], prefs: { choice: 'all', installNoteDismissed: false } }), answers: () => [], available: true, status: () => ({}) } });
+    store: { load: () => ({ v: 2, rightDays: Object.create(null), quizMissed: [], prefs: { installNoteDismissed: false } }), answers: () => [], available: true, status: () => ({}) } });
   assert.deepEqual([...called].filter((n) => !wired.has(n)), [], 'drawn but not wired');
   assert.deepEqual([...wired].filter((n) => typeof app[n] !== 'function'), [], 'wired but not the app\'s');
 });

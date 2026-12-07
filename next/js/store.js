@@ -12,7 +12,9 @@
 // It reads format 1, as the first version as built at dec497d wrote it, and format 2, and
 // writes only format 2: a format-1 entry is carried whole at its first save, its records
 // never rewritten, and its card schedules, said-differently list and mixed-practice choice
-// held as JSON.parse gave them and written back value for value (§7.1, §7.4).
+// held as JSON.parse gave them and written back value for value (§7.1, §7.4). So is the
+// choice the build of 6 December kept (the site's 1af45f7): the choice is no longer kept
+// (R2), so nothing here reads it or writes one anew, and an entry that held none is given none.
 import { ID, isPlainObject, isId, isDay, isRecord, withFirstCheck } from './answers.js';
 
 export const PROGRESS = 'arabic-revision-next:progress';
@@ -24,9 +26,12 @@ const FORMAT = 2;
 const READS = new Set([1, 2]);
 // The parts of the progress entry this version reads; every other part is held as it was.
 const KNOWN = new Set(['v', 'rightDays', 'quizMissed', 'prefs']);
+// The parts of prefs no longer read, held only as a phone already holds them: the choice the
+// build of 6 December kept, and the mixed-practice choice (§7.1).
+const HELD_PREFS = new Set(['choice', 'mixed']);
 
 export function emptyState() {
-  return { v: FORMAT, rightDays: Object.create(null), quizMissed: [], prefs: { choice: 'all', installNoteDismissed: false } };
+  return { v: FORMAT, rightDays: Object.create(null), quizMissed: [], prefs: { installNoteDismissed: false } };
 }
 
 const isDays = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 2 && v.every(isDay) && new Set(v).size === v.length;
@@ -54,14 +59,10 @@ function splitList(raw, ok) {
   return { list, aside };
 }
 
-// The choice is "all" or a lesson's id (R2); whether that lesson is still offered is the
-// app's to say (§7.1).
+// The iPhone note's setting is the one part of prefs still read; it falls back to its default
+// if it fails, as v1's does (§7.4).
 function cleanPrefs(raw) {
-  const prefs = { choice: 'all', installNoteDismissed: false };
-  if (!isPlainObject(raw)) return prefs;
-  if (raw.choice === 'all' || isId(raw.choice)) prefs.choice = raw.choice;
-  if (typeof raw.installNoteDismissed === 'boolean') prefs.installNoteDismissed = raw.installNoteDismissed;
-  return prefs;
+  return { installNoteDismissed: isPlainObject(raw) && raw.installNoteDismissed === true };
 }
 
 const pairText = ([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`;
@@ -94,7 +95,7 @@ export function createStore(storage) {
   let answersAside = false;
   let full = false;
   // What the last read of the progress entry set aside, written back at each save.
-  const nothingKept = () => ({ rightDays: { aside: [] }, quizMissed: { aside: [] }, mixed: [], extra: [] });
+  const nothingKept = () => ({ rightDays: { aside: [] }, quizMissed: { aside: [] }, prefs: [], extra: [] });
   let kept = nothingKept();
 
   // An entry by its exact name: none, unreadable (kept whole and never written), or its value.
@@ -157,20 +158,21 @@ export function createStore(storage) {
       state.rightDays = rightDays.map;
       state.quizMissed = quizMissed.list;
       state.prefs = cleanPrefs(raw.prefs);
-      // Held, never looked into: the mixed-practice choice a phone may hold, and every part
-      // this version does not read (the card schedules and the said-differently list among them).
-      const mixed = isPlainObject(raw.prefs) && Object.hasOwn(raw.prefs, 'mixed') ? [['mixed', raw.prefs.mixed]] : [];
-      kept = { rightDays, quizMissed, mixed, extra: Object.entries(raw).filter(([k]) => !KNOWN.has(k)) };
+      // Held, never looked into: the choice and the mixed-practice choice a phone may hold, and
+      // every part this version does not read (the card schedules and the said-differently
+      // list among them). Each as a key and value pair, never as an object's key (SR14).
+      const prefs = isPlainObject(raw.prefs) ? Object.entries(raw.prefs).filter(([k]) => HELD_PREFS.has(k)) : [];
+      kept = { rightDays, quizMissed, prefs, extra: Object.entries(raw).filter(([k]) => !KNOWN.has(k)) };
       progressAside = [rightDays, quizMissed].some((p) => p.whole !== undefined || p.aside.length > 0);
       return state;
     },
 
     save(state) {
-      // Each value is checked as it is read, so nothing JSON cannot write (an undefined choice)
-      // makes the entry unreadable, and so never written again (the review of the build, 1).
-      const choice = state.prefs?.choice === 'all' || isId(state.prefs?.choice) ? state.prefs.choice : 'all';
+      // The note's setting is checked as it is read, so nothing JSON cannot write (an undefined
+      // one) makes the entry unreadable, and so never written again (the review of the build, 1).
+      // No choice is taken from the state: only what the entry already held is written back.
       const dismissed = state.prefs?.installNoteDismissed === true;
-      const prefs = [['choice', choice], ['installNoteDismissed', dismissed], ...kept.mixed];
+      const prefs = [['installNoteDismissed', dismissed], ...kept.prefs];
       const parts = [`"v":${FORMAT}`,
         `"rightDays":${mapText(state.rightDays, kept.rightDays)}`,
         `"quizMissed":${listText(state.quizMissed, kept.quizMissed)}`,

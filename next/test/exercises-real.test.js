@@ -114,8 +114,7 @@ test('R11: building items drawn 1,000 times, in the sentence builder and in the 
   const where = new Set();
   for (let seed = 1; drawn < 1000; seed++) {
     const choice = choices[seed % choices.length];
-    const app = makeApp(i2, { seed });
-    app.setChoice(choice);
+    const app = makeApp(i2, { seed, open: choice });
     if (seed % 3 === 0) app.startQuiz(LENGTHS[seed % 9 / 3 | 0]); else app.startBuilder();
     for (let i = 0; i < 60 && itemScreens.includes(app.view().screen); i++) {
       const v = app.view();
@@ -134,8 +133,8 @@ test('R11: building items drawn 1,000 times, in the sentence builder and in the 
 test('R17: understanding items drawn 1,000 times, in quizzes, show no English before the tap, one right meaning and no two equal', () => {
   let drawn = 0;
   for (let seed = 1; drawn < 1000; seed++) {
-    const app = makeApp(i2, { seed });
-    app.setChoice(choices[seed % choices.length]); app.startQuiz(LENGTHS[seed % 3]);
+    const app = makeApp(i2, { seed, open: choices[seed % choices.length] });
+    app.startQuiz(LENGTHS[seed % 3]);
     for (let i = 0; i < 60 && itemScreens.includes(app.view().screen); i++) {
       const v = app.view();
       if (v.screen === 'understand') {
@@ -160,7 +159,7 @@ test('R49: quizzes drawn 1,000 times hold items of each kind, from the choice on
   for (let seed = 1; seed <= 1000; seed++) {
     const app = makeApp(i2, { seed });
     const choice = choices[seed % choices.length];
-    app.setChoice(choice); app.startQuiz(LENGTHS[seed % 3]);
+    app.openChoice(choice); app.startQuiz(LENGTHS[seed % 3]);
     const kinds = new Set();
     for (let i = 0; i < 60 && itemScreens.includes(app.view().screen); i++) {
       const v = app.view();
@@ -192,16 +191,24 @@ test('R12: every accepted way of every real sentence with a board is built right
   assert.ok(ways >= i2.sentences.length);
 });
 
-// ---- The home, and a round of each kind (R1, R48, R50) ----
+// ---- The home, a choice's screen, and a round of each kind (R1, R2, R48, R50) ----
 
-test('R1, R48, R50: from the real lessons, the home offers the choice and its four activities, and under each choice a builder round has five items and a quiz of each length its number of each kind, each ending on the finish', () => {
+test('R1, R2, R48, R50: from the real lessons, the home lists all lessons so far, each lesson with its summary and Progress; each choice\'s screen has its name and three activities, and from it a builder round has five items and a quiz of each length its number of each kind, each ending on the finish; Notes and patterns lists the choice\'s patterns; Progress, from the home, shows every lesson', () => {
   const counts = (items) => ['question', 'build', 'understand'].map((k) => items.filter((x) => x === k).length);
   for (const choice of choices) {
     const app = makeApp(i2, { seed: 2 });
-    app.setChoice(choice);
+    const home = app.view();
+    assert.equal(home.heading, 'What do you want to work on?');
+    assert.deepEqual(home.choices, [{ id: 'all', label: 'All lessons so far' }, ...i2.lessons.map((l) => ({ id: l.id, label: l.title, summary: l.summary }))]);
+    assert.ok(i2.lessons.every((l) => typeof l.summary === 'string' && l.summary.length > 0), 'every real lesson has a summary');
+    assert.deepEqual(home.actions, ['progress']);
+    assert.equal('choice' in home || 'activities' in home, false, 'none marked as chosen, and no activity of a choice\'s');
+    app.openChoice(choice);
     const v = app.view();
-    assert.deepEqual(v.choices.map((c) => c.id), choices);
-    assert.deepEqual(v.activities, [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }, { activity: 'progress', has: true }], choice);
+    const lesson = i2.lessons.find((l) => l.id === choice);
+    assert.deepEqual([v.screen, v.name, v.summary], ['choice', lesson ? lesson.title : 'All lessons so far', lesson?.summary], choice);
+    assert.deepEqual(v.activities, [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }], choice);
+    assert.equal(v.stats, undefined, 'no progress figure');
     const run = (start) => {
       start(app);
       const kinds = [];
@@ -211,7 +218,8 @@ test('R1, R48, R50: from the real lessons, the home offers the choice and its fo
       assert.equal(done.short, undefined, `${choice} ran short`);
       assert.equal(done.missed.length, kinds.length);
       assert.ok(done.missed.every((m) => m.ar && m.en));
-      app.goHome();
+      app.back();
+      assert.deepEqual([app.view().screen, app.view().choice], ['choice', choice], '"Back" on the finish opens the choice\'s screen');
       return kinds;
     };
     assert.deepEqual(run((a) => a.startBuilder()), Array(5).fill('build'), choice);

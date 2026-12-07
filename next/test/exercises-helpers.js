@@ -23,11 +23,13 @@ export async function realI2(gate = 'founder') {
 }
 
 // An app over an I2 result. tapDelayMs is 0 because this clock never moves, unless `now` is given.
-export function makeApp(i2, { storage = memoryStorage(), day = '2026-11-28', seed = 7, now, standalone, noBuilt = false } = {}) {
+// `open` taps a choice on the home, "all" or a lesson's id, so the app shows that choice's screen.
+export function makeApp(i2, { storage = memoryStorage(), day = '2026-11-28', seed = 7, now, standalone, noBuilt = false, open } = {}) {
   const [y, m, d] = day.split('-').map(Number);
   const app = createApp({ i2, tiles, wrongMeanings, store: createStore(storage), noBuilt,
     now: now ?? (() => new Date(y, m - 1, d, 9, 0)), rng: seededRng(seed), standalone, tapDelayMs: now ? 400 : 0 });
   app.testI2 = i2;   // for work() below, which must find the right meaning without the view saying it
+  if (open !== undefined) app.openChoice(open);
   return app;
 }
 

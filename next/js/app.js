@@ -1,10 +1,13 @@
 // The app controller (exercises spec §8, §9.2): decides what the screen shows and reacts to
 // taps. It never touches the page; ui.js draws whatever view() describes. Widened from v1's
-// js/app.js: v1's quiz questions, missed list and recall figure run as v1 has them (§8.8);
-// one home holds v1's choice of lessons and four activities (R2, R48): Notes and patterns,
-// the sentence builder, the quiz at three lengths (R49, R50) and Progress. There are no cards
-// (R3, R4, retired 6 December 2026). Everything shown comes from the I2 result the round
-// started with: the exercises compose no Arabic of their own (§2).
+// js/app.js: v1's quiz questions, missed list and recall figure run as v1 has them (§8.8).
+// The home lists all lessons so far, each lesson and Progress; a tap on a choice opens that
+// choice's screen, with its three activities (R2, R48): Notes and patterns, the sentence
+// builder and the quiz at three lengths (R49, R50). The open choice is held here, in the
+// page's memory, and never kept: nothing reads or writes a stored choice, so the app made
+// anew opens on the home (§7.1, §8.1). There are no cards (R3, R4, retired 6 December 2026).
+// Everything shown comes from the I2 result the round started with: the exercises compose no
+// Arabic of their own (§2).
 import { localDay } from './dates.js';
 import { englishAnswer } from './content.js';
 import { recordQuizAnswer, isRemembered, isMissed, stats } from './progress.js';
@@ -52,6 +55,7 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   let lastSaveOk = true;
   let content = i2;
   let screen = 'home';
+  let open = null;          // the open choice (§8.1): ALL or a lesson's id, held in memory alone
   let round = null;
   let explainFrom = null;   // 'patterns' or 'round': where Back goes from an explanation
   let explained = null;
@@ -80,17 +84,27 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
   const hasTiles = (s) => tiles(s).length > 0;
   const hasWrong = (s) => wrongMeanings(s).length > 0;
 
-  // The choice (§7.1, §8.1): "all", or one lesson I2 holds; a stored lesson gone from I2 reads
-  // as all lessons so far.
-  const choice = () => (lessonIds(content).includes(state.prefs.choice) ? state.prefs.choice : ALL);
-  const chosenIds = () => (choice() === ALL ? lessonIds(content) : [choice()]);
+  // The open choice (§8.1): "all", or one lesson I2 holds, set by a tap on the home and closed
+  // by "Home". Nothing stored is read for it or written from it (R2).
+  const offered = (id) => (id === ALL ? content.lessons.length > 0 : typeof id === 'string' && lessonIds(content).includes(id));
+  const chosenIds = () => (open === ALL ? lessonIds(content) : [open]);
+  const toHome = () => { screen = 'home'; open = null; round = null; };
+  // Whether a choice is open that I2 still offers. One whose lesson has gone from I2 shows the
+  // home instead, when a screen or a new round would draw from it (§8.1).
+  const stillOpen = () => {
+    if (open === null) return false;
+    if (offered(open)) return true;
+    toHome();
+    return false;
+  };
+  // The screens that draw from the open choice; a round and its finish keep their own I2 result.
+  const DRAWS = ['choice', 'patterns', 'lengths'];
 
-  // What each activity has to offer from the choice (§8.1).
+  // What each activity has to offer from the open choice (§8.1).
   const has = {
     patterns: () => chosenIds().some((id) => patternsOf(content, id).length > 0),
     builder: () => sentencesOf(content, chosenIds()).some(hasTiles),
     quiz: () => cardsOf(content, chosenIds()).length > 0 || sentencesOf(content, chosenIds()).some((s) => hasTiles(s) || hasWrong(s)),
-    progress: () => true,
   };
 
   const notices = () => {
@@ -227,19 +241,30 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       again: round.activity === 'quiz' ? { activity: 'quiz', length: round.length } : { activity: round.activity } };
   }
 
+  // The home (§8.1; R48): all lessons so far and each lesson I2 holds, none marked as chosen,
+  // then Progress. With no lesson loaded it offers no choice.
   function homeView() {
+    const lessons = content.lessons.map((l) => ({ id: l.id, label: l.title, ...(l.summary ? { summary: l.summary } : {}) }));
     return { screen: 'home', heading: HEADING,
-      choices: [{ id: ALL, label: ALL_LABEL }, ...content.lessons.map((l) => ({ id: l.id, label: l.title, ...(l.summary ? { summary: l.summary } : {}) }))],
-      choice: choice(),
-      activities: Object.keys(has).map((activity) => ({ activity, has: has[activity]() })),
+      choices: lessons.length > 0 ? [{ id: ALL, label: ALL_LABEL }, ...lessons] : [],
+      actions: ['progress'],
       installNote: shouldShowInstallNote(standalone, state.prefs.installNoteDismissed), notices: notices() };
+  }
+
+  // A choice's screen (§8.1; R48): its name, a lesson's summary, its three activities and the
+  // way back. No progress figure, and no iPhone note, which is the home's alone.
+  function choiceView() {
+    const lesson = content.lessons.find((l) => l.id === open);
+    return { screen: 'choice', choice: open, name: lesson ? lesson.title : ALL_LABEL, ...(lesson?.summary ? { summary: lesson.summary } : {}),
+      activities: Object.keys(has).map((activity) => ({ activity, has: has[activity]() })),
+      actions: ['home'], notices: notices() };
   }
 
   // Notes and patterns (§8.6): one lesson's patterns and, under them, the earlier patterns of
   // which it has a sentence that widens them; or every lesson's, each under its title.
   function patternsView() {
     const brief = (p) => ({ id: p.id, name: p.name, line: p.line });
-    const one = choice() !== ALL;
+    const one = open !== ALL;
     const groups = content.lessons.filter((l) => chosenIds().includes(l.id)).map((l) => {
       const widened = one ? new Set(sentencesOf(content, [l.id]).filter((s) => s.widens).map((s) => s.patterns[0])) : new Set();
       return { lesson: { id: l.id, title: l.title }, patterns: patternsOf(content, l.id).map(brief),
@@ -272,7 +297,7 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     return understandView(it);
   }
 
-  const VIEWS = { home: homeView, patterns: patternsView, explain: explainView, lengths: lengthsView,
+  const VIEWS = { home: homeView, choice: choiceView, patterns: patternsView, explain: explainView, lengths: lengthsView,
     progress: progressView, round: roundView, done: doneView };
 
   // The current item, if it is of this kind and its stage is one of these, and taps are taken.
@@ -294,27 +319,28 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
 
   return {
     view() {
+      if (DRAWS.includes(screen)) stillOpen();
       return VIEWS[screen]();
     },
 
     refresh,
 
-    // ---- The home and the choice (§8.1; R2, R48) ----
+    // ---- The home, a choice's screen and its activities (§8.1; R2, R48) ----
 
-    setChoice(id) {
-      if (screen !== 'home' || (id !== ALL && !lessonIds(content).includes(id))) return;
-      refresh();
-      state.prefs.choice = id;
-      save();
+    // A tap on a choice, on the home: opens its screen, and saves nothing.
+    openChoice(id) {
+      if (screen !== 'home' || !offered(id)) return;
+      open = id;
+      screen = 'choice';
     },
 
     openPatterns() {
-      if (screen !== 'home' || !has.patterns()) return;
+      if (screen !== 'choice' || !stillOpen() || !has.patterns()) return;
       screen = 'patterns';
     },
 
     startBuilder() {
-      if (!['home', 'done'].includes(screen) || !has.builder()) return;
+      if (!['choice', 'done'].includes(screen) || !stillOpen() || !has.builder()) return;
       refresh();
       const last = lastShown(store.answers());
       const picked = drawSentences(sentencesOf(content, chosenIds()), FIGURES.builder, { last, usable: hasTiles, rng });
@@ -322,13 +348,13 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
     },
 
     openQuiz() {
-      if (screen !== 'home' || !has.quiz()) return;
+      if (screen !== 'choice' || !stillOpen() || !has.quiz()) return;
       screen = 'lengths';
     },
 
     // The length is asked each time and not kept (§8.5; Q26).
     startQuiz(length) {
-      if (!['home', 'lengths', 'done'].includes(screen) || !LENGTHS.includes(length) || !has.quiz()) return;
+      if (!['choice', 'lengths', 'done'].includes(screen) || !LENGTHS.includes(length) || !stillOpen() || !has.quiz()) return;
       refresh();
       start('quiz', quizItems(chosenIds(), FIGURES.quiz[length]), FIGURES.quiz[length].total, length);
     },
@@ -344,9 +370,14 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
       screen = 'explain';
     },
 
+    // "Back" goes one step (§8.1; Q30): from an explanation to where it was opened; from
+    // Notes and patterns, the quiz's lengths and a round's finish to the choice's screen.
     back() {
       if (screen === 'explain') screen = explainFrom;
-      else if (['patterns', 'lengths'].includes(screen)) screen = 'home';
+      else if (['patterns', 'lengths', 'done'].includes(screen)) {
+        round = null;
+        if (stillOpen()) screen = 'choice';
+      }
     },
 
     // ---- v1's questions (§8.8): saved straight away, so closing mid-round loses nothing ----
@@ -456,15 +487,16 @@ export function createApp({ i2, tiles, wrongMeanings, store, now = () => new Dat
 
     // ---- Elsewhere ----
 
+    // "Home", from wherever it is offered: the home, with no choice open (§8.1).
     goHome() {
-      screen = 'home';
-      round = null;
+      toHome();
     },
 
+    // Progress is the home's (§8.1; R48): every lesson, whichever choice was open before.
     showProgress() {
+      if (screen !== 'home') return;
       refresh();
       screen = 'progress';
-      round = null;
     },
 
     dismissInstallNote() {

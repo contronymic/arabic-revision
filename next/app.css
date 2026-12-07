@@ -192,8 +192,7 @@ button:disabled {
   box-shadow: none;
 }
 
-button:focus-visible,
-input:focus-visible + .choice {
+button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -280,56 +279,6 @@ input:focus-visible + .choice {
   color: var(--octarine);
   font-family: var(--font-pixel);
   font-style: normal;
-}
-
-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-legend { padding: 0; }
-
-.scope {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  padding: 0 4px 4px 0;
-}
-
-.scope input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.scope label { display: flex; }
-
-.scope .choice {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 3.5rem;
-  padding: var(--space-3);
-  border: var(--frame);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-pixel);
-  font-family: var(--font-pixel);
-  font-size: 1.05rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
-}
-
-/* A choice with no summary fills its box with a bigger label. */
-.scope .lone { font-size: 1.3rem; text-wrap: balance; }
-
-/* The chosen lesson is pressed in and inked. */
-.scope input:checked + .choice {
-  background: var(--ink);
-  color: var(--surface-raised);
-  font-weight: 600;
-  transform: translate(2px, 2px);
-  box-shadow: var(--shadow-pixel-sm);
 }
 
 .modes {
@@ -557,8 +506,7 @@ input.typed {
 .options + .options { margin-top: var(--space-2); }
 
 /* Nothing scrolls sideways at 320 pixels with a 28-pixel root font (R9): any long run of text
-   breaks, typed text and long words included; the home's choice is one column; and the home's
+   breaks, typed text and long words included; and the home's
    heading is held to the screen's width on a narrow phone at a large text size. */
-#app, #app button, #app .choice { overflow-wrap: anywhere; min-width: 0; }
-.home .scope { grid-template-columns: 1fr; }
+#app, #app button { overflow-wrap: anywhere; min-width: 0; }
 .home h1 { font-size: min(2rem, 10vw); }

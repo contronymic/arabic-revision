@@ -56,7 +56,7 @@ function announce(where) {
   setTimeout(() => { line.textContent = text; }, 120);
 }
 
-const METHODS = ['setChoice', 'openPatterns', 'startBuilder', 'openQuiz', 'startQuiz', 'showExplain', 'back',
+const METHODS = ['openChoice', 'openPatterns', 'startBuilder', 'openQuiz', 'startQuiz', 'showExplain', 'back',
   'choose', 'next', 'yes', 'no', 'tile', 'undo', 'check', 'showAnswer', 'know', 'cantRemember', 'showMeanings', 'pick',
   'goHome', 'showProgress', 'dismissInstallNote'];
 // Redraws only when the tap changed something, so a refused tap (a "Show the meanings" with no

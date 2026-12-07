@@ -2,15 +2,19 @@
 // R18, R22, R48, R49, R50; SR13, SR15), over the engine's I2 for the made-up lessons.
 // Rewritten for the screen changes of 6 December 2026 (CON-52; spec v0.4, §15.2): one home
 // with the choice and four activities, no lesson sections, no cards, no mixed practice and no
-// said-differently list.
+// said-differently list. Rewritten again for the two-level home of 7 December 2026 (CON-66;
+// spec v0.7, §15.3, step 2): the home lists the choices and Progress; a tap on a choice opens
+// its screen, with its three activities and the ways back; the open choice is held in the
+// page's memory and never kept, so the app made anew opens on the home.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { madeUpI2, makeApp, strings, work, playAll, tapWay } from './exercises-helpers.js';
 import { tiles, wrongMeanings } from '../js/content.js';
-import { createStore, emptyState, PROGRESS, ANSWERS } from '../js/store.js';
+import { createStore, PROGRESS, ANSWERS } from '../js/store.js';
 import { createStore as createV1Store, STORAGE_KEY as V1_KEY } from '../../js/store.js';
 import { memoryStorage, throwingStorage } from './shell-helpers.js';
 import { writeFormat1 } from './dec497d.js';
+import { writeAsPhone, CHOSEN } from './built-1af45f7.js';
 
 const i2 = await madeUpI2();
 const sentencesOf = (lesson) => i2.sentences.filter((s) => s.lesson === lesson);
@@ -18,6 +22,10 @@ const byKey = new Map(i2.sentences.map((s) => [s.key, s]));
 const answersIn = (storage) => createStore(storage).answers().map((x) => x.rec);
 const itemScreens = ['question', 'build', 'understand'];
 const LENGTHS = ['short', 'medium', 'long'];
+const quiet = { saveFailed: false, unreadable: false, setAside: false, full: false, someMissing: false, noBuilt: false };
+const ACTIVITIES = [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }];
+// Every stored value, under every name.
+const stored = (storage) => Object.fromEntries(storage.keys().sort().map((k) => [k, storage.getItem(k)]));
 
 // Starts a round and gathers each item's view as first shown, working each one.
 function itemsOf(app, right = true) {
@@ -27,66 +35,201 @@ function itemsOf(app, right = true) {
 }
 const lessonOf = (v) => (v.screen === 'question' ? i2.cards.find((c) => c.id === v.question.phraseId).lessonId : byKey.get(v.key).lesson);
 
-// ---- The home, the choice and the activities (§8.1; R2, R48) ----
+// ---- The home, a choice's screen and the activities (§8.1; R2, R48) ----
 
-test('R48: the home holds the heading, the choice and the four activities in this order, and no lesson page, mixed practice or said-differently list', () => {
-  const v = makeApp(i2).view();
-  assert.equal(v.screen, 'home');
-  assert.equal(v.heading, 'What do you want to work on?');
-  assert.deepEqual(v.choices, [{ id: 'all', label: 'All lessons so far' },
-    { id: 'lesson-01', label: 'Lesson 1', summary: 'Made-up words for the tests.' }, { id: 'lesson-02', label: 'Lesson 2' }]);
-  assert.equal(v.choice, 'all');
-  assert.deepEqual(v.activities, [{ activity: 'patterns', has: true }, { activity: 'builder', has: true }, { activity: 'quiz', has: true }, { activity: 'progress', has: true }]);
-  assert.deepEqual(Object.keys(v).sort(), ['activities', 'choice', 'choices', 'heading', 'installNote', 'notices', 'screen']);
-  assert.deepEqual(v.notices, { saveFailed: false, unreadable: false, setAside: false, full: false, someMissing: false, noBuilt: false });
-  const app = makeApp(i2);
-  for (const gone of ['openSection', 'startCards', 'openMixed', 'startMixed', 'setMixed', 'showDifferently', 'removeDifferently', 'mark', 'said']) assert.equal(app[gone], undefined, gone);
-});
-
-test('R2, R48: the choice is saved at once and survives a reload; an id I2 does not hold changes nothing', () => {
-  const storage = memoryStorage();
-  const app = makeApp(i2, { storage });
-  app.setChoice('lesson-02');
-  assert.equal(app.view().choice, 'lesson-02');
-  assert.equal(createStore(storage).load().prefs.choice, 'lesson-02');
-  assert.equal(makeApp(i2, { storage }).view().choice, 'lesson-02');
-  app.setChoice('lesson-09'); app.setChoice('Bad');
-  assert.equal(makeApp(i2, { storage }).view().choice, 'lesson-02');
-  app.setChoice('all');
-  assert.equal(makeApp(i2, { storage }).view().choice, 'all');
-});
-
-test('R2: a chosen lesson gone from I2 reads as all lessons so far', () => {
-  const storage = memoryStorage(), st = emptyState(); st.prefs.choice = 'lesson-09'; createStore(storage).save(st);
-  const app = makeApp(i2, { storage });
-  assert.equal(app.view().choice, 'all');
-  app.startBuilder();
-  assert.deepEqual(new Set(itemsOf(app).map(lessonOf)), new Set(['lesson-01', 'lesson-02']));
-});
-
-test('R48: each activity opens on its own, from the home', () => {
-  const opened = (go) => { const app = makeApp(i2); go(app); return app.view().screen; };
-  assert.equal(opened((a) => a.openPatterns()), 'patterns');
-  assert.equal(opened((a) => a.startBuilder()), 'build');
-  assert.equal(opened((a) => a.openQuiz()), 'lengths');
-  assert.equal(opened((a) => a.showProgress()), 'progress');
-});
-
-test('R48: an activity with nothing to offer says so and opens nothing', () => {
-  const bare = { ...i2, patterns: i2.patterns.filter((p) => p.lesson !== 'lesson-02'), sentences: sentencesOf('lesson-01'), cards: i2.cards.filter((c) => c.lessonId === 'lesson-01') };
-  const app = makeApp(bare);
-  app.setChoice('lesson-02');
-  assert.deepEqual(app.view().activities, [{ activity: 'patterns', has: false }, { activity: 'builder', has: false }, { activity: 'quiz', has: false }, { activity: 'progress', has: true }]);
+test('R48: the home holds the heading, then all lessons so far, each lesson in order with its summary, then Progress, none marked as chosen, and no activity of a choice\'s, mixed practice or said-differently list', () => {
+  const app = makeApp(i2), v = app.view();
+  assert.deepEqual(v, { screen: 'home', heading: 'What do you want to work on?',
+    choices: [{ id: 'all', label: 'All lessons so far' }, { id: 'lesson-01', label: 'Lesson 1', summary: 'Made-up words for the tests.' }, { id: 'lesson-02', label: 'Lesson 2' }],
+    actions: ['progress'], installNote: false, notices: quiet });
+  assert.deepEqual(Object.keys(v), ['screen', 'heading', 'choices', 'actions', 'installNote', 'notices'], 'the choices, then Progress; no choice marked, no activity');
+  for (const gone of ['setChoice', 'openSection', 'startCards', 'openMixed', 'startMixed', 'setMixed', 'showDifferently', 'removeDifferently', 'mark', 'said']) assert.equal(app[gone], undefined, gone);
+  // No activity of a choice's opens from the home.
   for (const open of ['openPatterns', 'startBuilder', 'openQuiz']) { app[open](); assert.equal(app.view().screen, 'home', open); }
   app.startQuiz('short'); assert.equal(app.view().screen, 'home');
 });
 
-test('R2, R48: with one lesson chosen every item of the sentence builder and the quiz comes from it, its widenings among them; with all, from every lesson', () => {
+test('R48: a tap on each choice opens its screen: the choice\'s name, a lesson\'s summary, then Notes and patterns, the sentence builder and the quiz in this order, then "Home", and no progress figure', () => {
+  for (const [id, name, summary] of [['all', 'All lessons so far'], ['lesson-01', 'Lesson 1', 'Made-up words for the tests.'], ['lesson-02', 'Lesson 2']]) {
+    const app = makeApp(i2);
+    app.openChoice(id);
+    const v = app.view();
+    assert.deepEqual(v, { screen: 'choice', choice: id, name, ...(summary ? { summary } : {}), activities: ACTIVITIES, actions: ['home'], notices: quiet });
+    assert.deepEqual(Object.keys(v).filter((k) => ['name', 'activities', 'actions'].includes(k)), ['name', 'activities', 'actions'], 'the name, the activities, then Home');
+    app.goHome();
+    assert.equal(app.view().screen, 'home', '"Home" opens the home');
+  }
+});
+
+test('R48: a choice I2 does not hold opens nothing, and a choice is opened from the home alone', () => {
+  for (const bad of ['lesson-09', 'Bad', 'constructor', '__proto__', undefined, null, 7]) {
+    const app = makeApp(i2);
+    app.openChoice(bad);
+    assert.equal(app.view().screen, 'home', String(bad));
+  }
+  const app = makeApp(i2, { open: 'lesson-01' });
+  app.openChoice('lesson-02');
+  assert.equal(app.view().choice, 'lesson-01', 'from a choice\'s screen the way to another is "Home"');
+  const none = makeApp({ ...i2, lessons: [], cards: [], patterns: [], sentences: [], problems: ['x'] });
+  assert.deepEqual(none.view().choices, [], 'with no lesson loaded the home offers no choice');
+  assert.deepEqual(none.view().actions, ['progress'], 'and still offers Progress');
+  none.openChoice('all');
+  assert.equal(none.view().screen, 'home');
+});
+
+test('R2: a tap on a choice changes no stored value under any name', async () => {
+  const fresh = memoryStorage();
+  const phone = await writeAsPhone();
+  createV1Store(phone).save(createV1Store(phone).load());
+  for (const storage of [fresh, phone]) {
+    const app = makeApp(i2, { storage });
+    const before = stored(storage);
+    for (const id of ['lesson-01', 'all', 'lesson-02']) {
+      app.openChoice(id);
+      assert.equal(app.view().choice, id);
+      assert.deepEqual(stored(storage), before, id);
+      app.openPatterns(); app.back(); app.openQuiz(); app.back(); app.goHome();
+    }
+    assert.deepEqual(stored(storage), before);
+  }
+  assert.deepEqual(fresh.keys(), [], 'nothing is written at all');
+  assert.equal(JSON.parse(phone.getItem(PROGRESS)).prefs.choice, CHOSEN, 'the choice the phone holds is as it was');
+});
+
+test('R2: the app, made anew over the same storage, opens on the home: after a choice was open, and with a stored choice of each kind', async () => {
+  const home = makeApp(i2).view();
+  const storage = memoryStorage();
+  const app = makeApp(i2, { storage, open: 'lesson-02' });
+  app.startBuilder(); work(app);   // a choice open, a round under way and a mark kept
+  assert.ok(answersIn(storage).length > 0);
+  assert.deepEqual(makeApp(i2, { storage }).view(), home);
+  // "all", a lesson I2 holds, one it does not, and values that are no id.
+  for (const choice of ['all', 'lesson-02', 'lesson-09', 'Not an id', 7, null, ['lesson-01'], { id: 'lesson-01' }]) {
+    const s = memoryStorage();
+    s.setItem(PROGRESS, JSON.stringify({ v: 2, rightDays: {}, quizMissed: [], prefs: { choice, installNoteDismissed: false } }));
+    assert.deepEqual(makeApp(i2, { storage: s }).view(), home, JSON.stringify(choice));
+  }
+  assert.deepEqual(makeApp(i2, { storage: await writeAsPhone() }).view(), home, 'over entries as the phone holds them');
+});
+
+test('R2: an open choice whose lesson is gone from I2 shows the home; a round under way keeps the I2 result it started with', () => {
+  const without2 = { ...i2, lessons: i2.lessons.slice(0, 1) };
+  const screens = { choice: () => {}, patterns: (a) => a.openPatterns(), lengths: (a) => a.openQuiz() };
+  for (const [screen, go] of Object.entries(screens)) {
+    const app = makeApp(i2, { open: 'lesson-02' });
+    go(app);
+    assert.equal(app.view().screen, screen);
+    app.setContent(without2);
+    assert.equal(app.view().screen, 'home', screen);
+    assert.deepEqual(app.view().choices.map((c) => c.id), ['all', 'lesson-01']);
+    // The choice is closed, not kept for the lesson's return.
+    app.setContent(i2);
+    assert.equal(app.view().screen, 'home');
+  }
+  // A new round would draw from it: "Another round" and "Back" on the finish show the home.
+  for (const [start, leave] of [[(a) => a.startBuilder(), (a) => a.startBuilder()], [(a) => a.startQuiz('short'), (a) => a.startQuiz('short')], [(a) => a.startBuilder(), (a) => a.back()]]) {
+    const app = makeApp(i2, { open: 'lesson-02' });
+    start(app);
+    const first = app.view();
+    app.setContent(without2);
+    assert.deepEqual(app.view(), first, 'the round under way goes on');
+    playAll(app);
+    assert.equal(app.view().screen, 'done');
+    leave(app);
+    assert.equal(app.view().screen, 'home');
+  }
+  // All lessons so far is never gone, and the other lesson's screen stays.
+  for (const open of ['all', 'lesson-01']) {
+    const app = makeApp(i2, { open });
+    app.setContent(without2);
+    assert.equal(app.view().screen, 'choice', open);
+  }
+});
+
+test('R48: each activity opens on its own, from a choice\'s screen; Progress opens from the home, and from no choice\'s screen', () => {
+  const opened = (go, open = 'lesson-01') => { const app = makeApp(i2, { open }); go(app); return app.view().screen; };
+  assert.equal(opened((a) => a.openPatterns()), 'patterns');
+  assert.equal(opened((a) => a.startBuilder()), 'build');
+  assert.equal(opened((a) => a.openQuiz()), 'lengths');
+  assert.equal(opened((a) => a.showProgress()), 'choice');
+  const home = makeApp(i2); home.showProgress();
+  assert.equal(home.view().screen, 'progress');
+});
+
+test('R48: an activity opens from a choice\'s screen alone, and a round from a finish too: from no other screen does one open or a round start', () => {
+  const elsewhere = { patterns: (a) => a.openPatterns(), explain: (a) => { a.openPatterns(); a.showExplain(a.view().groups[0].patterns[0].id); },
+    lengths: (a) => a.openQuiz(), round: (a) => a.startBuilder(), quiz: (a) => a.startQuiz('short') };
+  const SCREENS = { patterns: ['patterns'], explain: ['explain'], lengths: ['lengths'], round: ['build'], quiz: ['question', 'build', 'understand'] };
+  const taps = { openPatterns: (a) => a.openPatterns(), startBuilder: (a) => a.startBuilder(), openQuiz: (a) => a.openQuiz(), startQuiz: (a) => a.startQuiz('long') };
+  for (const [where, go] of Object.entries(elsewhere)) {
+    for (const [tap, press] of Object.entries(taps)) {
+      if (where === 'lengths' && tap === 'startQuiz') continue;   // a length is chosen there
+      const app = makeApp(i2, { open: 'lesson-01', seed: 5 });
+      go(app);
+      assert.ok(SCREENS[where].includes(app.view().screen), where + ' is reached');
+      const before = JSON.stringify(app.view());
+      press(app);
+      assert.equal(JSON.stringify(app.view()), before, tap + ' on ' + where);
+    }
+  }
+  const progress = makeApp(i2);
+  progress.showProgress();
+  for (const [tap, press] of Object.entries(taps)) { press(progress); assert.equal(progress.view().screen, 'progress', tap); }
+});
+
+test('R48: an activity with nothing to offer says so and opens nothing', () => {
+  const bare = { ...i2, patterns: i2.patterns.filter((p) => p.lesson !== 'lesson-02'), sentences: sentencesOf('lesson-01'), cards: i2.cards.filter((c) => c.lessonId === 'lesson-01') };
+  const app = makeApp(bare, { open: 'lesson-02' });
+  assert.deepEqual(app.view().activities, [{ activity: 'patterns', has: false }, { activity: 'builder', has: false }, { activity: 'quiz', has: false }]);
+  for (const open of ['openPatterns', 'startBuilder', 'openQuiz']) { app[open](); assert.equal(app.view().screen, 'choice', open); }
+  app.startQuiz('short'); assert.equal(app.view().screen, 'choice');
+  const full = makeApp(bare, { open: 'lesson-01' });
+  assert.deepEqual(full.view().activities, ACTIVITIES, 'each choice\'s screen says what that choice has');
+});
+
+test('R48: "Home" opens the home from each screen that offers it; "Back" opens the choice\'s screen from Notes and patterns, the quiz\'s lengths and a finish; "Another round" draws from the same choice', () => {
+  const on = (go) => { const app = makeApp(i2, { open: 'lesson-02', seed: 5 }); go(app); return app; };
+  const reach = { choice: () => {}, patterns: (a) => a.openPatterns(), round: (a) => a.startBuilder(), done: (a) => { a.startBuilder(); playAll(a); },
+    quizDone: (a) => { a.startQuiz('short'); playAll(a); } };
+  for (const [where, go] of Object.entries(reach)) {
+    const app = on(go);
+    app.goHome();
+    assert.equal(app.view().screen, 'home', where);
+    for (const open of ['openPatterns', 'startBuilder', 'openQuiz']) { app[open](); assert.equal(app.view().screen, 'home', 'the choice is closed by "Home"'); }
+  }
+  const progress = makeApp(i2); progress.showProgress(); progress.goHome();
+  assert.equal(progress.view().screen, 'home');
+  for (const where of ['patterns', 'done', 'quizDone']) {
+    const app = on(reach[where]);
+    app.back();
+    assert.equal(app.view().screen, 'choice', where);
+    assert.equal(app.view().choice, 'lesson-02', where);
+  }
+  const lengths = on((a) => a.openQuiz());
+  assert.equal(lengths.view().screen, 'lengths');
+  lengths.back();
+  assert.deepEqual([lengths.view().screen, lengths.view().choice], ['choice', 'lesson-02']);
+  // "Back" goes one step from an explanation, and nowhere from a round under way.
+  const round = on((a) => a.startBuilder());
+  const item = round.view(); round.back();
+  assert.deepEqual(round.view(), item);
+  // "Another round" draws again from the same choice, a quiz at the same length; so does a round after "Back".
+  for (const [start, again] of [[(a) => a.startBuilder(), (a) => a.startBuilder()], [(a) => a.startQuiz('medium'), (a) => a.startQuiz('medium')],
+    [(a) => a.startBuilder(), (a) => { a.back(); a.startQuiz('short'); }]]) {
+    const app = on((a) => { start(a); playAll(a); });
+    again(app);
+    const items = itemsOf(app);
+    assert.ok(items.length > 0);
+    for (const v of items) assert.equal(lessonOf(v), 'lesson-02');
+  }
+});
+
+test('R2, R48: with one lesson\'s screen open every item of the sentence builder and the quiz comes from it, its widenings among them; with all lessons so far\'s, from every lesson', () => {
   for (const choice of ['lesson-01', 'lesson-02']) {
     for (const start of [(a) => a.startBuilder(), ...LENGTHS.map((l) => (a) => a.startQuiz(l))]) {
       for (let seed = 1; seed <= 5; seed++) {
-        const app = makeApp(i2, { seed });
-        app.setChoice(choice); start(app);
+        const app = makeApp(i2, { seed, open: choice });
+        start(app);
         const items = itemsOf(app);
         assert.ok(items.length > 0);
         for (const v of items) assert.equal(lessonOf(v), choice);
@@ -96,17 +239,18 @@ test('R2, R48: with one lesson chosen every item of the sentence builder and the
   const widenings = sentencesOf('lesson-02').filter((s) => s.widens);
   assert.ok(widenings.length > 0, 'the made-up lesson 2 widens an earlier pattern');
   const drawn = new Set();
-  for (let seed = 1; seed <= 30; seed++) { const app = makeApp(i2, { seed }); app.setChoice('lesson-02'); app.startBuilder(); itemsOf(app).forEach((v) => drawn.add(v.key)); }
+  for (let seed = 1; seed <= 30; seed++) { const app = makeApp(i2, { seed, open: 'lesson-02' }); app.startBuilder(); itemsOf(app).forEach((v) => drawn.add(v.key)); }
   assert.ok(widenings.some((s) => drawn.has(s.key)), 'a widening is drawn with the lesson that widens');
   const all = new Set();
-  for (let seed = 1; seed <= 10; seed++) { const app = makeApp(i2, { seed }); app.startQuiz('short'); itemsOf(app).forEach((v) => all.add(lessonOf(v))); }
+  for (let seed = 1; seed <= 10; seed++) { const app = makeApp(i2, { seed, open: 'all' }); app.startQuiz('short'); itemsOf(app).forEach((v) => all.add(lessonOf(v))); }
   assert.deepEqual(all, new Set(['lesson-01', 'lesson-02']));
 });
 
-test('R21, R48: Progress shows every lesson and the overall line whichever the choice', () => {
-  for (const choice of ['all', 'lesson-01', 'lesson-02']) {
-    const app = makeApp(i2); app.setChoice(choice); app.showProgress();
-    assert.deepEqual(app.view().stats.lessons.map((l) => l.id), ['lesson-01', 'lesson-02'], choice);
+test('R21, R48: Progress, opened from the home, shows every lesson and the overall line, whichever choice was open before', () => {
+  for (const choice of [undefined, 'all', 'lesson-01', 'lesson-02']) {
+    const app = makeApp(i2, { open: choice }); app.goHome(); app.showProgress();
+    assert.equal(app.view().screen, 'progress');
+    assert.deepEqual(app.view().stats.lessons.map((l) => l.id), ['lesson-01', 'lesson-02'], String(choice));
     assert.ok(app.view().stats.overall);
   }
 });
@@ -114,7 +258,7 @@ test('R21, R48: Progress shows every lesson and the overall line whichever the c
 // ---- Rounds (§8.2; R1, R50) ----
 
 test('R1: a sentence builder round has five building items and ends on the finish', () => {
-  const app = makeApp(i2, { seed: 3 });
+  const app = makeApp(i2, { seed: 3, open: 'all' });
   app.startBuilder();
   const items = itemsOf(app);
   assert.deepEqual(items.map((v) => v.screen), Array(5).fill('build'));
@@ -123,7 +267,7 @@ test('R1: a sentence builder round has five building items and ends on the finis
 });
 
 test('R50: the quiz opens on its three lengths, each with its number of items, and the length is not kept', () => {
-  const app = makeApp(i2);
+  const app = makeApp(i2, { open: 'all' });
   app.openQuiz();
   assert.deepEqual(app.view().lengths, [{ length: 'short', items: 10 }, { length: 'medium', items: 20 }, { length: 'long', items: 40 }]);
   app.startQuiz('short');
@@ -131,30 +275,30 @@ test('R50: the quiz opens on its three lengths, each with its number of items, a
   assert.deepEqual(counts(itemsOf(app)), [5, 3, 2]);
   assert.equal(app.view().screen, 'done');
   assert.equal(app.view().short, undefined);
-  app.goHome(); app.openQuiz(); assert.equal(app.view().screen, 'lengths');
+  app.back(); app.openQuiz(); assert.equal(app.view().screen, 'lengths');
   app.startQuiz('huge'); assert.equal(app.view().screen, 'lengths', 'no such length');
 });
 
 test('R50: a choice too small runs with what it has, each kind up to its figure and none topped up, and says so above its first item and on its finish', () => {
   // The made-up lesson 2 has three phrases: a long quiz asks 3 of v1's 22 questions, and its
   // building and understanding keep their own figures, 13 and 5.
-  const app = makeApp(i2, { seed: 2 });
-  app.setChoice('lesson-02'); app.startQuiz('long');
+  const app = makeApp(i2, { seed: 2, open: 'lesson-02' });
+  app.startQuiz('long');
   assert.deepEqual(app.view().short, { have: 21, of: 40 });
   const items = itemsOf(app);
   assert.ok(items.slice(1).every((v) => v.short === undefined), 'said above the first item only');
   assert.deepEqual(['question', 'build', 'understand'].map((k) => items.filter((v) => v.screen === k).length), [3, 13, 5]);
   assert.deepEqual(app.view().short, { have: 21, of: 40 });
   const few = sentencesOf('lesson-02').slice(0, 3);
-  const small = makeApp({ ...i2, sentences: [...sentencesOf('lesson-01'), ...few] });
-  small.setChoice('lesson-02'); small.startBuilder();
+  const small = makeApp({ ...i2, sentences: [...sentencesOf('lesson-01'), ...few] }, { open: 'lesson-02' });
+  small.startBuilder();
   assert.deepEqual(small.view().short, { have: 3, of: 5 });
   playAll(small);
   assert.deepEqual(small.view().short, { have: 3, of: 5 });
 });
 
 test('R1: the finish says how it went and lists every item missed or kept not yet, with its prompt and answer; "Another round" draws again at the same length', () => {
-  const app = makeApp(i2, { seed: 5 });
+  const app = makeApp(i2, { seed: 5, open: 'all' });
   app.startBuilder();
   const first = app.view(); app.no(); app.showAnswer(); app.next();
   const second = app.view(); app.yes(); app.showAnswer(); app.next();
@@ -164,7 +308,7 @@ test('R1: the finish says how it went and lists every item missed or kept not ye
   assert.equal(v.heading, '3 of 5 right');
   assert.deepEqual(v.missed.map((m) => [m.en, m.ar, m.how]), [[first.english, byKey.get(first.key).ar, 'notyet'], [second.english, byKey.get(second.key).ar, 'notyet']]);
   assert.deepEqual(v.again, { activity: 'builder' });
-  const quiz = makeApp(i2, { seed: 5 }); quiz.startQuiz('short'); playAll(quiz, false);
+  const quiz = makeApp(i2, { seed: 5, open: 'all' }); quiz.startQuiz('short'); playAll(quiz, false);
   assert.equal(quiz.view().heading, '0 of 10 right');
   assert.equal(quiz.view().missed.length, 10);
   assert.ok(quiz.view().missed.every((m) => m.ar && m.en));
@@ -181,8 +325,8 @@ test('R1 (F52): no round asks about one phrase twice, across its kinds', () => {
   for (let seed = 1; seed <= 30; seed++) {
     for (const choice of ['all', 'lesson-01', 'lesson-02']) {
       for (const length of LENGTHS) {
-        const app = makeApp(i2, { seed, storage });
-        app.setChoice(choice); app.startQuiz(length);
+        const app = makeApp(i2, { seed, storage, open: choice });
+        app.startQuiz(length);
         const items = itemsOf(app);
         phraseSentences += items.filter((v) => v.screen !== 'question' && byKey.get(v.key).phraseId).length;
         const phrases = items.map((v) => (v.screen === 'question' ? v.question.phraseId : byKey.get(v.key).phraseId)).filter(Boolean);
@@ -196,7 +340,7 @@ test('R1 (F52): no round asks about one phrase twice, across its kinds', () => {
 });
 
 test('a round keeps the I2 result it started with; new lessons apply from the next round', () => {
-  const app = makeApp(i2);
+  const app = makeApp(i2, { open: 'all' });
   app.startBuilder();
   const key = app.view().key;
   app.setContent({ ...i2, sentences: [], lessons: i2.lessons.slice(0, 1) });
@@ -210,8 +354,8 @@ test('a round keeps the I2 result it started with; new lessons apply from the ne
 
 // ---- Building (§8.3; R11, R12), in the sentence builder and in the quiz alike ----
 
-const starts = { builder: (a) => a.startBuilder(), quiz: (a) => a.startQuiz('long') };
-// Moves to the first building item of a round of this activity.
+const starts = { builder: (a) => { a.openChoice('all'); a.startBuilder(); }, quiz: (a) => { a.openChoice('all'); a.startQuiz('long'); } };
+// Moves to the first building item of a round of this activity, on all lessons so far.
 function toBuild(app, activity) {
   starts[activity](app);
   for (let i = 0; i < 60 && itemScreens.includes(app.view().screen) && app.view().screen !== 'build'; i++) work(app);
@@ -269,7 +413,7 @@ test('R12: "Yes" and "No" each open the tiles under their own prompt; the answer
 test('R12: the answer shows the main answer and the other accepted ways as "also right"', () => {
   const two = i2.sentences.find((s) => s.ways.length > 1 && s.lesson === 'lesson-02');
   assert.ok(two, 'the made-up lessons hold a sentence with two ways');
-  const app = makeApp({ ...i2, sentences: [two] });
+  const app = makeApp({ ...i2, sentences: [two] }, { open: 'all' });
   app.startBuilder(); app.yes(); app.showAnswer();
   const v = app.view();
   assert.equal(v.ar, two.ar);
@@ -279,7 +423,7 @@ test('R12: the answer shows the main answer and the other accepted ways as "also
 test('R12: a row is built right exactly when it equals one of the sentence\'s accepted ways, token for token', () => {
   for (const s of i2.sentences.filter((x) => tiles(x).length > 0)) {
     for (const way of s.wayTokens) {
-      const app = makeApp({ ...i2, sentences: [s] }, { seed: 11 });
+      const app = makeApp({ ...i2, sentences: [s] }, { seed: 11, open: 'all' });
       app.startBuilder(); app.yes();
       assert.ok(tapWay(app, way), `${s.key}: no tile for a token of ${way}`);
       app.check();
@@ -287,7 +431,7 @@ test('R12: a row is built right exactly when it equals one of the sentence\'s ac
     }
   }
   const s = i2.sentences.find((x) => x.wayTokens[0].length >= 2 && tiles(x).length > 0);
-  const app = makeApp({ ...i2, sentences: [s] });
+  const app = makeApp({ ...i2, sentences: [s] }, { open: 'all' });
   app.startBuilder(); app.yes();
   tapWay(app, [...s.wayTokens[0]].reverse());
   app.check();
@@ -296,7 +440,7 @@ test('R12: a row is built right exactly when it equals one of the sentence\'s ac
 
 test('R12: Check says right or wrong in words, by colour and with a face, each in the description', () => {
   const s = i2.sentences.find((x) => x.wayTokens[0].length >= 2 && x.lesson === 'lesson-01');
-  const app = makeApp({ ...i2, sentences: [s] });
+  const app = makeApp({ ...i2, sentences: [s] }, { open: 'all' });
   app.startBuilder(); app.yes();
   tapWay(app, [...s.wayTokens[0]].reverse()); app.check();
   assert.deepEqual(app.view().result, { mark: 'notyet', words: 'Not quite right', colour: 'red', face: 'sad' });
@@ -310,7 +454,7 @@ test('R12: Check says right or wrong in words, by colour and with a face, each i
 
 test('R12: a tile used is spent; undo takes back the last; after "built right" the row is final', () => {
   const s = i2.sentences.find((x) => x.wayTokens[0].length >= 2 && x.lesson === 'lesson-01');
-  const app = makeApp({ ...i2, sentences: [s] });
+  const app = makeApp({ ...i2, sentences: [s] }, { open: 'all' });
   app.startBuilder(); app.yes();
   const first = app.view().tiles.findIndex((t) => t.text === s.wayTokens[0][0]);
   app.tile(first); app.tile(first);
@@ -329,8 +473,8 @@ test('R12, R22: the kept mark comes from the first tap and the first Check, kept
   const wrong = [...s.wayTokens[0]].reverse();
   const run = (activity, steps) => {
     const storage = memoryStorage();
-    const app = makeApp({ ...i2, sentences: [s] }, { storage });
-    if (activity === 'quiz') { app.setChoice('lesson-01'); app.startQuiz('short'); for (let i = 0; i < 20 && app.view().screen === 'question'; i++) work(app); } else app.startBuilder();
+    const app = makeApp({ ...i2, sentences: [s] }, { storage, open: activity === 'quiz' ? 'lesson-01' : 'all' });
+    if (activity === 'quiz') { app.startQuiz('short'); for (let i = 0; i < 20 && app.view().screen === 'question'; i++) work(app); } else app.startBuilder();
     assert.equal(app.view().screen, 'build');
     const before = answersIn(storage).length;
     steps(app, storage, before);
@@ -355,7 +499,7 @@ test('R12, R22: the kept mark comes from the first tap and the first Check, kept
 
 test('R12: a double tap within 400 milliseconds does nothing', () => {
   let t = new Date(2026, 10, 28, 9, 0).getTime();
-  const app = makeApp(i2, { now: () => new Date(t) });
+  const app = makeApp(i2, { now: () => new Date(t), open: 'all' });
   app.startBuilder();
   app.yes(); assert.equal(app.view().stage, 'say', 'a tap at once after the round starts is ignored');
   t += 500; app.yes(); assert.equal(app.view().stage, 'tiles');
@@ -368,9 +512,9 @@ test('R12: a double tap within 400 milliseconds does nothing', () => {
 
 test('R11: building items are I2 sentences with tiles only; an activity has no building without them', () => {
   const noBoard = sentencesOf('lesson-01').slice(0, 3).map((s) => ({ ...s }));
-  const app = makeApp({ ...i2, sentences: noBoard, cards: [] });
+  const app = makeApp({ ...i2, sentences: noBoard, cards: [] }, { open: 'all' });
   assert.equal(app.view().activities.find((a) => a.activity === 'builder').has, false, 'copies the engine never gave have no tiles');
-  app.startBuilder(); assert.equal(app.view().screen, 'home');
+  app.startBuilder(); assert.equal(app.view().screen, 'choice');
 });
 
 // ---- Which sentence next (§8.7; R15) ----
@@ -383,8 +527,8 @@ test('R15: rounds draw only sentences not yet shown, by records of either format
   storage.setItem(ANSWERS, JSON.stringify({ v: 1, a: shown.filter((_, i) => i % 2).map((s) => ({ k: s.key, p: s.patterns, s: 'lesson-01', t: 'build', d: '2026-11-27', m: 'differently', r: false })) }));
   const store = createStore(storage);
   for (const s of shown.filter((_, i) => i % 2 === 0)) store.addAnswer({ k: s.key, p: s.patterns, w: 'quiz', t: 'build', d: '2026-11-28', m: 'notyet', r: true });
-  const app = makeApp(i2, { storage, seed: 9 });
-  app.setChoice('lesson-01'); app.startBuilder();
+  const app = makeApp(i2, { storage, seed: 9, open: 'lesson-01' });
+  app.startBuilder();
   const keys = itemsOf(app).map((v) => v.key);
   assert.deepEqual(new Set(keys.slice(0, 2)), new Set(fresh.slice(-2).map((s) => s.key)));
   const phrases = new Set(lesson.filter((s) => s.phraseId).map((s) => s.key));
@@ -394,7 +538,7 @@ test('R15: rounds draw only sentences not yet shown, by records of either format
 // ---- Notes and patterns, and the way in (§8.6; R18) ----
 
 test('R18: Notes and patterns lists one lesson\'s patterns, then the earlier ones it adds to; with all lessons so far, every lesson\'s under its title', () => {
-  const one = makeApp(i2); one.setChoice('lesson-02'); one.openPatterns();
+  const one = makeApp(i2, { open: 'lesson-02' }); one.openPatterns();
   const v = one.view();
   assert.equal(v.screen, 'patterns');
   const brief = (p) => ({ id: p.id, name: p.name, line: p.line });
@@ -402,12 +546,12 @@ test('R18: Notes and patterns lists one lesson\'s patterns, then the earlier one
   assert.deepEqual(v.groups, [{ lesson: { id: 'lesson-02', title: 'Lesson 2' }, patterns: i2.patterns.filter((p) => p.lesson === 'lesson-02').map(brief),
     widened: i2.patterns.filter((p) => widened.has(p.id) && p.lesson < 'lesson-02').map(brief) }]);
   assert.ok(v.groups[0].widened.length > 0);
-  const all = makeApp(i2); all.openPatterns();
+  const all = makeApp(i2, { open: 'all' }); all.openPatterns();
   assert.deepEqual(all.view().groups, i2.lessons.map((l) => ({ lesson: { id: l.id, title: l.title }, patterns: i2.patterns.filter((p) => p.lesson === l.id).map(brief), widened: [] })));
 });
 
-test('R18: an explanation shows what I2 holds and nothing it does not; Back returns to the list, and from the list to the home', () => {
-  const app = makeApp(i2); app.openPatterns();
+test('R18: an explanation shows what I2 holds and nothing it does not; Back returns to the list, and from the list to the choice\'s screen', () => {
+  const app = makeApp(i2, { open: 'all' }); app.openPatterns();
   const full = i2.patterns.find((p) => p.id === 'p1-1');
   app.showExplain('p1-1');
   assert.deepEqual(app.view().pattern, { name: full.name, line: full.line, more: full.more, slips: full.slips, apart: full.apart });
@@ -416,14 +560,14 @@ test('R18: an explanation shows what I2 holds and nothing it does not; Back retu
   const bare = i2.patterns.find((p) => p.id === 'p1-2');
   assert.deepEqual(Object.keys(app.view().pattern).filter((k) => app.view().pattern[k] !== undefined && !(Array.isArray(app.view().pattern[k]) && app.view().pattern[k].length === 0)),
     ['name', 'line', ...(bare.more ? ['more'] : []), ...(bare.slips.length ? ['slips'] : []), ...(bare.apart ? ['apart'] : [])]);
-  app.back(); app.back(); assert.equal(app.view().screen, 'home');
+  app.back(); app.back(); assert.deepEqual([app.view().screen, app.view().choice], ['choice', 'all']);
 });
 
 test('R18: the way into each pattern a sentence uses is offered at its answer, and none before; Back returns to the stage unchanged; it follows the sentence, not the choice', () => {
   const nested = i2.sentences.find((s) => s.patterns.length > 1 && s.lesson === 'lesson-02' && s.patterns.some((id) => i2.patterns.find((p) => p.id === id)?.lesson === 'lesson-01'));
   assert.ok(nested, 'a lesson-2 sentence using a lesson-1 pattern');
-  const app = makeApp({ ...i2, sentences: [nested] });
-  app.setChoice('lesson-02'); app.startBuilder();
+  const app = makeApp({ ...i2, sentences: [nested] }, { open: 'lesson-02' });
+  app.startBuilder();
   assert.equal(app.view().patterns, undefined);
   app.yes(); assert.equal(app.view().patterns, undefined);
   app.showAnswer();
@@ -448,7 +592,7 @@ test('R7: the progress page keeps v1\'s figures and adds where progress is kept'
 
 test('R7: storage that passes the probe then refuses a save: the learner is told and the round goes on', () => {
   const storage = memoryStorage();
-  const app = makeApp(i2, { storage });
+  const app = makeApp(i2, { storage, open: 'all' });
   storage.setItem = () => { throw new Error('QuotaExceededError'); };
   app.startBuilder();
   work(app);
@@ -461,7 +605,7 @@ test('R7: storage that passes the probe then refuses a save: the learner is told
 
 // Moves to the first understanding item of a quiz.
 function toUnderstand(app, choice = 'lesson-01') {
-  app.setChoice(choice); app.startQuiz('long');
+  app.openChoice(choice); app.startQuiz('long');
   for (let i = 0; i < 60 && itemScreens.includes(app.view().screen) && app.view().screen !== 'understand'; i++) work(app);
   assert.equal(app.view().screen, 'understand');
   return app.view();
@@ -544,10 +688,10 @@ test('R17: the result shows the right meaning, what was tapped, and the way into
 
 test('R17: a sentence with no wrong meaning is not offered for understanding, and no understanding item is drawn outside the quiz', () => {
   const lonely = sentencesOf('lesson-01').filter((s) => wrongMeanings(s).length > 0).slice(0, 1).map((s) => ({ ...s }));
-  const app = makeApp({ ...i2, sentences: lonely }); app.setChoice('lesson-01'); app.startQuiz('short');
+  const app = makeApp({ ...i2, sentences: lonely }, { open: 'lesson-01' }); app.startQuiz('short');
   assert.ok(itemsOf(app).every((v) => v.screen === 'question'));
   for (let seed = 1; seed <= 10; seed++) {
-    const b = makeApp(i2, { seed }); b.startBuilder();
+    const b = makeApp(i2, { seed, open: 'all' }); b.startBuilder();
     assert.ok(itemsOf(b).every((v) => v.screen === 'build'));
   }
 });
@@ -556,7 +700,7 @@ test('R17: a sentence with no wrong meaning is not offered for understanding, an
 
 test('R22: a round closed half-way, a building item left at its tiles among it, has kept every answer made, each with every field its case names', () => {
   const storage = memoryStorage();
-  const app = makeApp(i2, { storage, seed: 4 }); app.startQuiz('medium');
+  const app = makeApp(i2, { storage, seed: 4, open: 'all' }); app.startQuiz('medium');
   const made = [];
   for (let i = 0; i < 8; i++) { const v = app.view(); if (v.screen !== 'question') made.push(v.key); work(app); }
   for (let i = 0; i < 20 && app.view().screen !== 'build'; i++) { const v = app.view(); if (v.screen !== 'question') made.push(v.key); work(app); }
@@ -581,24 +725,54 @@ test('R22: over entries the first version wrote at dec497d, rounds of each kind 
   const shown1 = new Set(answers1.a.map((r) => r.k));
   const app = makeApp(i2, { storage, seed: 6 });
   assert.equal(app.view().notices.setAside, false);
-  app.setChoice('lesson-01');
+  app.openChoice('lesson-01');
   app.startBuilder();
   const drawn = itemsOf(app).map((v) => v.key);
   assert.ok(drawn.every((k) => !shown1.has(k)), 'a sentence a format-1 record holds counts as shown');
-  app.goHome();
-  for (const length of LENGTHS) { app.startQuiz(length); playAll(app, false); app.goHome(); }
-  app.setChoice('all'); app.openPatterns(); app.showExplain('p1-1'); app.back(); app.back();
-  app.showProgress(); app.goHome();
+  app.back();
+  for (const length of LENGTHS) { app.startQuiz(length); playAll(app, false); app.back(); }
+  app.goHome(); app.openChoice('all'); app.openPatterns(); app.showExplain('p1-1'); app.back(); app.back();
+  app.goHome(); app.showProgress(); app.goHome();
   const progress2 = JSON.parse(storage.getItem(PROGRESS)), answers2 = JSON.parse(storage.getItem(ANSWERS));
   assert.equal(progress2.v, 2); assert.equal(answers2.v, 2);
   assert.deepEqual(progress2.cards, progress1.cards);
   assert.deepEqual(progress2.differently, progress1.differently);
   assert.deepEqual(progress2.prefs.mixed, progress1.prefs.mixed);
   assert.equal(progress2.prefs.installNoteDismissed, true);
+  assert.equal(Object.hasOwn(progress2.prefs, 'choice'), false, 'entries that held no choice are given none');
   for (const [id, days] of Object.entries(progress1.rightDays)) assert.ok(days.every((d) => progress2.rightDays[id].includes(d)), id);
   assert.deepEqual(answers2.a.slice(0, answers1.a.length), answers1.a);
   assert.ok(answers2.a.length > answers1.a.length);
   assert.ok(answers2.a.slice(answers1.a.length).every((r) => r.w && !('s' in r)));
+});
+
+// The choice the build of 6 December kept (§7.1; R22's row; F71): entries as the founder's
+// phone holds them, then rounds of each kind under the changed code, on a lesson's screen and
+// on all lessons so far's.
+test('R22 (F71): over entries as the founder\'s phone holds them, rounds of each kind leave the kept choice value for value, with every other part either build wrote, and nothing reads it', async () => {
+  const storage = await writeAsPhone();
+  const progress1 = JSON.parse(storage.getItem(PROGRESS)), answers1 = JSON.parse(storage.getItem(ANSWERS));
+  assert.equal(progress1.prefs.choice, CHOSEN);
+  const app = makeApp(i2, { storage, seed: 6, standalone: false });
+  assert.equal(app.view().screen, 'home', 'nothing reads the choice: the app opens on the home');
+  assert.equal(app.view().notices.setAside, false);
+  for (const choice of ['lesson-01', 'all']) {
+    app.openChoice(choice);
+    app.startBuilder(); playAll(app); app.back();
+    for (const length of LENGTHS) { app.startQuiz(length); playAll(app, false); app.back(); }
+    app.openPatterns(); app.showExplain('p1-1'); app.back(); app.back();
+    app.goHome();
+  }
+  app.dismissInstallNote(); app.showProgress(); app.goHome();
+  const progress2 = JSON.parse(storage.getItem(PROGRESS)), answers2 = JSON.parse(storage.getItem(ANSWERS));
+  assert.deepEqual([progress2.v, answers2.v], [2, 2]);
+  assert.deepEqual(progress2.prefs, progress1.prefs, 'the choice, the mixed-practice choice and the note\'s setting');
+  assert.deepEqual(progress2.cards, progress1.cards);
+  assert.deepEqual(progress2.differently, progress1.differently);
+  assert.deepEqual(Object.keys(progress2).sort(), Object.keys(progress1).sort());
+  for (const [id, days] of Object.entries(progress1.rightDays)) assert.ok(days.every((d) => progress2.rightDays[id].includes(d)), id);
+  assert.deepEqual(answers2.a.slice(0, answers1.a.length), answers1.a, 'every record either build wrote, in its place');
+  assert.ok(answers2.a.length > answers1.a.length);
 });
 
 test('SR13: an unreadable entry and one of a later format are byte for byte unchanged after rounds of each kind, and the learner is told', () => {
@@ -606,8 +780,10 @@ test('SR13: an unreadable entry and one of a later format are byte for byte unch
     const storage = memoryStorage(); storage.setItem(name, raw);
     const app = makeApp(i2, { storage });
     assert.equal(app.view().notices.unreadable, true);
-    app.setChoice('lesson-01');
-    for (const start of [(a) => a.startBuilder(), ...LENGTHS.map((l) => (a) => a.startQuiz(l))]) { start(app); playAll(app); app.goHome(); }
+    app.openChoice('lesson-01');
+    assert.equal(app.view().notices.unreadable, true, 'a choice\'s screen carries the home\'s notices');
+    for (const start of [(a) => a.startBuilder(), ...LENGTHS.map((l) => (a) => a.startQuiz(l))]) { start(app); playAll(app); app.back(); }
+    app.goHome();
     assert.equal(storage.getItem(name), raw);
     assert.equal(app.view().notices.unreadable, true);
   }
@@ -620,9 +796,9 @@ test("R29 (3): after rounds of each kind, v1's entry is byte for byte as v1's ow
   v1.save(st);
   const before = storage.getItem(V1_KEY);
   const app = makeApp(i2, { storage });
-  app.setChoice('lesson-02');
-  for (const start of [(a) => a.startBuilder(), ...LENGTHS.map((l) => (a) => a.startQuiz(l))]) { start(app); playAll(app); app.goHome(); }
-  app.openPatterns(); app.goHome(); app.dismissInstallNote(); app.showProgress();
+  app.openChoice('lesson-02');
+  for (const start of [(a) => a.startBuilder(), ...LENGTHS.map((l) => (a) => a.startQuiz(l))]) { start(app); playAll(app); app.back(); }
+  app.openPatterns(); app.goHome(); app.openChoice('all'); app.goHome(); app.dismissInstallNote(); app.showProgress();
   assert.equal(storage.getItem(V1_KEY), before);
   assert.deepEqual(storage.keys().sort(), [ANSWERS, PROGRESS, V1_KEY].sort());
 });
@@ -632,7 +808,7 @@ test("R29 (3): after rounds of each kind, v1's entry is byte for byte as v1's ow
 test('R6: an answer begun at 23:59 and made at 00:01 is kept under the day it was made, by the phone\'s calendar', () => {
   let t = new Date(2026, 10, 28, 23, 59, 0).getTime();
   const storage = memoryStorage();
-  const app = makeApp(i2, { storage, now: () => new Date(t) });
+  const app = makeApp(i2, { storage, now: () => new Date(t), open: 'all' });
   app.startBuilder();
   t = new Date(2026, 10, 29, 0, 1, 0).getTime();
   app.no();
@@ -645,6 +821,9 @@ test('the home tells of lessons that could not be loaded, and of built sentences
   const app = makeApp({ ...i2, problems: ['Could not load lesson-03.'] }, { noBuilt: true });
   assert.equal(app.view().notices.someMissing, true);
   assert.equal(app.view().notices.noBuilt, true);
+  app.openChoice('all');
+  assert.deepEqual(app.view().notices, { ...quiet, someMissing: true, noBuilt: true }, 'a choice\'s screen carries them too');
+  assert.equal('installNote' in app.view(), false, 'but for the iPhone note, which is the home\'s alone');
 });
 
 // Review finding 3: a save refused because an entry is unreadable, or storage is full, is told
@@ -666,7 +845,7 @@ test('R21, R49: building and understanding answers, right or wrong, leave the re
   const storage = memoryStorage();
   for (const right of [true, false]) {
     for (const start of [(a) => a.startBuilder(), ...LENGTHS.map((l) => (a) => a.startQuiz(l))]) {
-      const app = makeApp({ ...i2, cards: [], sentences: phrases }, { storage });
+      const app = makeApp({ ...i2, cards: [], sentences: phrases }, { storage, open: 'all' });
       start(app);
       const items = itemsOf(app, right);
       assert.ok(items.length > 0 && items.every((v) => v.screen !== 'question'));
@@ -678,15 +857,16 @@ test('R21, R49: building and understanding answers, right or wrong, leave the re
   assert.deepEqual(st.quizMissed, []);
 });
 
-// The review of the build, F69: the store is re-read before a quiz answer and before the choice
-// is saved, so a copy open in the background never writes its old picture over another's marks.
-test('a copy open in the background re-reads the store before a quiz answer and before saving the choice', () => {
+// The review of the build, F69: the store is re-read before a quiz answer and before the iPhone
+// note's setting is saved, so a copy open in the background never writes its old picture over
+// another's marks. (Until CON-66 the second save was the choice's, which is no longer kept.)
+test('a copy open in the background re-reads the store before a quiz answer and before saving the iPhone note\'s setting', () => {
   const storage = memoryStorage();
-  const older = makeApp(i2, { storage, seed: 3 });
-  older.setChoice('lesson-01'); older.startQuiz('short');   // its round begun, then left open
+  const older = makeApp(i2, { storage, seed: 3, open: 'lesson-01' });
+  older.startQuiz('short');   // its round begun, then left open
   while (older.view().screen !== 'question') work(older);
-  const newer = makeApp(i2, { storage, seed: 4 });
-  newer.setChoice('lesson-02'); newer.startQuiz('short');
+  const newer = makeApp(i2, { storage, seed: 4, open: 'lesson-02' });
+  newer.startQuiz('short');
   for (let i = 0; i < 30 && newer.view().screen !== 'done'; i++) work(newer, true);
   const newerDays = Object.keys(createStore(storage).load().rightDays);
   assert.ok(newerDays.length > 0);
@@ -694,12 +874,12 @@ test('a copy open in the background re-reads the store before a quiz answer and 
   const afterAnswer = Object.keys(createStore(storage).load().rightDays);
   assert.ok(newerDays.every((id) => afterAnswer.includes(id)), 'the newer copy\'s right days are kept');
   older.goHome();
-  newer.goHome(); newer.setChoice('lesson-01'); newer.startQuiz('medium');   // the newer copy saves again meanwhile
+  newer.goHome(); newer.openChoice('lesson-01'); newer.startQuiz('medium');   // the newer copy saves again meanwhile
   for (let i = 0; i < 30 && newer.view().screen !== 'done'; i++) work(newer, true);
-  const beforeChoice = Object.keys(createStore(storage).load().rightDays);
-  assert.ok(beforeChoice.length > afterAnswer.length);
-  older.setChoice('all');   // the choice saved by the older copy
-  const afterChoice = createStore(storage).load();
-  assert.ok(beforeChoice.every((id) => Object.keys(afterChoice.rightDays).includes(id)), 'kept through the choice\'s save');
-  assert.equal(afterChoice.prefs.choice, 'all');
+  const beforeNote = Object.keys(createStore(storage).load().rightDays);
+  assert.ok(beforeNote.length > afterAnswer.length);
+  older.dismissInstallNote();   // the note's setting saved by the older copy
+  const afterNote = createStore(storage).load();
+  assert.ok(beforeNote.every((id) => Object.keys(afterNote.rightDays).includes(id)), 'kept through the setting\'s save');
+  assert.equal(afterNote.prefs.installNoteDismissed, true);
 });

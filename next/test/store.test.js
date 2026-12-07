@@ -9,6 +9,9 @@
 //     rather than trimmed to two (§7.4, F46: a mark that fails is never cut down); from
 //     format 2 its card assertion goes with the cards (R3, R4, retired 6 December 2026);
 //   - the saved maps are compared as plain copies, for the same reason as the first.
+// The two-level home (CON-66; spec v0.7, §15.3, step 1) changes none of the six: the choice
+// the build of 6 December kept is no longer read or written by the store's own hand, and is
+// held unread and written back as it was stored, the fourth of the parts no longer read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,6 +19,7 @@ import { PROGRESS, ANSWERS, CEILING, emptyState, createStore } from '../js/store
 import { createStore as createV1Store, STORAGE_KEY as V1_KEY } from '../../js/store.js';
 import { memoryStorage, throwingStorage } from './shell-helpers.js';
 import { atBuilt, writeFormat1 } from './dec497d.js';
+import { atBuild, writeAsPhone, CHOSEN } from './built-1af45f7.js';
 
 const STORAGE_KEY = PROGRESS;
 const plain = (o) => JSON.parse(JSON.stringify(o));
@@ -154,19 +158,102 @@ test('SR13: the format-1 records the first version wrote, every case, pass their
   assert.deepEqual(createStore(s).answers().map((x) => x.rec), ones);
 });
 
-test('R2, SR13: the choice is "all" by default; a lesson\'s id is kept; one that fails falls back to "all"', () => {
-  for (const [prefs, want] of [[{ choice: 'some one', installNoteDismissed: 'yes' }, { choice: 'all', installNoteDismissed: false }],
-    [{ choice: ['lesson-01'] }, { choice: 'all', installNoteDismissed: false }], ['x', { choice: 'all', installNoteDismissed: false }],
-    [{ choice: 'lesson-02', installNoteDismissed: true }, { choice: 'lesson-02', installNoteDismissed: true }],
-    [{ choice: 'all' }, { choice: 'all', installNoteDismissed: false }]]) {
+test('R2, SR13: nothing reads a stored choice: of prefs the state holds the iPhone note\'s setting alone, which falls back to its default if it fails', () => {
+  for (const [prefs, want] of [[{ choice: 'some one', installNoteDismissed: 'yes' }, false], [{ choice: ['lesson-01'] }, false], ['x', false],
+    [{ choice: 'lesson-02', installNoteDismissed: true }, true], [{ choice: 'all' }, false], [{ installNoteDismissed: true }, true], [undefined, false]]) {
     const s = memoryStorage();
     s.setItem(PROGRESS, JSON.stringify({ v: 2, prefs }));
-    assert.deepEqual(createStore(s).load().prefs, want, JSON.stringify(prefs));
+    assert.deepEqual(createStore(s).load().prefs, { installNoteDismissed: want }, JSON.stringify(prefs));
   }
-  const s = memoryStorage(), store = createStore(s), st = store.load();
-  st.prefs.choice = 'lesson-02';
-  store.save(st);
-  assert.equal(createStore(s).load().prefs.choice, 'lesson-02');
+  assert.deepEqual(emptyState().prefs, { installNoteDismissed: false });
+});
+
+// ---- The choice the build of 6 December kept (§7.1, §7.4; R22's row; F71) ----
+
+test('R22 (F71): the choice the build of 6 December kept is held unread and written back value for value, with every other part either build wrote, at format 2', async () => {
+  const s = await writeAsPhone();
+  const before = JSON.parse(s.getItem(PROGRESS)), answersBefore = s.getItem(ANSWERS);
+  assert.equal(before.v, 2);
+  assert.equal(before.prefs.choice, CHOSEN, 'the fixture holds one lesson\'s choice');
+  assert.ok(Array.isArray(before.prefs.mixed) && !before.prefs.mixed.includes(CHOSEN), 'and a mixed-practice choice that is not it');
+  for (const part of ['cards', 'differently']) assert.ok(Object.keys(before[part]).length > 0, `the fixture holds ${part}`);
+
+  const store = createStore(s);
+  const st = store.load();
+  assert.deepEqual(Object.keys(st).sort(), ['prefs', 'quizMissed', 'rightDays', 'v'], 'nothing reads the parts no longer read');
+  assert.deepEqual(st.prefs, { installNoteDismissed: true }, 'nothing reads the choice');
+  assert.equal(store.status().setAside, false);
+  st.rightDays['new-one'] = [DAY];
+  assert.equal(store.save(st), true);
+
+  const after = JSON.parse(s.getItem(PROGRESS));
+  assert.equal(after.v, 2);
+  assert.deepEqual(after.prefs, before.prefs, 'the choice, the mixed-practice choice and the note\'s setting, each as it was');
+  assert.deepEqual(after, { ...before, rightDays: { ...before.rightDays, 'new-one': [DAY] } }, 'every other part either build wrote');
+  assert.equal(s.getItem(ANSWERS), answersBefore);
+  assert.deepEqual(store.answers().map((x) => x.rec), JSON.parse(answersBefore).a, 'every record of either format reads whole');
+});
+
+test('R22: a stored choice is written back as JSON.parse gave it, whatever it is, and looked into by nothing', () => {
+  for (const choice of ['all', 'lesson-09', 'Not an id', '', 7, null, false, ['lesson-01'], { later: { kept: true } }]) {
+    const s = memoryStorage();
+    s.setItem(PROGRESS, JSON.stringify({ v: 2, rightDays: { yes: [DAY] }, prefs: { choice, mixed: ['lesson-01'], installNoteDismissed: true } }));
+    const store = createStore(s), st = store.load();
+    assert.deepEqual(st.prefs, { installNoteDismissed: true }, JSON.stringify(choice));
+    assert.equal(store.status().setAside, false, 'a part no longer read is not checked');
+    st.quizMissed.push('no');
+    assert.equal(store.save(st), true);
+    const saved = JSON.parse(s.getItem(PROGRESS));
+    assert.ok(Object.hasOwn(saved.prefs, 'choice'), JSON.stringify(choice));
+    assert.deepEqual(saved.prefs, { choice, mixed: ['lesson-01'], installNoteDismissed: true }, JSON.stringify(choice));
+    assert.deepEqual(saved.quizMissed, ['no']);
+  }
+});
+
+test('R22 (Q29): the build of 6 December, run on entries the changed code has written, reads them whole, sets nothing aside and still saves', async () => {
+  const old = await atBuild();
+  // Entries as the phone holds them, then written by the changed code; and entries the changed
+  // code alone wrote, which hold no choice: that build reads none as all lessons so far.
+  const phone = await writeAsPhone();
+  for (const [s, choice] of [[phone, CHOSEN], [memoryStorage(), 'all']]) {
+    const store = createStore(s), st = store.load();
+    st.rightDays['new-one'] = [DAY];
+    assert.equal(store.save(st), true);
+    const added = record({ k: 'p1-1/new' });
+    assert.notEqual(store.addAnswer(added), -1);
+    const written = JSON.parse(s.getItem(ANSWERS)).a;
+
+    const build = old.createStore(s);
+    const seen = build.load();
+    assert.equal(seen.prefs.choice, choice);
+    assert.deepEqual(seen.rightDays['new-one'], [DAY]);
+    assert.deepEqual(build.answers().map((x) => x.rec), written, 'every record reads whole');
+    assert.deepEqual(build.status(), { unreadable: false, setAside: false, full: false });
+    seen.rightDays.older = [DAY];
+    assert.equal(build.save(seen), true);
+    assert.equal(build.addAnswer(record({ k: 'p1-1/older' })), written.length);
+    // And the changed code reads what that build then wrote, the choice it wrote among it.
+    const back = createStore(s), again = back.load();
+    assert.deepEqual([again.rightDays['new-one'], again.rightDays.older], [[DAY], [DAY]]);
+    assert.equal(back.save(again), true);
+    assert.equal(JSON.parse(s.getItem(PROGRESS)).prefs.choice, choice, 'a choice that build wrote is left as it wrote it');
+  }
+});
+
+test('R22 (F71): the fixture of entries as the founder\'s phone holds them is what the build of 6 December writes over the format-1 fixture, and holds the four parts together', async () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/phone-1af45f7.json', import.meta.url), 'utf8'));
+  const s = await writeAsPhone();
+  assert.deepEqual(fixture, { [PROGRESS]: s.getItem(PROGRESS), [ANSWERS]: s.getItem(ANSWERS) });
+  const progress = JSON.parse(fixture[PROGRESS]), answers = JSON.parse(fixture[ANSWERS]);
+  const format1 = JSON.parse(readFileSync(new URL('./fixtures/format1-dec497d.json', import.meta.url), 'utf8'));
+  const progress1 = JSON.parse(format1[PROGRESS]), answers1 = JSON.parse(format1[ANSWERS]);
+  assert.deepEqual([progress.v, answers.v], [2, 2]);
+  assert.deepEqual([progress.cards, progress.differently, progress.prefs.mixed], [progress1.cards, progress1.differently, progress1.prefs.mixed]);
+  assert.equal(progress.prefs.choice, CHOSEN);
+  assert.deepEqual(answers.a.slice(0, answers1.a.length), answers1.a, 'the format-1 records in their places');
+  const kinds = new Set(answers.a.slice(answers1.a.length).map((r) => `${r.w}:${r.t}`));
+  assert.deepEqual([...kinds].sort(), ['builder:build', 'quiz:build', 'quiz:understand'], 'an answer of each kind, made by that build');
+  assert.ok(Object.keys(progress.rightDays).length > Object.keys(progress1.rightDays).length, 'and an answer to one of v1\'s questions');
 });
 
 test('SR13: a part of the wrong kind is kept whole and written back unchanged', () => {
@@ -198,7 +285,8 @@ test('SR13: an entry that does not read whole, or names a later format, is never
 
 test('SR14: stored keys __proto__, constructor and toString change no prototype; two are set aside, one counts for nothing', () => {
   const s = memoryStorage();
-  const text = '{"v":1,"cards":{"__proto__":{"box":1,"due":"2026-11-28","seen":"2026-11-28"}},"rightDays":{"__proto__":["2026-11-28"],"constructor":["2026-11-27","2026-11-28"],"toString":["2026-11-28"]}}';
+  const hostile = '{"__proto__":{"polluted":1},"constructor":{"prototype":{"polluted":2}},"toString":"x"}';
+  const text = `{"v":1,"cards":{"__proto__":{"box":1,"due":"2026-11-28","seen":"2026-11-28"}},"rightDays":{"__proto__":["2026-11-28"],"constructor":["2026-11-27","2026-11-28"],"toString":["2026-11-28"]},"prefs":{"choice":${hostile},"mixed":${hostile}}}`;
   s.setItem(PROGRESS, text);
   const store = createStore(s), st = store.load();
   assert.equal(Object.getPrototypeOf(st.rightDays), null);
@@ -209,6 +297,10 @@ test('SR14: stored keys __proto__, constructor and toString change no prototype;
   const saved = s.getItem(PROGRESS);
   assert.ok(saved.includes('"cards":{"__proto__":{"box":1,"due":"2026-11-28","seen":"2026-11-28"}}'), saved);
   assert.ok(saved.includes('"__proto__":["2026-11-28"]') && saved.includes('"toString":["2026-11-28"]') && saved.includes('"constructor":["2026-11-27","2026-11-28"]'), saved);
+  // The same three keys inside the parts of prefs no longer read, the kept choice among them (§7.1).
+  assert.deepEqual(Object.keys(st.prefs), ['installNoteDismissed']);
+  assert.ok(saved.includes(`"choice":${hostile}`) && saved.includes(`"mixed":${hostile}`), saved);
+  assert.equal({}.polluted, undefined); assert.equal(Object.prototype.polluted, undefined);
   assert.equal(Object.prototype.box, undefined);
 });
 
@@ -249,7 +341,7 @@ test("R29 (3): the first version's store leaves v1's entry byte for byte, and wr
   v1.save(v1State);
   const before = s.getItem(V1_KEY);
   const store = createStore(s), st = store.load();
-  st.rightDays.yes = [DAY]; st.prefs.choice = 'lesson-01';
+  st.rightDays.yes = [DAY]; st.prefs.installNoteDismissed = true;
   store.save(st);
   const yes = record({ m: 'notyet' }); delete yes.f;
   store.addAnswer(yes); store.addFirstCheck(0, yes, true);
@@ -270,7 +362,7 @@ test('the store re-reads before each answer, so two copies open on one phone nev
 test('the saved progress holds every part §7.1 names, in format 2, and nothing a phone never held', () => {
   const s = memoryStorage(), store = createStore(s);
   store.save(emptyState());
-  assert.deepEqual(plain(JSON.parse(s.getItem(PROGRESS))), { v: 2, rightDays: {}, quizMissed: [], prefs: { choice: 'all', installNoteDismissed: false } });
+  assert.deepEqual(plain(JSON.parse(s.getItem(PROGRESS))), { v: 2, rightDays: {}, quizMissed: [], prefs: { installNoteDismissed: false } });
 });
 
 // ---- What a phone already holds: format 1, carried (§7.1, §7.4; R22) ----
@@ -286,7 +378,7 @@ test('R22: format 1, as the first version\'s own code wrote it at dec497d, is re
   const store = createStore(s);
   const st = store.load();
   assert.deepEqual(Object.keys(st).sort(), ['prefs', 'quizMissed', 'rightDays', 'v'], 'nothing reads the parts no longer read');
-  assert.deepEqual(Object.keys(st.prefs).sort(), ['choice', 'installNoteDismissed']);
+  assert.deepEqual(Object.keys(st.prefs), ['installNoteDismissed']);
   assert.deepEqual(store.answers().map((x) => x.rec), answers1.a, 'every format-1 record reads whole');
   assert.equal(store.status().setAside, false);
   st.rightDays['new-one'] = [DAY];
@@ -300,20 +392,20 @@ test('R22: format 1, as the first version\'s own code wrote it at dec497d, is re
   assert.deepEqual(progress2.differently, progress1.differently);
   assert.deepEqual(progress2.prefs.mixed, progress1.prefs.mixed);
   assert.equal(progress2.prefs.installNoteDismissed, progress1.prefs.installNoteDismissed);
-  assert.equal(progress2.prefs.choice, 'all');
+  assert.equal(Object.hasOwn(progress2.prefs, 'choice'), false, 'an entry that held no choice is given none');
   assert.deepEqual(progress2.rightDays, { ...progress1.rightDays, 'new-one': [DAY] });
   assert.deepEqual(progress2.quizMissed, progress1.quizMissed);
   assert.deepEqual(answers2.a, [...answers1.a, added], 'each format-1 record in its place, never rewritten');
 });
 
-test('R22: a phone that never held the parts no longer read is given none of them', () => {
+test('R22: a phone that never held the parts no longer read, the choice among them, is given none of them', () => {
   const s = memoryStorage();
   s.setItem(PROGRESS, JSON.stringify({ v: 1, rightDays: { yes: [DAY] }, quizMissed: [], prefs: { installNoteDismissed: true } }));
   const store = createStore(s);
   store.save(store.load());
   const saved = JSON.parse(s.getItem(PROGRESS));
   assert.deepEqual(Object.keys(saved).sort(), ['prefs', 'quizMissed', 'rightDays', 'v']);
-  assert.deepEqual(saved.prefs, { choice: 'all', installNoteDismissed: true });
+  assert.deepEqual(saved.prefs, { installNoteDismissed: true });
 });
 
 test('R22 (F46, F55): the first version as built, run on entries the changed code has written, sets them aside and writes nothing', async () => {
@@ -386,14 +478,15 @@ test('SR13: a read that throws counts as unreadable, and nothing is written over
 
 // The review of the build, finding 1: the saved prefs are written pair by pair, so a value
 // JSON cannot write (an undefined choice) must never make the entry unreadable, and so locked.
-test('SR13: a choice or note setting of the wrong kind is saved as its default, and the entry still reads whole', () => {
-  for (const prefs of [{ choice: undefined, installNoteDismissed: undefined }, { choice: 'Bad id', installNoteDismissed: 'yes' }, {}]) {
+test('SR13: a note setting of the wrong kind is saved as its default, a choice handed to the save is written nowhere, and the entry still reads whole', () => {
+  for (const prefs of [{ choice: undefined, installNoteDismissed: undefined }, { choice: 'Bad id', installNoteDismissed: 'yes' }, { choice: 'lesson-02' }, { choice: 'all' }, {}, undefined]) {
     const s = memoryStorage(), store = createStore(s), st = store.load();
     st.prefs = prefs;
     st.rightDays.yes = [DAY];
     assert.equal(store.save(st), true);
+    assert.deepEqual(JSON.parse(s.getItem(PROGRESS)).prefs, { installNoteDismissed: false }, `no choice written anew: ${JSON.stringify(prefs)}`);
     const again = createStore(s);
-    assert.deepEqual(again.load().prefs, { choice: 'all', installNoteDismissed: false }, JSON.stringify(prefs));
+    assert.deepEqual(again.load().prefs, { installNoteDismissed: false }, JSON.stringify(prefs));
     assert.deepEqual({ ...again.load().rightDays }, { yes: [DAY] });
     assert.equal(again.status().unreadable, false);
   }
