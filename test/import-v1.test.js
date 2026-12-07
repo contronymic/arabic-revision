@@ -1,28 +1,26 @@
 // The one-time importer of v1's progress (requirements R30, as ruled on 7 December 2026; CON-69).
 // v1's entries are written by v1's own code at each commit whose shape it has saved
-// (v1-written.js), never typed out. v1's count is what v1 shows today: its live store and
-// progress over its live lessons. v2's is what v2's Progress screen shows over its own lessons.
+// (v1-written.js), never typed out. v1's count is what v1 showed at the switch: its store and
+// progress over its lessons at its last commit (V1_LAST). v2's is what v2's Progress screen
+// shows over its own lessons.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROGRESS, ANSWERS, V1, MARK, emptyState, createStore } from '../js/store.js';
 import { recordQuizAnswer } from '../js/progress.js';
-import { createStore as createV1Store } from '../../js/store.js';
-import { stats as v1Stats } from '../../js/progress.js';
-import { flatten as v1Flatten } from '../../js/lessons.js';
 import { memoryStorage } from './shell-helpers.js';
 import { realI2, makeApp } from './exercises-helpers.js';
-import { SHAPES, v1At, practiseInV1 } from './v1-written.js';
+import { SHAPES, V1_LAST, v1At, practiseInV1 } from './v1-written.js';
 import { writeFormat1 } from './dec497d.js';
 
 const DAYS = ['2026-11-15', '2026-11-16', '2026-11-18', '2026-11-21'];
 const i2 = await realI2();
 
-const v1Lessons = (() => {
-  const dir = new URL('../../lessons/', import.meta.url);
-  const index = JSON.parse(readFileSync(new URL('index.json', dir), 'utf8'));
-  return index.lessons.map((l) => JSON.parse(readFileSync(new URL(l.file, dir), 'utf8')));
-})();
+const v1 = await v1At(V1_LAST);
+const { createStore: createV1Store } = v1.store;
+const v1Stats = v1.progress.stats;
+const v1Flatten = v1.flatten;
+const v1Lessons = v1.lessons;
 
 // Each lesson's remembered count, as v1 shows it today, from what the storage holds.
 const v1Counts = (s) => Object.fromEntries(v1Stats(createV1Store(s).load(), v1Lessons).lessons.map((l) => [l.id, l.remembered]));
@@ -67,7 +65,7 @@ test('R30 (b): an entry written before a correction that kept its ids counts ove
 
 test('R30: the importer reads v1\'s entry by its exact name and writes no name but v2\'s', async () => {
   const s = memoryStorage();
-  await practiseInV1('HEAD', s, { days: DAYS });
+  await practiseInV1(V1_LAST, s, { days: DAYS });
   const asked = [];
   const watched = { ...s, getItem: (k) => { asked.push(['get', k]); return s.getItem(k); },
     setItem: (k, v) => { asked.push(['set', k]); s.setItem(k, v); }, removeItem: (k) => { asked.push(['remove', k]); s.removeItem(k); } };
@@ -78,7 +76,7 @@ test('R30: the importer reads v1\'s entry by its exact name and writes no name b
 
 test('R30: a second open changes nothing, and a missed phrase cleared in v2 stays cleared', async () => {
   const s = memoryStorage();
-  await practiseInV1('HEAD', s, { days: DAYS });
+  await practiseInV1(V1_LAST, s, { days: DAYS });
   const store = createStore(s);
   assert.equal(store.importV1(), true);
   const state = store.load();
@@ -148,7 +146,7 @@ test('R30: v2\'s own entry, unreadable, is left as it was and nothing is importe
 
 test('R30 (b): a merge with progress v2 already holds loses no remembered phrase, no day count and no missed phrase', async () => {
   const s = memoryStorage();
-  await practiseInV1('HEAD', s, { days: ['2026-11-15', '2026-11-16'] });
+  await practiseInV1(V1_LAST, s, { days: ['2026-11-15', '2026-11-16'] });
   const v1State = createV1Store(s).load();
   const [both, early, only1] = Object.keys(v1State.rightDays).filter((k) => v1State.rightDays[k].length === 1);
   assert.ok(both && early && only1, 'v1 left phrases with one day');
@@ -205,9 +203,9 @@ test('R30: a merge keeps the parts of v2\'s entry it sets aside or no longer rea
   aside.rightDays['Bad Key'] = ['2026-11-20', '2026-11-21'];
   s.setItem(PROGRESS, JSON.stringify(aside));
   const answers = s.getItem(ANSWERS);
-  const v1 = memoryStorage();
-  await practiseInV1('HEAD', v1, { days: DAYS });
-  s.setItem(V1, v1.getItem(V1));
+  const v1s = memoryStorage();
+  await practiseInV1(V1_LAST, v1s, { days: DAYS });
+  s.setItem(V1, v1s.getItem(V1));
 
   assert.equal(createStore(s).importV1(), true);
   const entry = JSON.parse(s.getItem(PROGRESS));

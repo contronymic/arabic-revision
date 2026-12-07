@@ -11,10 +11,11 @@ import { fileURLToPath } from 'node:url';
 const folder = fileURLToPath(new URL('../', import.meta.url));
 const read = (f) => readFileSync(join(folder, f), 'utf8');
 
-// Every file the folder serves, test/ left out (§6.2, rule 2).
+// Every file the folder serves, test/ left out (§6.2, rule 2). From the switch of 7 December 2026
+// the folder is the site's root, and next/, the first version frozen as it was, is not this build's.
 function served(dir = folder) {
   return readdirSync(dir).flatMap((name) => {
-    if (name === 'test' || name.startsWith('.')) return [];
+    if (name === 'test' || name.startsWith('.') || (dir === folder && name === 'next')) return [];
     const full = join(dir, name);
     return statSync(full).isDirectory() ? served(full) : [relative(folder, full)];
   });
@@ -50,20 +51,23 @@ test('R29 (1): no page, style, code, data or manifest file of the folder names a
   for (const f of textFiles) assert.deepEqual(outsideIn(read(f)), [], f);
 });
 
-// The names the first version's own code keeps things under (§6.3): storage and offline copies.
-// One exception, from 7 December 2026: the store names v1's entry once, to read it (R30).
+// The names the site's code keeps things under (§6.3): storage, still under the first version's
+// names (arabic-revision-next:), and from the switch of 7 December 2026 offline copies of the
+// site's own (arabic-revision-v2-). The exceptions, each named once: the store names v1's entry,
+// to read it (R30); the worker names v1's offline copies, to delete them (R30 (d)).
 const NAME = /arabic-revision[\w:-]*/g;
-const notOwn = (text) => [...text.matchAll(NAME)].map((m) => m[0]).filter((n) => !n.startsWith('arabic-revision-next'));
+const notOwn = (text) => [...text.matchAll(NAME)].map((m) => m[0]).filter((n) => !n.startsWith('arabic-revision-next:') && !n.startsWith('arabic-revision-v2-'));
+const EXCEPTIONS = { 'js/store.js': ['arabic-revision:v1'], 'sw.js': ['arabic-revision-shell-', 'arabic-revision-lessons'] };
 const ownCode = code.filter((f) => f.endsWith('.js'));
 
-test('R29 (5): every name the first version\'s code uses begins arabic-revision-next', () => {
+test('R29 (5): every name the site\'s code uses is its own, but v1\'s entry in the store and v1\'s copies in the worker', () => {
   assert.deepEqual(notOwn(`const A = 'arabic-revision:v1'; const B = 'arabic-revision-shell-'; const C = 'arabic-revision-next:progress';`),
     ['arabic-revision:v1', 'arabic-revision-shell-']);
   const named = ownCode.flatMap((f) => [...read(f).matchAll(NAME)].map((m) => m[0]));
-  assert.ok(named.includes('arabic-revision-next-shell-'), 'the worker\'s names are seen');
-  // v1's entry, named by the store alone and read there once by the importer, never written
-  // (R30, as ruled on 7 December 2026; store.test.js and import-v1.test.js test what it writes).
-  for (const f of ownCode) assert.deepEqual(notOwn(read(f)), f === 'js/store.js' ? ['arabic-revision:v1'] : [], f);
+  assert.ok(named.includes('arabic-revision-v2-shell-'), 'the worker\'s names are seen');
+  assert.deepEqual(notOwn("const A = 'arabic-revision-next-shell-'; const B = 'arabic-revision-next:progress';"), ['arabic-revision-next-shell-']);
+  // store.test.js and import-v1.test.js test what the store writes; sw.test.js what the worker deletes.
+  for (const f of ownCode) assert.deepEqual(notOwn(read(f)), EXCEPTIONS[f] ?? [], f);
 });
 
 const clears = (text) => /\.clear\s*\(|\.key\s*\(/.test(text);
@@ -113,5 +117,5 @@ test('R33, SR20: no code of the folder asks for the microphone, the camera, the 
 test("R29 (rule 1): the manifest's start_url, scope and id are the folder", () => {
   const m = JSON.parse(read('manifest.webmanifest'));
   assert.deepEqual([m.start_url, m.scope, m.id], ['./', './', './']);
-  assert.equal(m.name, 'Arabic revision next');
+  assert.equal(m.name, 'Arabic revision');   // v1's name, from the switch of 7 December 2026
 });

@@ -20,13 +20,13 @@ export function readFolder(dir) {
 }
 
 // The copy being replaced, from the saved-copy path: { model, lessons }; null for a first publish
-// (an empty folder, and nothing of next/lessons/ tracked yet); undefined, so that C4, C10 and C16
+// (an empty folder, and nothing of lessons/ tracked yet); undefined, so that C4, C10 and C16
 // fail, for no path, an empty one, a missing folder, or a folder that holds no lessons.
 export function previousFrom(path, trackedFiles) {
   if (typeof path !== 'string' || path === '' || !existsSync(path) || !statSync(path).isDirectory()) return undefined;
   const saved = readFolder(path);
   if (saved !== null) return saved.model === undefined ? undefined : { model: saved.model, lessons: saved.lessons };
-  const nothingLive = !trackedFiles.some((f) => f.startsWith('next/lessons/'));
+  const nothingLive = !trackedFiles.some((f) => f.startsWith('lessons/'));
   return readdirSync(path).length === 0 && nothingLive ? null : undefined;
 }
 

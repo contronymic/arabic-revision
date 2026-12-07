@@ -36,3 +36,32 @@ test('standalone is read safely', () => {
   assert.equal(isStandalone({}), undefined);
   assert.equal(isStandalone(throwing(['standalone'])), undefined);
 });
+
+// R29 (6) and SR18 (exercises spec §9.5): the page looks for updates only on the registration
+// it made itself, never on one asked for by the page's address, which before the first
+// version's worker is installed is v1's.
+test("R29 (6): the page updates only its own worker's registration, never v1's", async () => {
+  const calls = [];
+  const own = { scope: 'https://owner.github.io/arabic-revision/next/', update: () => { calls.push('own.update'); return Promise.resolve(); } };
+  const v1 = { scope: 'https://owner.github.io/arabic-revision/', update: () => { calls.push('v1.update'); return Promise.resolve(); },
+    unregister: () => { calls.push('v1.unregister'); return Promise.resolve(true); } };
+  const nav = { serviceWorker: {
+    register: (url) => { calls.push(`register ${url}`); return Promise.resolve(own); },
+    getRegistration: () => { calls.push('getRegistration'); return Promise.resolve(v1); },
+    getRegistrations: () => { calls.push('getRegistrations'); return Promise.resolve([v1, own]); },
+  } };
+  startOfflineCopy(nav);
+  checkForUpdate(nav);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(calls, ['register ./sw.js', 'own.update']);
+});
+
+test('with no registration made, looking for an update asks nothing of the browser', async () => {
+  const calls = [];
+  const v1 = { update: () => { calls.push('v1.update'); return Promise.resolve(); } };
+  const nav = { serviceWorker: { register: () => Promise.reject(new Error('no')), getRegistration: () => { calls.push('getRegistration'); return Promise.resolve(v1); } } };
+  startOfflineCopy(nav);
+  checkForUpdate(nav);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(calls, []);
+});

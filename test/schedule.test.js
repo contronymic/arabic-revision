@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { markCard, pickCards, cardKey } from '../js/schedule.js';
 import { shuffle } from '../js/random.js';
 import { addDays } from '../js/dates.js';
-import { seededRng } from './helpers.js';
+import { seededRng } from './shell-helpers.js';
 
 test('right moves a card up one box; wrong sends it back to box 0, due today', () => {
   assert.deepEqual(markCard(undefined, true, '2026-11-14'), { box: 1, due: '2026-11-15', seen: '2026-11-14' });

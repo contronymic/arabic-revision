@@ -1,5 +1,7 @@
 // The lesson checks and the engine's tests over the real lessons (content-model §8.3, §9).
-// Before a publish: SAVED_COPY=<folder holding the live next/lessons/ files, saved> node --test
+// Before a publish: SAVED_COPY=<folder holding the live lessons/ files, saved> node --test
+// From the switch of 7 December 2026 (CON-69) the lessons are the site's, at lessons/, published
+// once: C9, which held v1's copy equal to the first version's, is retired with v1's copy.
 // An empty folder stands for a first publish, with nothing live. With no SAVED_COPY, the checks
 // that judge against the copy being replaced (C4, C10, C16) fail, never pass (F38).
 import { test } from 'node:test';
@@ -11,8 +13,8 @@ import { join as joinPath } from 'node:path';
 import { runChecks, previousFrom } from './checks.js';
 import { loadContent, select, tiles, wrongMeanings } from '../js/content.js';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const LABELS = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'R14'];
+const root = fileURLToPath(new URL('../', import.meta.url));
+const LABELS = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'R14'];
 
 // A folder of lesson files: { index, model, lessons, texts }, or null if it holds no index.
 function readFolder(dir) {
@@ -24,12 +26,12 @@ function readFolder(dir) {
   return { index, model: texts['model.json'] === undefined ? undefined : JSON.parse(texts['model.json']), lessons, texts };
 }
 
-const live = readFolder(joinPath(root, 'next/lessons'));
+const live = readFolder(joinPath(root, 'lessons'));
 
 if (live === null) {
-  test('no first-version lessons yet, so nothing to check', { skip: 'next/lessons/ holds no index.json' }, () => {});
+  test('no first-version lessons yet, so nothing to check', { skip: 'lessons/ holds no index.json' }, () => {});
 } else {
-  const v1 = readFolder(joinPath(root, 'lessons'));
+  const v1 = null;   // C9 retired at the switch
   const trackedFiles = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
   const previous = previousFrom(process.env.SAVED_COPY, trackedFiles);
   const problems = runChecks({ model: live.model, lessons: live.lessons, index: live.index, v1, previous, texts: live.texts, trackedFiles });

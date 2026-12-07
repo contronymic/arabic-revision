@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runChecks, v1Copy, COURSE_LETTERS } from './checks.js';
-import { ALLOWED_AR } from '../../test/lesson-rules.js';
+import { ALLOWED_AR } from './lesson-rules.js';
 import { madeUp, mutated, pattern, word } from './helpers.js';
 
 // The made-up set as a publish would check it, with any parts of the call changed.
@@ -199,7 +199,7 @@ test('F2: a saved copy that is missing, empty-named or not lessons fails; an emp
   assert.equal(previousFrom('/no/such/folder-xyz', []), undefined);
   const empty = mkdtempSync(joinPath(tmpdir(), 'saved-'));
   assert.equal(previousFrom(empty, []), null);
-  assert.equal(previousFrom(empty, ['next/lessons/index.json']), undefined);
+  assert.equal(previousFrom(empty, ['lessons/index.json']), undefined);
   const other = mkdtempSync(joinPath(tmpdir(), 'saved-'));
   writeFile(joinPath(other, 'notes.txt'), 'x');
   assert.equal(previousFrom(other, []), undefined);

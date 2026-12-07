@@ -4,7 +4,7 @@
 //   say      English → Arabic: "How do you say 'please' to a woman?"
 //   reply    English → Arabic: "How would you reply to a man who says this?"
 import { shuffle, pickOne } from './random.js';
-import { describeForm, englishAnswer } from './lessons.js';
+import { describeForm, englishAnswer } from './content.js';
 import { DIRS } from './schedule.js';
 
 // Up to `count` distinct texts, never equal to the answer: from each list in turn, each shuffled.

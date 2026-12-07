@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { recordMark, recordQuizAnswer, isRemembered, percent, stats } from '../js/progress.js';
-import { emptyState } from '../js/store.js';
-import { readJson } from './helpers.js';
+import { V1_LAST, v1At } from './v1-written.js';
+const { emptyState } = (await v1At(V1_LAST)).store;   // CHANGED: v1's state, card schedule and all, which progress.js was written for: the first version's holds no cards (R3, R4)
+import { readJson } from './shell-helpers.js';
 
 const f1 = readJson('test/fixtures/lessons/lesson-01.json');
 const f2 = readJson('test/fixtures/lessons/lesson-02.json');

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeQuestion, buildQuiz, fillsGap } from '../js/quiz.js';
 import { flatten } from '../js/lessons.js';
-import { readJson, seededRng } from './helpers.js';
+import { readJson, seededRng } from './shell-helpers.js';
 
 const f1 = readJson('test/fixtures/lessons/lesson-01.json');
 const f2 = readJson('test/fixtures/lessons/lesson-02.json');

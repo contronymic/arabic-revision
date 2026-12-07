@@ -3,292 +3,374 @@
   "title": "Lesson 2",
   "summary": "Who is it?, are you...?, daily objects, my house, your house...",
   "sets": [
-    { "id": "aywa", "forms": [
-      {"id": "aywa", "ar": "aywa", "en": "yes", "hint": "(not naعm)"} ] },
-    { "id": "kaman", "forms": [
-      {"id": "kaman", "ar": "kamān", "en": "also / more / as well"} ] },
-    { "id": "u", "note": "Also written w, joined to the next word, as in w-inta?", "forms": [
-      {"id": "u", "ar": "u", "en": "and"} ] },
-    { "id": "min-who", "forms": [
-      {"id": "min-who", "ar": "mīn", "en": "who"} ] },
-    { "id": "w-ana-kaman", "forms": [
-      {"id": "w-ana-kaman", "ar": "w-ana kamān", "en": "and me too"} ] },
-    { "id": "mish-ana", "forms": [
-      {"id": "mish-ana", "ar": "miš ana", "en": "not me"} ] },
-    { "id": "min-inta", "reply": "ana-dots", "forms": [
-      {"id": "min-inta", "ar": "mīn inta?", "en": "who are you? (to a man)"},
-      {"id": "min-inti", "ar": "mīn inti?", "en": "who are you? (to a woman)"} ] },
-    { "id": "ana-dots", "forms": [
-      {"id": "ana-dots", "ar": "ana …", "en": "I am …"} ] },
-    { "id": "min-intu", "reply": "nihna-dots", "forms": [
-      {"id": "min-intu", "ar": "mīn intu?", "en": "who are you? (to a group)"} ] },
-    { "id": "nihna-dots", "forms": [
-      {"id": "nihna-dots", "ar": "niḥna … w…", "en": "we are … and …"} ] },
-    { "id": "min-huwwe", "reply": "huwwe-dots", "forms": [
-      {"id": "min-huwwe", "ar": "mīn huwwe?", "en": "who is he?"} ] },
-    { "id": "huwwe-dots", "forms": [
-      {"id": "huwwe-dots", "ar": "huwwe …", "en": "he is …"} ] },
-    { "id": "min-hiyye", "reply": "hiyye-dots", "forms": [
-      {"id": "min-hiyye", "ar": "mīn hiyye?", "en": "who is she?"} ] },
-    { "id": "hiyye-dots", "forms": [
-      {"id": "hiyye-dots", "ar": "hiyye …", "en": "she is …"} ] },
-    { "id": "min-humme", "reply": "humme-dots", "forms": [
-      {"id": "min-humme", "ar": "mīn humme?", "en": "who are they?"} ] },
-    { "id": "humme-dots", "forms": [
-      {"id": "humme-dots", "ar": "humme … w…", "en": "they are … and …"} ] },
-    { "id": "inta-dots", "reply": "naam-ana-dots", "forms": [
-      {"id": "inta-dots", "ar": "inta …?", "en": "are you …? (to a man)"} ] },
-    { "id": "naam-ana-dots", "forms": [
-      {"id": "naam-ana-dots", "ar": "naعm, ana …", "en": "yes, I am …"} ] },
-    { "id": "inti-dots", "reply": "la-ana-mish-dots", "forms": [
-      {"id": "inti-dots", "ar": "inti …?", "en": "are you …? (to a woman)"} ] },
-    { "id": "la-ana-mish-dots", "forms": [
-      {"id": "la-ana-mish-dots", "ar": "lā, ana miš …, ana …", "en": "no, I am not …, I am …"} ] },
-    { "id": "huwwe-q", "reply": "la-huwwe-mish", "forms": [
-      {"id": "huwwe-q", "ar": "huwwe …?", "en": "is he …?"} ] },
-    { "id": "la-huwwe-mish", "forms": [
-      {"id": "la-huwwe-mish", "ar": "lā, huwwe miš …, huwwe …", "en": "no, he is not …, he is …"} ] },
-    { "id": "ana-mabsuta-w-inta", "reply": "ana-mabsut-kaman", "forms": [
-      {"id": "ana-mabsuta-w-inta", "ar": "ana mabsūṭa lḥamdilla, w-inta?", "en": "I am fine, praise be to God, and you? (said by a woman)"} ] },
-    { "id": "ana-mabsut-kaman", "forms": [
-      {"id": "ana-mabsut-kaman", "ar": "ana mabsūṭ kamān", "en": "I am fine too (said by a man)"} ] },
-    { "id": "w-inta", "forms": [
-      {"id": "w-inta", "ar": "w-inta?", "en": "and you? (to a man)"},
-      {"id": "w-inti", "ar": "w-inti?", "en": "and you? (to a woman)"} ] },
-    { "id": "humme-mabsutin", "reply": "la-humme-mish", "forms": [
-      {"id": "humme-mabsutin", "ar": "humme mabsūṭīn?", "en": "are they fine?"} ] },
-    { "id": "la-humme-mish", "forms": [
-      {"id": "la-humme-mish", "ar": "lā, humme miš mabsūṭīn", "en": "no, they are not fine"} ] },
-    { "id": "intu-mabsutin", "reply": "naam-nihna-mabsutin", "forms": [
-      {"id": "intu-mabsutin", "ar": "intu mabsūṭīn?", "en": "are you fine? (to a group)"} ] },
-    { "id": "naam-nihna-mabsutin", "forms": [
-      {"id": "naam-nihna-mabsutin", "ar": "naعm, niḥna mabsūṭīn", "en": "yes, we are fine"} ] },
-    { "id": "nushkur-alla", "note": "A reply to kīf ḥālak?", "forms": [
-      {"id": "nushkur-alla", "ar": "nuškur alla", "en": "thanks be to God"} ] },
-    { "id": "hada", "forms": [
-      {"id": "hada", "ar": "hada", "en": "this (m)"} ] },
-    { "id": "shu-yani", "forms": [
-      {"id": "shu-yani", "ar": "šū yaعni … bil-عrabi?", "en": "what does … mean in Arabic?"} ] },
-    { "id": "bet", "forms": [
-      {"id": "bet", "ar": "bēt", "en": "house"} ] },
-    { "id": "beti", "forms": [
-      {"id": "beti", "ar": "bēti", "en": "my house"},
-      {"id": "betak", "ar": "bētak", "en": "your house (to a man)"},
-      {"id": "betek", "ar": "bētek", "en": "your house (to a woman)"},
-      {"id": "beto", "ar": "bēto", "en": "his house"},
-      {"id": "betha", "ar": "bētha", "en": "her house"},
-      {"id": "betna", "ar": "bētna", "en": "our house"},
-      {"id": "betkum", "ar": "bētkum", "en": "your house (to a group)"},
-      {"id": "bethum", "ar": "bēthum", "en": "their house"} ] },
-    { "id": "ustaz", "note": "Also means Mr, before a name.", "forms": [
-      {"id": "ustaz", "ar": "ustāz", "en": "teacher"} ] },
-    { "id": "ustazi", "forms": [
-      {"id": "ustazi", "ar": "ustāzi", "en": "my teacher"},
-      {"id": "ustazak", "ar": "ustāzak", "en": "your teacher (to a man)"},
-      {"id": "ustazek", "ar": "ustāzek", "en": "your teacher (to a woman)"},
-      {"id": "ustazo", "ar": "ustāzo", "en": "his teacher"},
-      {"id": "ustazha", "ar": "ustāzha", "en": "her teacher"},
-      {"id": "ustazna", "ar": "ustāzna", "en": "our teacher"},
-      {"id": "ustazkum", "ar": "ustāzkum", "en": "your teacher (to a group)"},
-      {"id": "ustazhum", "ar": "ustāzhum", "en": "their teacher"} ] },
-    { "id": "ktab", "forms": [
-      {"id": "ktab", "ar": "ktāb", "en": "book"} ] },
-    { "id": "ktabi", "forms": [
-      {"id": "ktabi", "ar": "ktābi", "en": "my book"},
-      {"id": "ktabak", "ar": "ktābak", "en": "your book (to a man)"},
-      {"id": "ktabek", "ar": "ktābek", "en": "your book (to a woman)"},
-      {"id": "ktabo", "ar": "ktābo", "en": "his book"},
-      {"id": "ktabha", "ar": "ktābha", "en": "her book"},
-      {"id": "ktabna", "ar": "ktābna", "en": "our book"},
-      {"id": "ktabkum", "ar": "ktābkum", "en": "your book (to a group)"},
-      {"id": "ktabhum", "ar": "ktābhum", "en": "their book"} ] },
-    { "id": "maktab", "forms": [
-      {"id": "maktab", "ar": "maktab", "en": "office"} ] },
-    { "id": "maktabi", "forms": [
-      {"id": "maktabi", "ar": "maktabi", "en": "my office"},
-      {"id": "maktabak", "ar": "maktabak", "en": "your office (to a man)"},
-      {"id": "maktabek", "ar": "maktabek", "en": "your office (to a woman)"},
-      {"id": "maktabo", "ar": "maktabo", "en": "his office"},
-      {"id": "maktabha", "ar": "maktabha", "en": "her office"},
-      {"id": "maktabna", "ar": "maktabna", "en": "our office"},
-      {"id": "maktabkum", "ar": "maktabkum", "en": "your office (to a group)"},
-      {"id": "maktabhum", "ar": "maktabhum", "en": "their office"} ] },
-    { "id": "jar", "forms": [
-      {"id": "jar", "ar": "jār", "en": "neighbour"} ] },
-    { "id": "jari", "forms": [
-      {"id": "jari", "ar": "jāri", "en": "my neighbour"},
-      {"id": "jarak", "ar": "jārak", "en": "your neighbour (to a man)"},
-      {"id": "jarek", "ar": "jārek", "en": "your neighbour (to a woman)"},
-      {"id": "jaro", "ar": "jāro", "en": "his neighbour"},
-      {"id": "jarha", "ar": "jārha", "en": "her neighbour"},
-      {"id": "jarna", "ar": "jārna", "en": "our neighbour"},
-      {"id": "jarkum", "ar": "jārkum", "en": "your neighbour (to a group)"},
-      {"id": "jarhum", "ar": "jārhum", "en": "their neighbour"} ] },
-    { "id": "kas", "forms": [
-      {"id": "kas", "ar": "kās", "en": "glass"} ] },
-    { "id": "kasi", "forms": [
-      {"id": "kasi", "ar": "kāsi", "en": "my glass"},
-      {"id": "kasak", "ar": "kāsak", "en": "your glass (to a man)"},
-      {"id": "kasek", "ar": "kāsek", "en": "your glass (to a woman)"},
-      {"id": "kaso", "ar": "kāso", "en": "his glass"},
-      {"id": "kasha", "ar": "kāsha", "en": "her glass"},
-      {"id": "kasna", "ar": "kāsna", "en": "our glass"},
-      {"id": "kaskum", "ar": "kāskum", "en": "your glass (to a group)"},
-      {"id": "kashum", "ar": "kāshum", "en": "their glass"} ] },
-    { "id": "muftah", "forms": [
-      {"id": "muftah", "ar": "muftāḥ", "en": "key"} ] },
-    { "id": "muftahi", "forms": [
-      {"id": "muftahi", "ar": "muftāḥi", "en": "my key"},
-      {"id": "muftahak", "ar": "muftāḥak", "en": "your key (to a man)"},
-      {"id": "muftahek", "ar": "muftāḥek", "en": "your key (to a woman)"},
-      {"id": "muftaho", "ar": "muftāḥo", "en": "his key"},
-      {"id": "muftahha", "ar": "muftāḥha", "en": "her key"},
-      {"id": "muftahna", "ar": "muftāḥna", "en": "our key"},
-      {"id": "muftahkum", "ar": "muftāḥkum", "en": "your key (to a group)"},
-      {"id": "muftahhum", "ar": "muftāḥhum", "en": "their key"} ] },
-    { "id": "bidd", "forms": [
-      {"id": "bidd", "ar": "bidd", "en": "want"} ] },
-    { "id": "biddi", "forms": [
-      {"id": "biddi", "ar": "biddi", "en": "I want"},
-      {"id": "biddak", "ar": "biddak", "en": "you want (to a man)"},
-      {"id": "biddek", "ar": "biddek", "en": "you want (to a woman)"},
-      {"id": "biddo", "ar": "biddo", "en": "he wants"},
-      {"id": "biddha", "ar": "biddha", "en": "she wants"},
-      {"id": "biddna", "ar": "biddna", "en": "we want"},
-      {"id": "biddkum", "ar": "biddkum", "en": "you want (to a group)"},
-      {"id": "biddhum", "ar": "biddhum", "en": "they want"} ] },
-    { "id": "aind", "forms": [
-      {"id": "aind", "ar": "عind", "en": "have, at, by"} ] },
-    { "id": "aindi", "forms": [
-      {"id": "aindi", "ar": "عindi", "en": "I have"},
-      {"id": "aindak", "ar": "عindak", "en": "you have (to a man)"},
-      {"id": "aindek", "ar": "عindek", "en": "you have (to a woman)"},
-      {"id": "aindo", "ar": "عindo", "en": "he has"},
-      {"id": "aindha", "ar": "عindha", "en": "she has"},
-      {"id": "aindna", "ar": "عindna", "en": "we have"},
-      {"id": "aindkum", "ar": "عindkum", "en": "you have (to a group)"},
-      {"id": "aindhum", "ar": "عindhum", "en": "they have"} ] },
-    { "id": "def", "forms": [
-      {"id": "def", "ar": "ḍēf", "en": "guest"} ] },
-    { "id": "defi", "forms": [
-      {"id": "defi", "ar": "ḍēfi", "en": "my guest"},
-      {"id": "defak", "ar": "ḍēfak", "en": "your guest (to a man)"},
-      {"id": "defek", "ar": "ḍēfek", "en": "your guest (to a woman)"},
-      {"id": "defo", "ar": "ḍēfo", "en": "his guest"},
-      {"id": "defha", "ar": "ḍēfha", "en": "her guest"},
-      {"id": "defna", "ar": "ḍēfna", "en": "our guest"},
-      {"id": "defkum", "ar": "ḍēfkum", "en": "your guest (to a group)"},
-      {"id": "defhum", "ar": "ḍēfhum", "en": "their guest"} ] },
-    { "id": "sadiq", "forms": [
-      {"id": "sadiq", "ar": "şadīq", "en": "friend", "hint": "(not şāḥib)"} ] },
-    { "id": "sadiqi", "forms": [
-      {"id": "sadiqi", "ar": "şadīqi", "en": "my friend", "hint": "(not şāḥbi)"},
-      {"id": "sadiqak", "ar": "şadīqak", "en": "your friend (to a man)", "hint": "(not şāḥbak)"},
-      {"id": "sadiqek", "ar": "şadīqek", "en": "your friend (to a woman)", "hint": "(not şāḥbek)"},
-      {"id": "sadiqo", "ar": "şadīqo", "en": "his friend", "hint": "(not şāḥbo)"},
-      {"id": "sadiqha", "ar": "şadīqha", "en": "her friend", "hint": "(not şāḥibha)"},
-      {"id": "sadiqna", "ar": "şadīqna", "en": "our friend", "hint": "(not şāḥibna)"},
-      {"id": "sadiqkum", "ar": "şadīqkum", "en": "your friend (to a group)", "hint": "(not şāḥibkum)"},
-      {"id": "sadiqhum", "ar": "şadīqhum", "en": "their friend", "hint": "(not şāḥibhum)"} ] },
-    { "id": "qamis", "forms": [
-      {"id": "qamis", "ar": "qamīş", "en": "shirt"} ] },
-    { "id": "qamisi", "forms": [
-      {"id": "qamisi", "ar": "qamīşi", "en": "my shirt"},
-      {"id": "qamisak", "ar": "qamīşak", "en": "your shirt (to a man)"},
-      {"id": "qamisek", "ar": "qamīşek", "en": "your shirt (to a woman)"},
-      {"id": "qamiso", "ar": "qamīşo", "en": "his shirt"},
-      {"id": "qamisha", "ar": "qamīşha", "en": "her shirt"},
-      {"id": "qamisna", "ar": "qamīşna", "en": "our shirt"},
-      {"id": "qamiskum", "ar": "qamīşkum", "en": "your shirt (to a group)"},
-      {"id": "qamishum", "ar": "qamīşhum", "en": "their shirt"} ] },
-    { "id": "bantalon", "forms": [
-      {"id": "bantalon", "ar": "banṭalōn", "en": "trousers"} ] },
-    { "id": "bantaloni", "forms": [
-      {"id": "bantaloni", "ar": "banṭalōni", "en": "my trousers"},
-      {"id": "bantalonak", "ar": "banṭalōnak", "en": "your trousers (to a man)"},
-      {"id": "bantalonek", "ar": "banṭalōnek", "en": "your trousers (to a woman)"},
-      {"id": "bantalono", "ar": "banṭalōno", "en": "his trousers"},
-      {"id": "bantalonha", "ar": "banṭalōnha", "en": "her trousers"},
-      {"id": "bantalonna", "ar": "banṭalōnna", "en": "our trousers"},
-      {"id": "bantalonkum", "ar": "banṭalōnkum", "en": "your trousers (to a group)"},
-      {"id": "bantalonhum", "ar": "banṭalōnhum", "en": "their trousers"} ] },
-    { "id": "ismo", "forms": [
-      {"id": "ismo", "ar": "ismo", "en": "his name"},
-      {"id": "isimha", "ar": "isimha", "en": "her name"},
-      {"id": "isimna", "ar": "isimna", "en": "our name"},
-      {"id": "isimkum", "ar": "isimkum", "en": "your name (to a group)"},
-      {"id": "isimhum", "ar": "isimhum", "en": "their name"} ] },
-    { "id": "sahib", "forms": [
-      {"id": "sahib", "ar": "şāḥib", "en": "friend", "hint": "(not şadīq)"} ] },
-    { "id": "sahbi", "forms": [
-      {"id": "sahbi", "ar": "şāḥbi", "en": "my friend", "hint": "(not şadīqi)"},
-      {"id": "sahbak", "ar": "şāḥbak", "en": "your friend (to a man)", "hint": "(not şadīqak)"},
-      {"id": "sahbek", "ar": "şāḥbek", "en": "your friend (to a woman)", "hint": "(not şadīqek)"},
-      {"id": "sahbo", "ar": "şāḥbo", "en": "his friend", "hint": "(not şadīqo)"},
-      {"id": "sahibha", "ar": "şāḥibha", "en": "her friend", "hint": "(not şadīqha)"},
-      {"id": "sahibna", "ar": "şāḥibna", "en": "our friend", "hint": "(not şadīqna)"},
-      {"id": "sahibkum", "ar": "şāḥibkum", "en": "your friend (to a group)", "hint": "(not şadīqkum)"},
-      {"id": "sahibhum", "ar": "şāḥibhum", "en": "their friend", "hint": "(not şadīqhum)"} ] },
-    { "id": "shughul", "forms": [
-      {"id": "shughul", "ar": "šuġul", "en": "work"} ] },
-    { "id": "shughli", "forms": [
-      {"id": "shughli", "ar": "šuġli", "en": "my work"},
-      {"id": "shughlak", "ar": "šuġlak", "en": "your work (to a man)"},
-      {"id": "shughlek", "ar": "šuġlek", "en": "your work (to a woman)"},
-      {"id": "shughlo", "ar": "šuġlo", "en": "his work"},
-      {"id": "shughulha", "ar": "šuġulha", "en": "her work"},
-      {"id": "shughulna", "ar": "šuġulna", "en": "our work"},
-      {"id": "shughulkum", "ar": "šuġulkum", "en": "your work (to a group)"},
-      {"id": "shughulhum", "ar": "šuġulhum", "en": "their work"} ] },
-    { "id": "ibin", "forms": [
-      {"id": "ibin", "ar": "ibin", "en": "son"} ] },
-    { "id": "ibni", "forms": [
-      {"id": "ibni", "ar": "ibni", "en": "my son"},
-      {"id": "ibnak", "ar": "ibnak", "en": "your son (to a man)"},
-      {"id": "ibnek", "ar": "ibnek", "en": "your son (to a woman)"},
-      {"id": "ibno", "ar": "ibno", "en": "his son"},
-      {"id": "ibinha", "ar": "ibinha", "en": "her son"},
-      {"id": "ibinna", "ar": "ibinna", "en": "our son"},
-      {"id": "ibinkum", "ar": "ibinkum", "en": "your son (to a group)"},
-      {"id": "ibinhum", "ar": "ibinhum", "en": "their son"} ] },
-    { "id": "il-bet", "forms": [
-      {"id": "il-bet", "ar": "il-bēt", "en": "the house"} ] },
-    { "id": "il-bet-betak", "forms": [
-      {"id": "il-bet-betak", "ar": "il-bēt bētak", "en": "the house is yours, feel at home (to a man)"},
-      {"id": "il-bet-betek", "ar": "il-bēt bētek", "en": "the house is yours, feel at home (to a woman)"},
-      {"id": "il-bet-betkum", "ar": "il-bēt bētkum", "en": "the house is yours, feel at home (to a group)"} ] },
-    { "id": "qamar", "forms": [
-      {"id": "qamar", "ar": "qamar", "en": "moon"} ] },
-    { "id": "il-qamar", "forms": [
-      {"id": "il-qamar", "ar": "il-qamar", "en": "the moon"} ] },
-    { "id": "shams", "forms": [
-      {"id": "shams", "ar": "šams", "en": "sun"} ] },
-    { "id": "i-sshams", "forms": [
-      {"id": "i-sshams", "ar": "i-ššams", "en": "the sun"} ] },
-    { "id": "il-ktab", "forms": [
-      {"id": "il-ktab", "ar": "il-ktāb", "en": "the book"} ] },
-    { "id": "walad", "forms": [
-      {"id": "walad", "ar": "walad", "en": "boy"} ] },
-    { "id": "il-walad", "forms": [
-      {"id": "il-walad", "ar": "il-walad", "en": "the boy"} ] },
-    { "id": "i-ddef", "forms": [
-      {"id": "i-ddef", "ar": "i-ḍḍēf", "en": "the guest"} ] },
-    { "id": "i-sshughul", "forms": [
-      {"id": "i-sshughul", "ar": "i-ššuġul", "en": "the work"} ] },
-    { "id": "fi-l-bet", "forms": [
-      {"id": "fi-l-bet", "ar": "fi l-bēt", "en": "at home"} ] },
-    { "id": "ana-fi", "forms": [
-      {"id": "ana-fi", "ar": "ana fi …", "en": "I am in …"} ] },
-    { "id": "ana-ma-aindi", "forms": [
-      {"id": "ana-ma-aindi", "ar": "ana ma عindi", "en": "I don't have"} ] },
-    { "id": "kif-binaqul", "forms": [
-      {"id": "kif-binaqul", "ar": "kīf binaqūl … bil-عrabi?", "en": "how do we say … in Arabic?"} ] },
-    { "id": "fahim", "forms": [
-      {"id": "fahim", "ar": "fahim", "en": "understand (m)"},
-      {"id": "fahme", "ar": "fahme", "en": "understand (f)"},
-      {"id": "fahmin", "ar": "fahmīn", "en": "understand (pl)"} ] },
-    { "id": "ana-mish-fahim", "forms": [
-      {"id": "ana-mish-fahim", "ar": "ana miš fahim", "en": "I don't understand (said by a man)"},
-      {"id": "ana-mish-fahme", "ar": "ana miš fahme", "en": "I don't understand (said by a woman)"} ] }
+    {"id": "aywa", "forms": [
+      {"id": "aywa", "ar": "aywa", "en": "yes", "hint": "(not naعm)", "source": {"slide": 30}}
+    ] },
+    {"id": "kaman", "forms": [
+      {"id": "kaman", "ar": "kamān", "en": "also / more / as well", "source": {"slide": 30}}
+    ] },
+    {"id": "u", "note": "Also written w, joined to the next word, as in w-inta?", "forms": [
+      {"id": "u", "ar": "u", "en": "and", "source": {"slide": 30}}
+    ] },
+    {"id": "min-who", "forms": [
+      {"id": "min-who", "ar": "mīn", "en": "who", "source": {"slide": 30}}
+    ] },
+    {"id": "w-ana-kaman", "forms": [
+      {"id": "w-ana-kaman", "ar": "w-ana kamān", "en": "and me too", "source": {"builder": true}, "made": "p2-3/alone(alone=ana)"}
+    ] },
+    {"id": "mish-ana", "forms": [
+      {"id": "mish-ana", "ar": "miš ana", "en": "not me", "source": {"builder": true}, "made": "p1-2/alone(alone=ana)"}
+    ] },
+    {"id": "min-inta", "reply": "ana-dots", "forms": [
+      {"id": "min-inta", "ar": "mīn inta?", "en": "who are you? (to a man)", "source": {"slide": 32}},
+      {"id": "min-inti", "ar": "mīn inti?", "en": "who are you? (to a woman)", "source": {"slide": 32}}
+    ] },
+    {"id": "ana-dots", "forms": [
+      {"id": "ana-dots", "ar": "ana …", "en": "I am …", "source": {"slide": 32}, "made": "p1-1/name(named=ana)"}
+    ] },
+    {"id": "min-intu", "reply": "nihna-dots", "forms": [
+      {"id": "min-intu", "ar": "mīn intu?", "en": "who are you? (to a group)", "source": {"slide": 32}}
+    ] },
+    {"id": "nihna-dots", "forms": [
+      {"id": "nihna-dots", "ar": "niḥna … w…", "en": "we are … and …", "source": {"slide": 30}}
+    ] },
+    {"id": "min-huwwe", "reply": "huwwe-dots", "forms": [
+      {"id": "min-huwwe", "ar": "mīn huwwe?", "en": "who is he?", "source": {"slide": 32}}
+    ] },
+    {"id": "huwwe-dots", "forms": [
+      {"id": "huwwe-dots", "ar": "huwwe …", "en": "he is …", "source": {"slide": 32}, "made": "p1-1/name(named=huwwe)"}
+    ] },
+    {"id": "min-hiyye", "reply": "hiyye-dots", "forms": [
+      {"id": "min-hiyye", "ar": "mīn hiyye?", "en": "who is she?", "source": {"slide": 32}}
+    ] },
+    {"id": "hiyye-dots", "forms": [
+      {"id": "hiyye-dots", "ar": "hiyye …", "en": "she is …", "source": {"slide": 32}, "made": "p1-1/name(named=hiyye)"}
+    ] },
+    {"id": "min-humme", "reply": "humme-dots", "forms": [
+      {"id": "min-humme", "ar": "mīn humme?", "en": "who are they?", "source": {"slide": 32}}
+    ] },
+    {"id": "humme-dots", "forms": [
+      {"id": "humme-dots", "ar": "humme … w…", "en": "they are … and …", "source": {"slide": 30}}
+    ] },
+    {"id": "inta-dots", "reply": "naam-ana-dots", "forms": [
+      {"id": "inta-dots", "ar": "inta …?", "en": "are you …? (to a man)", "source": {"slide": 32}}
+    ] },
+    {"id": "naam-ana-dots", "forms": [
+      {"id": "naam-ana-dots", "ar": "naعm, ana …", "en": "yes, I am …", "source": {"slide": 32}}
+    ] },
+    {"id": "inti-dots", "reply": "la-ana-mish-dots", "forms": [
+      {"id": "inti-dots", "ar": "inti …?", "en": "are you …? (to a woman)", "source": {"slide": 32}}
+    ] },
+    {"id": "la-ana-mish-dots", "forms": [
+      {"id": "la-ana-mish-dots", "ar": "lā, ana miš …, ana …", "en": "no, I am not …, I am …", "source": {"slide": 32}, "made": "p2-4/name(notn=p1-2/name(named=ana),butn=p1-1/name(named=ana))"}
+    ] },
+    {"id": "huwwe-q", "reply": "la-huwwe-mish", "forms": [
+      {"id": "huwwe-q", "ar": "huwwe …?", "en": "is he …?", "source": {"slide": 32}}
+    ] },
+    {"id": "la-huwwe-mish", "forms": [
+      {"id": "la-huwwe-mish", "ar": "lā, huwwe miš …, huwwe …", "en": "no, he is not …, he is …", "source": {"slide": 32}, "made": "p2-4/name(notn=p1-2/name(named=huwwe),butn=p1-1/name(named=huwwe))"}
+    ] },
+    {"id": "ana-mabsuta-w-inta", "reply": "ana-mabsut-kaman", "forms": [
+      {"id": "ana-mabsuta-w-inta", "ar": "ana mabsūṭa lḥamdilla, w-inta?", "en": "I am fine, praise be to God, and you? (said by a woman)", "source": {"slide": 32}}
+    ] },
+    {"id": "ana-mabsut-kaman", "forms": [
+      {"id": "ana-mabsut-kaman", "ar": "ana mabsūṭ kamān", "en": "I am fine too (said by a man)", "source": {"slide": 32}, "made": "p2-3/main(s=p1-1/main(person=ana:m,state=mabsut))"}
+    ] },
+    {"id": "w-inta", "forms": [
+      {"id": "w-inta", "ar": "w-inta?", "en": "and you? (to a man)", "source": {"slide": 32}},
+      {"id": "w-inti", "ar": "w-inti?", "en": "and you? (to a woman)", "source": {"slide": 32}}
+    ] },
+    {"id": "humme-mabsutin", "reply": "la-humme-mish", "forms": [
+      {"id": "humme-mabsutin", "ar": "humme mabsūṭīn?", "en": "are they fine?", "source": {"slide": 32}}
+    ] },
+    {"id": "la-humme-mish", "forms": [
+      {"id": "la-humme-mish", "ar": "lā, humme miš mabsūṭīn", "en": "no, they are not fine", "source": {"slide": 32}}
+    ] },
+    {"id": "intu-mabsutin", "reply": "naam-nihna-mabsutin", "forms": [
+      {"id": "intu-mabsutin", "ar": "intu mabsūṭīn?", "en": "are you fine? (to a group)", "source": {"builder": true}}
+    ] },
+    {"id": "naam-nihna-mabsutin", "forms": [
+      {"id": "naam-nihna-mabsutin", "ar": "naعm, niḥna mabsūṭīn", "en": "yes, we are fine", "source": {"builder": true}}
+    ] },
+    {"id": "nushkur-alla", "note": "A reply to kīf ḥālak?", "forms": [
+      {"id": "nushkur-alla", "ar": "nuškur alla", "en": "thanks be to God", "source": {"slide": 33}}
+    ] },
+    {"id": "hada", "forms": [
+      {"id": "hada", "ar": "hada", "en": "this (m)", "source": {"slide": 34}}
+    ] },
+    {"id": "shu-yani", "forms": [
+      {"id": "shu-yani", "ar": "šū yaعni … bil-عrabi?", "en": "what does … mean in Arabic?", "source": {"slide": 34}}
+    ] },
+    {"id": "bet", "forms": [
+      {"id": "bet", "ar": "bēt", "en": "house", "source": {"slide": 34}}
+    ] },
+    {"id": "beti", "forms": [
+      {"id": "beti", "ar": "bēti", "en": "my house", "source": {"slide": 34}, "made": "p2-5/my(my=bet)"},
+      {"id": "betak", "ar": "bētak", "en": "your house (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=bet)"},
+      {"id": "betek", "ar": "bētek", "en": "your house (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=bet)"},
+      {"id": "beto", "ar": "bēto", "en": "his house", "source": {"slide": 34}, "made": "p2-5/his(his=bet)"},
+      {"id": "betha", "ar": "bētha", "en": "her house", "source": {"slide": 34}, "made": "p2-5/her(her=bet)"},
+      {"id": "betna", "ar": "bētna", "en": "our house", "source": {"slide": 34}, "made": "p2-5/our(our=bet)"},
+      {"id": "betkum", "ar": "bētkum", "en": "your house (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=bet)"},
+      {"id": "bethum", "ar": "bēthum", "en": "their house", "source": {"slide": 34}, "made": "p2-5/their(their=bet)"}
+    ] },
+    {"id": "ustaz", "note": "Also means Mr, before a name.", "forms": [
+      {"id": "ustaz", "ar": "ustāz", "en": "teacher", "source": {"slide": 34}}
+    ] },
+    {"id": "ustazi", "forms": [
+      {"id": "ustazi", "ar": "ustāzi", "en": "my teacher", "source": {"slide": 34}, "made": "p2-5/my(my=ustaz)"},
+      {"id": "ustazak", "ar": "ustāzak", "en": "your teacher (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=ustaz)"},
+      {"id": "ustazek", "ar": "ustāzek", "en": "your teacher (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=ustaz)"},
+      {"id": "ustazo", "ar": "ustāzo", "en": "his teacher", "source": {"slide": 34}, "made": "p2-5/his(his=ustaz)"},
+      {"id": "ustazha", "ar": "ustāzha", "en": "her teacher", "source": {"slide": 34}, "made": "p2-5/her(her=ustaz)"},
+      {"id": "ustazna", "ar": "ustāzna", "en": "our teacher", "source": {"slide": 34}, "made": "p2-5/our(our=ustaz)"},
+      {"id": "ustazkum", "ar": "ustāzkum", "en": "your teacher (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=ustaz)"},
+      {"id": "ustazhum", "ar": "ustāzhum", "en": "their teacher", "source": {"slide": 34}, "made": "p2-5/their(their=ustaz)"}
+    ] },
+    {"id": "ktab", "forms": [
+      {"id": "ktab", "ar": "ktāb", "en": "book", "source": {"slide": 34}}
+    ] },
+    {"id": "ktabi", "forms": [
+      {"id": "ktabi", "ar": "ktābi", "en": "my book", "source": {"slide": 34}, "made": "p2-5/my(my=ktab)"},
+      {"id": "ktabak", "ar": "ktābak", "en": "your book (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=ktab)"},
+      {"id": "ktabek", "ar": "ktābek", "en": "your book (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=ktab)"},
+      {"id": "ktabo", "ar": "ktābo", "en": "his book", "source": {"slide": 34}, "made": "p2-5/his(his=ktab)"},
+      {"id": "ktabha", "ar": "ktābha", "en": "her book", "source": {"slide": 34}, "made": "p2-5/her(her=ktab)"},
+      {"id": "ktabna", "ar": "ktābna", "en": "our book", "source": {"slide": 34}, "made": "p2-5/our(our=ktab)"},
+      {"id": "ktabkum", "ar": "ktābkum", "en": "your book (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=ktab)"},
+      {"id": "ktabhum", "ar": "ktābhum", "en": "their book", "source": {"slide": 34}, "made": "p2-5/their(their=ktab)"}
+    ] },
+    {"id": "maktab", "forms": [
+      {"id": "maktab", "ar": "maktab", "en": "office", "source": {"slide": 34}}
+    ] },
+    {"id": "maktabi", "forms": [
+      {"id": "maktabi", "ar": "maktabi", "en": "my office", "source": {"slide": 34}, "made": "p2-5/my(my=maktab)"},
+      {"id": "maktabak", "ar": "maktabak", "en": "your office (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=maktab)"},
+      {"id": "maktabek", "ar": "maktabek", "en": "your office (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=maktab)"},
+      {"id": "maktabo", "ar": "maktabo", "en": "his office", "source": {"slide": 34}, "made": "p2-5/his(his=maktab)"},
+      {"id": "maktabha", "ar": "maktabha", "en": "her office", "source": {"slide": 34}, "made": "p2-5/her(her=maktab)"},
+      {"id": "maktabna", "ar": "maktabna", "en": "our office", "source": {"slide": 34}, "made": "p2-5/our(our=maktab)"},
+      {"id": "maktabkum", "ar": "maktabkum", "en": "your office (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=maktab)"},
+      {"id": "maktabhum", "ar": "maktabhum", "en": "their office", "source": {"slide": 34}, "made": "p2-5/their(their=maktab)"}
+    ] },
+    {"id": "jar", "forms": [
+      {"id": "jar", "ar": "jār", "en": "neighbour", "source": {"slide": 34}}
+    ] },
+    {"id": "jari", "forms": [
+      {"id": "jari", "ar": "jāri", "en": "my neighbour", "source": {"slide": 34}, "made": "p2-5/my(my=jar)"},
+      {"id": "jarak", "ar": "jārak", "en": "your neighbour (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=jar)"},
+      {"id": "jarek", "ar": "jārek", "en": "your neighbour (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=jar)"},
+      {"id": "jaro", "ar": "jāro", "en": "his neighbour", "source": {"slide": 34}, "made": "p2-5/his(his=jar)"},
+      {"id": "jarha", "ar": "jārha", "en": "her neighbour", "source": {"slide": 34}, "made": "p2-5/her(her=jar)"},
+      {"id": "jarna", "ar": "jārna", "en": "our neighbour", "source": {"slide": 34}, "made": "p2-5/our(our=jar)"},
+      {"id": "jarkum", "ar": "jārkum", "en": "your neighbour (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=jar)"},
+      {"id": "jarhum", "ar": "jārhum", "en": "their neighbour", "source": {"slide": 34}, "made": "p2-5/their(their=jar)"}
+    ] },
+    {"id": "kas", "forms": [
+      {"id": "kas", "ar": "kās", "en": "glass", "source": {"slide": 34}}
+    ] },
+    {"id": "kasi", "forms": [
+      {"id": "kasi", "ar": "kāsi", "en": "my glass", "source": {"slide": 34}, "made": "p2-5/my(my=kas)"},
+      {"id": "kasak", "ar": "kāsak", "en": "your glass (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=kas)"},
+      {"id": "kasek", "ar": "kāsek", "en": "your glass (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=kas)"},
+      {"id": "kaso", "ar": "kāso", "en": "his glass", "source": {"slide": 34}, "made": "p2-5/his(his=kas)"},
+      {"id": "kasha", "ar": "kāsha", "en": "her glass", "source": {"slide": 34}, "made": "p2-5/her(her=kas)"},
+      {"id": "kasna", "ar": "kāsna", "en": "our glass", "source": {"slide": 34}, "made": "p2-5/our(our=kas)"},
+      {"id": "kaskum", "ar": "kāskum", "en": "your glass (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=kas)"},
+      {"id": "kashum", "ar": "kāshum", "en": "their glass", "source": {"slide": 34}, "made": "p2-5/their(their=kas)"}
+    ] },
+    {"id": "muftah", "forms": [
+      {"id": "muftah", "ar": "muftāḥ", "en": "key", "source": {"slide": 34}}
+    ] },
+    {"id": "muftahi", "forms": [
+      {"id": "muftahi", "ar": "muftāḥi", "en": "my key", "source": {"slide": 34}, "made": "p2-5/my(my=muftah)"},
+      {"id": "muftahak", "ar": "muftāḥak", "en": "your key (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=muftah)"},
+      {"id": "muftahek", "ar": "muftāḥek", "en": "your key (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=muftah)"},
+      {"id": "muftaho", "ar": "muftāḥo", "en": "his key", "source": {"slide": 34}, "made": "p2-5/his(his=muftah)"},
+      {"id": "muftahha", "ar": "muftāḥha", "en": "her key", "source": {"slide": 34}, "made": "p2-5/her(her=muftah)"},
+      {"id": "muftahna", "ar": "muftāḥna", "en": "our key", "source": {"slide": 34}, "made": "p2-5/our(our=muftah)"},
+      {"id": "muftahkum", "ar": "muftāḥkum", "en": "your key (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=muftah)"},
+      {"id": "muftahhum", "ar": "muftāḥhum", "en": "their key", "source": {"slide": 34}, "made": "p2-5/their(their=muftah)"}
+    ] },
+    {"id": "bidd", "forms": [
+      {"id": "bidd", "ar": "bidd", "en": "want", "source": {"slide": 34}}
+    ] },
+    {"id": "biddi", "forms": [
+      {"id": "biddi", "ar": "biddi", "en": "I want", "source": {"slide": 34}},
+      {"id": "biddak", "ar": "biddak", "en": "you want (to a man)", "source": {"slide": 34}},
+      {"id": "biddek", "ar": "biddek", "en": "you want (to a woman)", "source": {"slide": 34}},
+      {"id": "biddo", "ar": "biddo", "en": "he wants", "source": {"slide": 34}},
+      {"id": "biddha", "ar": "biddha", "en": "she wants", "source": {"slide": 34}},
+      {"id": "biddna", "ar": "biddna", "en": "we want", "source": {"slide": 34}},
+      {"id": "biddkum", "ar": "biddkum", "en": "you want (to a group)", "source": {"slide": 34}},
+      {"id": "biddhum", "ar": "biddhum", "en": "they want", "source": {"slide": 34}}
+    ] },
+    {"id": "aind", "forms": [
+      {"id": "aind", "ar": "عind", "en": "have, at, by", "source": {"slide": 34}}
+    ] },
+    {"id": "aindi", "forms": [
+      {"id": "aindi", "ar": "عindi", "en": "I have", "source": {"slide": 34}},
+      {"id": "aindak", "ar": "عindak", "en": "you have (to a man)", "source": {"slide": 34}},
+      {"id": "aindek", "ar": "عindek", "en": "you have (to a woman)", "source": {"slide": 34}},
+      {"id": "aindo", "ar": "عindo", "en": "he has", "source": {"slide": 34}},
+      {"id": "aindha", "ar": "عindha", "en": "she has", "source": {"slide": 34}},
+      {"id": "aindna", "ar": "عindna", "en": "we have", "source": {"slide": 34}},
+      {"id": "aindkum", "ar": "عindkum", "en": "you have (to a group)", "source": {"slide": 34}},
+      {"id": "aindhum", "ar": "عindhum", "en": "they have", "source": {"slide": 34}}
+    ] },
+    {"id": "def", "forms": [
+      {"id": "def", "ar": "ḍēf", "en": "guest", "source": {"slide": 34}}
+    ] },
+    {"id": "defi", "forms": [
+      {"id": "defi", "ar": "ḍēfi", "en": "my guest", "source": {"slide": 34}, "made": "p2-5/my(my=def)"},
+      {"id": "defak", "ar": "ḍēfak", "en": "your guest (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=def)"},
+      {"id": "defek", "ar": "ḍēfek", "en": "your guest (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=def)"},
+      {"id": "defo", "ar": "ḍēfo", "en": "his guest", "source": {"slide": 34}, "made": "p2-5/his(his=def)"},
+      {"id": "defha", "ar": "ḍēfha", "en": "her guest", "source": {"slide": 34}, "made": "p2-5/her(her=def)"},
+      {"id": "defna", "ar": "ḍēfna", "en": "our guest", "source": {"slide": 34}, "made": "p2-5/our(our=def)"},
+      {"id": "defkum", "ar": "ḍēfkum", "en": "your guest (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=def)"},
+      {"id": "defhum", "ar": "ḍēfhum", "en": "their guest", "source": {"slide": 34}, "made": "p2-5/their(their=def)"}
+    ] },
+    {"id": "sadiq", "forms": [
+      {"id": "sadiq", "ar": "şadīq", "en": "friend", "hint": "(not şāḥib)", "source": {"slide": 34}}
+    ] },
+    {"id": "sadiqi", "forms": [
+      {"id": "sadiqi", "ar": "şadīqi", "en": "my friend", "hint": "(not şāḥbi)", "source": {"slide": 34}, "made": "p2-5/my(my=sadiq)"},
+      {"id": "sadiqak", "ar": "şadīqak", "en": "your friend (to a man)", "hint": "(not şāḥbak)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=sadiq)"},
+      {"id": "sadiqek", "ar": "şadīqek", "en": "your friend (to a woman)", "hint": "(not şāḥbek)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=sadiq)"},
+      {"id": "sadiqo", "ar": "şadīqo", "en": "his friend", "hint": "(not şāḥbo)", "source": {"slide": 34}, "made": "p2-5/his(his=sadiq)"},
+      {"id": "sadiqha", "ar": "şadīqha", "en": "her friend", "hint": "(not şāḥibha)", "source": {"slide": 34}, "made": "p2-5/her(her=sadiq)"},
+      {"id": "sadiqna", "ar": "şadīqna", "en": "our friend", "hint": "(not şāḥibna)", "source": {"slide": 34}, "made": "p2-5/our(our=sadiq)"},
+      {"id": "sadiqkum", "ar": "şadīqkum", "en": "your friend (to a group)", "hint": "(not şāḥibkum)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=sadiq)"},
+      {"id": "sadiqhum", "ar": "şadīqhum", "en": "their friend", "hint": "(not şāḥibhum)", "source": {"slide": 34}, "made": "p2-5/their(their=sadiq)"}
+    ] },
+    {"id": "qamis", "forms": [
+      {"id": "qamis", "ar": "qamīş", "en": "shirt", "source": {"slide": 34}}
+    ] },
+    {"id": "qamisi", "forms": [
+      {"id": "qamisi", "ar": "qamīşi", "en": "my shirt", "source": {"slide": 34}, "made": "p2-5/my(my=qamis)"},
+      {"id": "qamisak", "ar": "qamīşak", "en": "your shirt (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=qamis)"},
+      {"id": "qamisek", "ar": "qamīşek", "en": "your shirt (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=qamis)"},
+      {"id": "qamiso", "ar": "qamīşo", "en": "his shirt", "source": {"slide": 34}, "made": "p2-5/his(his=qamis)"},
+      {"id": "qamisha", "ar": "qamīşha", "en": "her shirt", "source": {"slide": 34}, "made": "p2-5/her(her=qamis)"},
+      {"id": "qamisna", "ar": "qamīşna", "en": "our shirt", "source": {"slide": 34}, "made": "p2-5/our(our=qamis)"},
+      {"id": "qamiskum", "ar": "qamīşkum", "en": "your shirt (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=qamis)"},
+      {"id": "qamishum", "ar": "qamīşhum", "en": "their shirt", "source": {"slide": 34}, "made": "p2-5/their(their=qamis)"}
+    ] },
+    {"id": "bantalon", "forms": [
+      {"id": "bantalon", "ar": "banṭalōn", "en": "trousers", "source": {"slide": 34}}
+    ] },
+    {"id": "bantaloni", "forms": [
+      {"id": "bantaloni", "ar": "banṭalōni", "en": "my trousers", "source": {"slide": 34}, "made": "p2-5/my(my=bantalon)"},
+      {"id": "bantalonak", "ar": "banṭalōnak", "en": "your trousers (to a man)", "source": {"slide": 34}, "made": "p2-5/your-m(your-m=bantalon)"},
+      {"id": "bantalonek", "ar": "banṭalōnek", "en": "your trousers (to a woman)", "source": {"slide": 34}, "made": "p2-5/your-f(your-f=bantalon)"},
+      {"id": "bantalono", "ar": "banṭalōno", "en": "his trousers", "source": {"slide": 34}, "made": "p2-5/his(his=bantalon)"},
+      {"id": "bantalonha", "ar": "banṭalōnha", "en": "her trousers", "source": {"slide": 34}, "made": "p2-5/her(her=bantalon)"},
+      {"id": "bantalonna", "ar": "banṭalōnna", "en": "our trousers", "source": {"slide": 34}, "made": "p2-5/our(our=bantalon)"},
+      {"id": "bantalonkum", "ar": "banṭalōnkum", "en": "your trousers (to a group)", "source": {"slide": 34}, "made": "p2-5/your-pl(your-pl=bantalon)"},
+      {"id": "bantalonhum", "ar": "banṭalōnhum", "en": "their trousers", "source": {"slide": 34}, "made": "p2-5/their(their=bantalon)"}
+    ] },
+    {"id": "ismo", "forms": [
+      {"id": "ismo", "ar": "ismo", "en": "his name", "source": {"slide": 35}, "made": "p2-6/his(his=isim)"},
+      {"id": "isimha", "ar": "isimha", "en": "her name", "source": {"slide": 35}, "made": "p2-6/her(her=isim)"},
+      {"id": "isimna", "ar": "isimna", "en": "our name", "source": {"slide": 35}, "made": "p2-6/our(our=isim)"},
+      {"id": "isimkum", "ar": "isimkum", "en": "your name (to a group)", "source": {"slide": 35}, "made": "p2-6/your-pl(your-pl=isim)"},
+      {"id": "isimhum", "ar": "isimhum", "en": "their name", "source": {"slide": 35}, "made": "p2-6/their(their=isim)"}
+    ] },
+    {"id": "sahib", "forms": [
+      {"id": "sahib", "ar": "şāḥib", "en": "friend", "hint": "(not şadīq)", "source": {"slide": 35}}
+    ] },
+    {"id": "sahbi", "forms": [
+      {"id": "sahbi", "ar": "şāḥbi", "en": "my friend", "hint": "(not şadīqi)", "source": {"slide": 35}, "made": "p2-6/my(my=sahib)"},
+      {"id": "sahbak", "ar": "şāḥbak", "en": "your friend (to a man)", "hint": "(not şadīqak)", "source": {"slide": 35}, "made": "p2-6/your-m(your-m=sahib)"},
+      {"id": "sahbek", "ar": "şāḥbek", "en": "your friend (to a woman)", "hint": "(not şadīqek)", "source": {"slide": 35}, "made": "p2-6/your-f(your-f=sahib)"},
+      {"id": "sahbo", "ar": "şāḥbo", "en": "his friend", "hint": "(not şadīqo)", "source": {"slide": 35}, "made": "p2-6/his(his=sahib)"},
+      {"id": "sahibha", "ar": "şāḥibha", "en": "her friend", "hint": "(not şadīqha)", "source": {"slide": 35}, "made": "p2-6/her(her=sahib)"},
+      {"id": "sahibna", "ar": "şāḥibna", "en": "our friend", "hint": "(not şadīqna)", "source": {"slide": 35}, "made": "p2-6/our(our=sahib)"},
+      {"id": "sahibkum", "ar": "şāḥibkum", "en": "your friend (to a group)", "hint": "(not şadīqkum)", "source": {"slide": 35}, "made": "p2-6/your-pl(your-pl=sahib)"},
+      {"id": "sahibhum", "ar": "şāḥibhum", "en": "their friend", "hint": "(not şadīqhum)", "source": {"slide": 35}, "made": "p2-6/their(their=sahib)"}
+    ] },
+    {"id": "shughul", "forms": [
+      {"id": "shughul", "ar": "šuġul", "en": "work", "source": {"slide": 35}}
+    ] },
+    {"id": "shughli", "forms": [
+      {"id": "shughli", "ar": "šuġli", "en": "my work", "source": {"slide": 35}, "made": "p2-6/my(my=shughul)"},
+      {"id": "shughlak", "ar": "šuġlak", "en": "your work (to a man)", "source": {"slide": 35}, "made": "p2-6/your-m(your-m=shughul)"},
+      {"id": "shughlek", "ar": "šuġlek", "en": "your work (to a woman)", "source": {"slide": 35}, "made": "p2-6/your-f(your-f=shughul)"},
+      {"id": "shughlo", "ar": "šuġlo", "en": "his work", "source": {"slide": 35}, "made": "p2-6/his(his=shughul)"},
+      {"id": "shughulha", "ar": "šuġulha", "en": "her work", "source": {"slide": 35}, "made": "p2-6/her(her=shughul)"},
+      {"id": "shughulna", "ar": "šuġulna", "en": "our work", "source": {"slide": 35}, "made": "p2-6/our(our=shughul)"},
+      {"id": "shughulkum", "ar": "šuġulkum", "en": "your work (to a group)", "source": {"slide": 35}, "made": "p2-6/your-pl(your-pl=shughul)"},
+      {"id": "shughulhum", "ar": "šuġulhum", "en": "their work", "source": {"slide": 35}, "made": "p2-6/their(their=shughul)"}
+    ] },
+    {"id": "ibin", "forms": [
+      {"id": "ibin", "ar": "ibin", "en": "son", "source": {"slide": 35}}
+    ] },
+    {"id": "ibni", "forms": [
+      {"id": "ibni", "ar": "ibni", "en": "my son", "source": {"slide": 35}, "made": "p2-6/my(my=ibin)"},
+      {"id": "ibnak", "ar": "ibnak", "en": "your son (to a man)", "source": {"slide": 35}, "made": "p2-6/your-m(your-m=ibin)"},
+      {"id": "ibnek", "ar": "ibnek", "en": "your son (to a woman)", "source": {"slide": 35}, "made": "p2-6/your-f(your-f=ibin)"},
+      {"id": "ibno", "ar": "ibno", "en": "his son", "source": {"slide": 35}, "made": "p2-6/his(his=ibin)"},
+      {"id": "ibinha", "ar": "ibinha", "en": "her son", "source": {"slide": 35}, "made": "p2-6/her(her=ibin)"},
+      {"id": "ibinna", "ar": "ibinna", "en": "our son", "source": {"slide": 35}, "made": "p2-6/our(our=ibin)"},
+      {"id": "ibinkum", "ar": "ibinkum", "en": "your son (to a group)", "source": {"slide": 35}, "made": "p2-6/your-pl(your-pl=ibin)"},
+      {"id": "ibinhum", "ar": "ibinhum", "en": "their son", "source": {"slide": 35}, "made": "p2-6/their(their=ibin)"}
+    ] },
+    {"id": "il-bet", "forms": [
+      {"id": "il-bet", "ar": "il-bēt", "en": "the house", "source": {"slide": 36}, "made": "p2-7/main(noun=bet)"}
+    ] },
+    {"id": "il-bet-betak", "forms": [
+      {"id": "il-bet-betak", "ar": "il-bēt bētak", "en": "the house is yours, feel at home (to a man)", "source": {"slide": 36}},
+      {"id": "il-bet-betek", "ar": "il-bēt bētek", "en": "the house is yours, feel at home (to a woman)", "source": {"slide": 36}},
+      {"id": "il-bet-betkum", "ar": "il-bēt bētkum", "en": "the house is yours, feel at home (to a group)", "source": {"slide": 36}}
+    ] },
+    {"id": "qamar", "forms": [
+      {"id": "qamar", "ar": "qamar", "en": "moon", "source": {"slide": 37}}
+    ] },
+    {"id": "il-qamar", "forms": [
+      {"id": "il-qamar", "ar": "il-qamar", "en": "the moon", "source": {"slide": 37}, "made": "p2-7/main(noun=qamar)"}
+    ] },
+    {"id": "shams", "forms": [
+      {"id": "shams", "ar": "šams", "en": "sun", "source": {"slide": 37}}
+    ] },
+    {"id": "i-sshams", "forms": [
+      {"id": "i-sshams", "ar": "i-ššams", "en": "the sun", "source": {"slide": 37}, "made": "p2-7/main(noun=shams)"}
+    ] },
+    {"id": "il-ktab", "forms": [
+      {"id": "il-ktab", "ar": "il-ktāb", "en": "the book", "source": {"slide": 38}, "made": "p2-7/main(noun=ktab)"}
+    ] },
+    {"id": "walad", "forms": [
+      {"id": "walad", "ar": "walad", "en": "boy", "source": {"slide": 38}}
+    ] },
+    {"id": "il-walad", "forms": [
+      {"id": "il-walad", "ar": "il-walad", "en": "the boy", "source": {"slide": 38}, "made": "p2-7/main(noun=walad)"}
+    ] },
+    {"id": "i-ddef", "forms": [
+      {"id": "i-ddef", "ar": "i-ḍḍēf", "en": "the guest", "source": {"slide": 38}, "made": "p2-7/main(noun=def)"}
+    ] },
+    {"id": "i-sshughul", "forms": [
+      {"id": "i-sshughul", "ar": "i-ššuġul", "en": "the work", "source": {"slide": 38}, "made": "p2-7/main(noun=shughul)"}
+    ] },
+    {"id": "fi-l-bet", "forms": [
+      {"id": "fi-l-bet", "ar": "fi l-bēt", "en": "at home", "source": {"slide": 38}}
+    ] },
+    {"id": "ana-fi", "forms": [
+      {"id": "ana-fi", "ar": "ana fi …", "en": "I am in …", "source": {"builder": true}, "made": "p1-1/in(at=ana)"}
+    ] },
+    {"id": "ana-ma-aindi", "forms": [
+      {"id": "ana-ma-aindi", "ar": "ana ma عindi", "en": "I don't have", "source": {"slide": 39}}
+    ] },
+    {"id": "kif-binaqul", "forms": [
+      {"id": "kif-binaqul", "ar": "kīf binaqūl … bil-عrabi?", "en": "how do we say … in Arabic?", "source": {"slide": 40}}
+    ] },
+    {"id": "fahim", "forms": [
+      {"id": "fahim", "ar": "fahim", "en": "understand (m)", "source": {"slide": 40}},
+      {"id": "fahme", "ar": "fahme", "en": "understand (f)", "source": {"slide": 40}},
+      {"id": "fahmin", "ar": "fahmīn", "en": "understand (pl)", "source": {"slide": 40}}
+    ] },
+    {"id": "ana-mish-fahim", "forms": [
+      {"id": "ana-mish-fahim", "ar": "ana miš fahim", "en": "I don't understand (said by a man)", "source": {"slide": 40}, "made": "p1-2/und(pn=ana:m,und=fahim)"},
+      {"id": "ana-mish-fahme", "ar": "ana miš fahme", "en": "I don't understand (said by a woman)", "source": {"slide": 40}, "made": "p1-2/und(pn=ana:f,und=fahim)"}
+    ] }
   ]
 }

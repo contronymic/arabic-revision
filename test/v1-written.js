@@ -1,6 +1,7 @@
 // Test-only: v1's own code at a commit of the site, taken from git and run as it was, so that
 // each entry v1 has saved on a phone is written by v1's code itself, never typed out by hand
-// (R30's test; G11). Nothing here is served to phones.
+// (R30's test; G11). From the switch of 7 December 2026 v1's code is no longer in the tree: it
+// is read from git at its last commit, V1_LAST, frozen. Nothing here is served to phones.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +9,10 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { seededRng } from './shell-helpers.js';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
+
+// The site's last commit with v1 at its root, the importer published beside it at next/.
+export const V1_LAST = 'a6cc858';
 const loaded = new Map();
 
 // The shapes v1 has saved, each by the code and lessons of its day.
@@ -17,8 +21,8 @@ export const SHAPES = {
   'before the missed list existed': '52543e9',
   // The missed list and the quiz, lessons 1 and 2: the commit before lesson 3.
   'lessons 1 and 2': '8432c2b^',
-  // As v1 is today, lessons 1 to 4.
-  'lessons 1 to 4': 'HEAD',
+  // As v1 was at the switch, lessons 1 to 4.
+  'lessons 1 to 4': V1_LAST,
 };
 
 // v1's js/ and lessons/ at a commit, unpacked into a folder of their own and imported from there.
@@ -31,8 +35,10 @@ export async function v1At(commit) {
   const [store, progress, lessonsJs] = await Promise.all(['store.js', 'progress.js', 'lessons.js'].map((f) => import(base + f)));
   const index = JSON.parse(readFileSync(join(dir, 'lessons/index.json'), 'utf8'));
   const lessons = index.lessons.map((l) => JSON.parse(readFileSync(join(dir, 'lessons', l.file), 'utf8')));
+  let sw = null;   // v1's worker, where the commit had one
+  try { sw = execFileSync('git', ['show', `${commit}:sw.js`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { sw = null; }
   rmSync(dir, { recursive: true, force: true });   // loaded: the copy is no longer needed
-  const out = { store, progress, lessons, flatten: lessonsJs.flatten };
+  const out = { store, progress, lessons, flatten: lessonsJs.flatten, sw };
   loaded.set(commit, out);
   return out;
 }

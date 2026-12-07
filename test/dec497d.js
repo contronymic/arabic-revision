@@ -10,7 +10,7 @@ import { madeUp, fakeFetch, served } from './helpers.js';
 import { memoryStorage, seededRng } from './shell-helpers.js';
 
 export const BUILT = 'dec497d';
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
 
 let loaded = null;
 

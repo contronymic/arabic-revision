@@ -192,8 +192,7 @@ button:disabled {
   box-shadow: none;
 }
 
-button:focus-visible,
-input:focus-visible + .choice {
+button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -280,56 +279,6 @@ input:focus-visible + .choice {
   color: var(--octarine);
   font-family: var(--font-pixel);
   font-style: normal;
-}
-
-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-legend { padding: 0; }
-
-.scope {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  padding: 0 4px 4px 0;
-}
-
-.scope input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.scope label { display: flex; }
-
-.scope .choice {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 3.5rem;
-  padding: var(--space-3);
-  border: var(--frame);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-pixel);
-  font-family: var(--font-pixel);
-  font-size: 1.05rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
-}
-
-/* A choice with no summary fills its box with a bigger label. */
-.scope .lone { font-size: 1.3rem; text-wrap: balance; }
-
-/* The chosen lesson is pressed in and inked. */
-.scope input:checked + .choice {
-  background: var(--ink);
-  color: var(--surface-raised);
-  font-weight: 600;
-  transform: translate(2px, 2px);
-  box-shadow: var(--shadow-pixel-sm);
 }
 
 .modes {
@@ -464,3 +413,100 @@ legend { padding: 0; }
   text-align: center;
   margin-top: var(--space-4);
 }
+
+/* ---- The first version's screens (exercises spec §8, §9.2) ---- */
+
+.muted { color: var(--ink-muted); }
+.ar, .typed-shown, .apart { overflow-wrap: anywhere; }
+
+/* The tiles: real buttons that wrap, with no fixed widths, so nothing scrolls sideways at
+   320 pixels or with a large text size (R9). */
+.tiles, .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.row {
+  min-height: 3rem;
+  padding: var(--space-2);
+  border: 3px dashed var(--rule);
+}
+.tiles .tile { width: auto; max-width: 100%; min-height: 3rem; overflow-wrap: anywhere; font-family: inherit; font-size: 1.15rem; }
+.tile.placed {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border: var(--frame);
+  background: var(--surface-tint);
+  font-size: 1.15rem;
+}
+/* Check's result (§8.3; R12), said three ways at once: the words, the row's colour, and a
+   face drawn here in the site's pixel style. The face is a block of 8 by 8 pixels, each
+   pixel three eighths of a rem, its eyes and mouth one pixel drawn again by box-shadow; it is
+   hidden from the screen reader, since the words say it. Nothing in the page draws it. */
+.row.is-right { border: 3px solid var(--rupee); background: var(--surface-tint); }
+.row.is-wrong { border: 3px solid var(--heart); }
+.result { display: flex; align-items: center; gap: var(--space-3); }
+.result .feedback { margin: var(--space-3) 0; }
+.face {
+  --px: 0.375rem;
+  position: relative;
+  flex: none;
+  width: calc(8 * var(--px));
+  height: calc(8 * var(--px));
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-pixel-sm);
+}
+.face::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--px);
+  height: var(--px);
+}
+.face-happy { background: var(--rupee); }
+.face-happy::before {
+  box-shadow:
+    calc(2 * var(--px)) calc(2 * var(--px)) var(--on-rupee), calc(5 * var(--px)) calc(2 * var(--px)) var(--on-rupee),
+    calc(1 * var(--px)) calc(4 * var(--px)) var(--on-rupee), calc(6 * var(--px)) calc(4 * var(--px)) var(--on-rupee),
+    calc(2 * var(--px)) calc(5 * var(--px)) var(--on-rupee), calc(3 * var(--px)) calc(5 * var(--px)) var(--on-rupee),
+    calc(4 * var(--px)) calc(5 * var(--px)) var(--on-rupee), calc(5 * var(--px)) calc(5 * var(--px)) var(--on-rupee);
+}
+.face-sad { background: var(--heart); }
+.face-sad::before {
+  box-shadow:
+    calc(2 * var(--px)) calc(2 * var(--px)) var(--on-heart), calc(5 * var(--px)) calc(2 * var(--px)) var(--on-heart),
+    calc(2 * var(--px)) calc(4 * var(--px)) var(--on-heart), calc(3 * var(--px)) calc(4 * var(--px)) var(--on-heart),
+    calc(4 * var(--px)) calc(4 * var(--px)) var(--on-heart), calc(5 * var(--px)) calc(4 * var(--px)) var(--on-heart),
+    calc(1 * var(--px)) calc(5 * var(--px)) var(--on-heart), calc(6 * var(--px)) calc(5 * var(--px)) var(--on-heart);
+}
+.short { margin-top: var(--space-3); }
+
+.answer { margin: var(--space-4) 0 var(--space-3); }
+button.way { margin-top: var(--space-3); }
+
+/* The type stage: in the page's flow, nothing sticky or fixed, so the Arabic above and the
+   button below stay in view with the keyboard up; the field's text at least 16 pixels, so the
+   iPhone does not zoom on it (§8.4). */
+.type { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.type label { font-weight: 700; }
+input.typed {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--frame);
+  border-radius: 0;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 1rem);
+}
+.options + .options { margin-top: var(--space-2); }
+
+/* Nothing scrolls sideways at 320 pixels with a 28-pixel root font (R9): any long run of text
+   breaks, typed text and long words included; and the home's
+   heading is held to the screen's width on a narrow phone at a large text size. */
+#app, #app button { overflow-wrap: anywhere; min-width: 0; }
+.home h1 { font-size: min(2rem, 10vw); }

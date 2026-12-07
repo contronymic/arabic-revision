@@ -16,7 +16,7 @@ export const BUILT = '1af45f7';
 // The one lesson whose choice the fixture keeps: not the lesson its mixed-practice choice
 // holds, so that a store which takes one for the other is seen.
 export const CHOSEN = 'lesson-02';
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
 
 let loaded = null;
 
