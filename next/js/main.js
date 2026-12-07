@@ -13,6 +13,8 @@ const GATE = await import('./gate.js').then((m) => m.GATE, () => undefined);
 startOfflineCopy(navigator);
 
 const store = createStore(getStorage(window));
+// v1's progress, carried once into the first version's own entry before anything reads it (R30).
+store.importV1();
 const root = document.getElementById('app');
 
 // Whatever goes wrong in the load or the selection, the home still draws, with its notice (F76).

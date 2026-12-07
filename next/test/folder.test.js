@@ -51,6 +51,7 @@ test('R29 (1): no page, style, code, data or manifest file of the folder names a
 });
 
 // The names the first version's own code keeps things under (§6.3): storage and offline copies.
+// One exception, from 7 December 2026: the store names v1's entry once, to read it (R30).
 const NAME = /arabic-revision[\w:-]*/g;
 const notOwn = (text) => [...text.matchAll(NAME)].map((m) => m[0]).filter((n) => !n.startsWith('arabic-revision-next'));
 const ownCode = code.filter((f) => f.endsWith('.js'));
@@ -60,7 +61,9 @@ test('R29 (5): every name the first version\'s code uses begins arabic-revision-
     ['arabic-revision:v1', 'arabic-revision-shell-']);
   const named = ownCode.flatMap((f) => [...read(f).matchAll(NAME)].map((m) => m[0]));
   assert.ok(named.includes('arabic-revision-next-shell-'), 'the worker\'s names are seen');
-  for (const f of ownCode) assert.deepEqual(notOwn(read(f)), [], f);
+  // v1's entry, named by the store alone and read there once by the importer, never written
+  // (R30, as ruled on 7 December 2026; store.test.js and import-v1.test.js test what it writes).
+  for (const f of ownCode) assert.deepEqual(notOwn(read(f)), f === 'js/store.js' ? ['arabic-revision:v1'] : [], f);
 });
 
 const clears = (text) => /\.clear\s*\(|\.key\s*\(/.test(text);

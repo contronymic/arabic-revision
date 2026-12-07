@@ -15,12 +15,27 @@
 // held as JSON.parse gave them and written back value for value (§7.1, §7.4). So is the
 // choice the build of 6 December kept (the site's 1af45f7): the choice is no longer kept
 // (R2), so nothing here reads it or writes one anew, and an entry that held none is given none.
+//
+// The importer (R30, as ruled on 7 December 2026): once, at start-up, it reads v1's entry by
+// its exact name, never writing, deleting or walking it, and merges into this entry each
+// phrase's remembered days (the earliest two of the union, as each version records them), the
+// quiz's missed list (the union) and the iPhone note's setting (dismissed if either is). It
+// reads v1's entry as v1's own store does: days of the form YYYY-MM-DD, repeats dropped, the
+// first two kept; an id kept only where it passes this store's check. It leaves a marker in
+// this entry, so it never runs again; a v1 entry missing, damaged or not of format 1 changes
+// nothing but the marker. Where this entry holds a value set aside for a phrase, that value is
+// written back as it was, as every save does. A v1 entry that cannot be read just now, or an
+// entry of its own unreadable, changes nothing, and no marker is left.
 import { ID, isPlainObject, isId, isDay, isRecord, withFirstCheck } from './answers.js';
 
 export const PROGRESS = 'arabic-revision-next:progress';
 export const ANSWERS = 'arabic-revision-next:answers';
 const PROBE = 'arabic-revision-next:probe';
 export const CEILING = 500000;
+// v1's entry, read once by the importer and never written (R30); and the marker it leaves.
+export const V1 = 'arabic-revision:v1';
+export const MARK = 'fromV1';
+const V1_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const FORMAT = 2;
 const READS = new Set([1, 2]);
@@ -77,6 +92,26 @@ function mapText(map, part) {
 }
 
 const listText = (list, part) => JSON.stringify(part.whole !== undefined ? part.whole : [...list, ...part.aside]);
+
+// What v1's entry holds that this version uses, read as v1's own store reads it; null if the
+// entry is missing, damaged or not of v1's format.
+function fromV1(text) {
+  if (typeof text !== 'string' || text.length > CEILING) return null;
+  let raw;
+  try { raw = JSON.parse(text); } catch { return null; }
+  if (!isPlainObject(raw) || raw.v !== 1) return null;
+  const rightDays = [];
+  if (isPlainObject(raw.rightDays)) {
+    for (const [id, days] of Object.entries(raw.rightDays)) {
+      if (!ID.test(id) || !Array.isArray(days)) continue;
+      const kept = [...new Set(days.filter((d) => typeof d === 'string' && V1_DAY.test(d)))].slice(0, 2);
+      if (isDays(kept)) rightDays.push([id, kept]);
+    }
+  }
+  const quizMissed = Array.isArray(raw.quizMissed) ? [...new Set(raw.quizMissed.filter(isId))] : [];
+  const dismissed = isPlainObject(raw.prefs) && raw.prefs.installNoteDismissed === true;
+  return { rightDays, quizMissed, dismissed };
+}
 
 export function createStore(storage) {
   let available = false;
@@ -143,8 +178,29 @@ export function createStore(storage) {
     return { entry, list: entry.value.a ?? [] };
   }
 
-  return {
+  const api = {
     available,
+
+    // Once, at start-up, before the first load (R30). Gives true if the merge and the marker
+    // were written.
+    importV1() {
+      if (!storage) return false;
+      const own = read(PROGRESS);
+      if (own.kind === 'unreadable' || (own.kind === 'ok' && Object.hasOwn(own.value, MARK))) return false;
+      let text;
+      try { text = storage.getItem(V1); } catch { return false; }
+      const v1 = fromV1(text);
+      const state = api.load();
+      if (v1) {
+        for (const [id, days] of v1.rightDays) {
+          state.rightDays[id] = [...new Set([...(state.rightDays[id] ?? []), ...days])].sort().slice(0, 2);
+        }
+        for (const id of v1.quizMissed) if (!state.quizMissed.includes(id)) state.quizMissed.push(id);
+        if (v1.dismissed) state.prefs.installNoteDismissed = true;
+      }
+      kept.extra.push([MARK, 1]);
+      return api.save(state);
+    },
 
     load() {
       const entry = read(PROGRESS);
@@ -215,4 +271,5 @@ export function createStore(storage) {
       return { unreadable: unreadable.size > 0, setAside: progressAside || answersAside, full };
     },
   };
+  return api;
 }
