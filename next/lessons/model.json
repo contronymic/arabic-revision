@@ -1657,6 +1657,163 @@
     "base": "daughter",
     "a": "a daughter"
    }
+  },
+  {
+   "id": "rubu",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "rubuع",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "a quarter"
+   }
+  },
+  {
+   "id": "tult",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "tult",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "one third"
+   }
+  },
+  {
+   "id": "nuss",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "nuşş",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "half"
+   }
+  },
+  {
+   "id": "illa",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "illa",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "less"
+   }
+  },
+  {
+   "id": "bizzabt",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "bizzabṭ",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "exactly"
+   }
+  },
+  {
+   "id": "sayyara",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "sayyāra",
+     "lesson": "lesson-04"
+    },
+    "1s": {
+     "ar": "sayyārti",
+     "lesson": "lesson-04"
+    },
+    "2m": {
+     "ar": "sayyārtak",
+     "lesson": "lesson-04"
+    },
+    "2f": {
+     "ar": "sayyārtek",
+     "lesson": "lesson-04"
+    },
+    "3m": {
+     "ar": "sayyārto",
+     "lesson": "lesson-04"
+    },
+    "3f": {
+     "ar": "sayyaritha",
+     "lesson": "lesson-04"
+    },
+    "1p": {
+     "ar": "sayyaritna",
+     "lesson": "lesson-04"
+    },
+    "2p": {
+     "ar": "sayyaritkum",
+     "lesson": "lesson-04"
+    },
+    "3p": {
+     "ar": "sayyarithum",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "car",
+    "a": "a car"
+   }
+  },
+  {
+   "id": "sahbe",
+   "lesson": "lesson-04",
+   "forms": {
+    "base": {
+     "ar": "şāḥbe",
+     "lesson": "lesson-04"
+    },
+    "1s": {
+     "ar": "şāḥibti",
+     "lesson": "lesson-04"
+    },
+    "2m": {
+     "ar": "şāḥibtak",
+     "lesson": "lesson-04"
+    },
+    "2f": {
+     "ar": "şāḥibtek",
+     "lesson": "lesson-04"
+    },
+    "3m": {
+     "ar": "şāḥibto",
+     "lesson": "lesson-04"
+    },
+    "3f": {
+     "ar": "şāḥbitha",
+     "lesson": "lesson-04"
+    },
+    "1p": {
+     "ar": "şāḥbitna",
+     "lesson": "lesson-04"
+    },
+    "2p": {
+     "ar": "şāḥbitkum",
+     "lesson": "lesson-04"
+    },
+    "3p": {
+     "ar": "şāḥbithum",
+     "lesson": "lesson-04"
+    }
+   },
+   "en": {
+    "base": "friend (f)",
+    "a": "a friend (f)"
+   }
   }
  ],
  "patterns": [
@@ -6004,6 +6161,16 @@
        "ref": "bint",
        "lesson": "lesson-03",
        "shown": null
+      },
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
       }
      ]
     }
@@ -6133,6 +6300,51 @@
        "shown": null
       }
      ]
+    },
+    {
+     "id": "mins",
+     "fill": [
+      {
+       "ref": "khamse",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "ashra",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "rubu",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "nuss",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ]
+    },
+    {
+     "id": "less",
+     "fill": [
+      {
+       "ref": "khamse",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "ashra",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "rubu",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ]
     }
    ],
    "shapes": [
@@ -6166,11 +6378,169 @@
        "slot": "hour"
       },
       {
-       "word": "tamam"
+       "word": "tamam",
+       "alt": [
+        {
+         "word": "bizzabt",
+         "lesson": "lesson-04",
+         "shown": null,
+         "by": "teacher"
+        }
+       ]
       }
      ],
      "en": {
       "say": "it is {hour} o'clock exactly."
+     }
+    },
+    {
+     "id": "past",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "w"
+      },
+      {
+       "slot": "mins"
+      }
+     ],
+     "en": {
+      "say": "it is {mins} past {hour}."
+     }
+    },
+    {
+     "id": "past-third",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "w"
+      },
+      {
+       "word": "tult"
+      }
+     ],
+     "en": {
+      "say": "it is twenty past {hour}."
+     }
+    },
+    {
+     "id": "half-less-five",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "w"
+      },
+      {
+       "word": "nuss"
+      },
+      {
+       "word": "illa"
+      },
+      {
+       "word": "khamse"
+      }
+     ],
+     "en": {
+      "say": "it is twenty-five past {hour}."
+     }
+    },
+    {
+     "id": "half-and-five",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "w"
+      },
+      {
+       "word": "nuss"
+      },
+      {
+       "word": "w"
+      },
+      {
+       "word": "khamse"
+      }
+     ],
+     "en": {
+      "say": "it is {hour} thirty-five."
+     }
+    },
+    {
+     "id": "to",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "illa"
+      },
+      {
+       "slot": "less"
+      }
+     ],
+     "en": {
+      "say": "it is {less} to {hour}."
+     }
+    },
+    {
+     "id": "to-third",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "word": "sea",
+       "form": "def"
+      },
+      {
+       "slot": "hour"
+      },
+      {
+       "word": "illa"
+      },
+      {
+       "word": "tult"
+      }
+     ],
+     "en": {
+      "say": "it is twenty to {hour}."
      }
     }
    ],
@@ -6182,10 +6552,286 @@
     {
      "phrase": "issea-tinten-tamam",
      "slide": 50
+    },
+    {
+     "phrase": "issea-wahde-w-khamse",
+     "slide": 58
+    },
+    {
+     "phrase": "issea-wahde-w-nuss-illa-khamse",
+     "slide": 58
+    },
+    {
+     "phrase": "issea-tinten-illa-rubu",
+     "slide": 58
     }
    ],
    "explain": {
     "line": "\"It is … o'clock\" is {sea.def}, then the hour, with no word for \"is\"; one and two take the forms {wahad.f} and {tnen.f}, and {tamam.base} after the hour makes it \"exactly\", as in {phrase:issea-wahde-tamam}."
+   }
+  },
+  {
+   "id": "p4-1",
+   "lesson": "lesson-04",
+   "name": "\"My\", \"your\", \"his\" … \"their\" as endings on a feminine noun",
+   "states": [
+    {
+     "is": "drafted",
+     "on": "2026-12-07"
+    },
+    {
+     "is": "founder-checked",
+     "on": "2026-12-07"
+    }
+   ],
+   "slots": [
+    {
+     "id": "my",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "1s"
+    },
+    {
+     "id": "your-m",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "2m"
+    },
+    {
+     "id": "your-f",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "2f"
+    },
+    {
+     "id": "his",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "3m"
+    },
+    {
+     "id": "her",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "3f"
+    },
+    {
+     "id": "our",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "1p"
+    },
+    {
+     "id": "your-pl",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "2p"
+    },
+    {
+     "id": "their",
+     "fill": [
+      {
+       "ref": "sayyara",
+       "lesson": "lesson-04",
+       "shown": null
+      },
+      {
+       "ref": "sahbe",
+       "lesson": "lesson-04",
+       "shown": null
+      }
+     ],
+     "form": "3p"
+    }
+   ],
+   "shapes": [
+    {
+     "id": "my",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "my"
+      }
+     ],
+     "en": {
+      "say": "my {my}"
+     }
+    },
+    {
+     "id": "your-m",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "your-m"
+      }
+     ],
+     "en": {
+      "say": "your {your-m}"
+     }
+    },
+    {
+     "id": "your-f",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "your-f"
+      }
+     ],
+     "en": {
+      "say": "your {your-f}"
+     }
+    },
+    {
+     "id": "his",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "his"
+      }
+     ],
+     "en": {
+      "say": "his {his}"
+     }
+    },
+    {
+     "id": "her",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "her"
+      }
+     ],
+     "en": {
+      "say": "her {her}"
+     }
+    },
+    {
+     "id": "our",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "our"
+      }
+     ],
+     "en": {
+      "say": "our {our}"
+     }
+    },
+    {
+     "id": "your-pl",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "your-pl"
+      }
+     ],
+     "en": {
+      "say": "your {your-pl}"
+     }
+    },
+    {
+     "id": "their",
+     "lesson": "lesson-04",
+     "shown": null,
+     "parts": [
+      {
+       "slot": "their"
+      }
+     ],
+     "en": {
+      "say": "their {their}"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "phrase": "sayyarti",
+     "slide": 60
+    },
+    {
+     "phrase": "sahibti",
+     "slide": 60
+    }
+   ],
+   "explain": {
+    "line": "A noun ending in a or e is usually feminine. Before an ending it drops that last vowel and takes a t: {sayyara.base} gives {sayyara.1s}, {sayyara.2m} and {sayyara.3m}; before the endings for \"her\", \"our\", \"your\" (to a group) and \"their\" the t comes with a vowel in front of it, and a long vowel just before it turns short: {sayyara.3f}, {sayyara.3p}."
    }
   }
  ],
@@ -7247,6 +7893,35 @@
     {"id": "p3-3/me(thing=kas)", "where": "lesson-03's sample, p3-3"},
     {"id": "p3-3/me(thing=bantalon)", "where": "lesson-03's sample, p3-3"},
     {"id": "p3-3/me(thing=sadiq)", "where": "lesson-03's sample, p3-3"},
-    {"id": "p3-3/me(thing=sahib)", "where": "lesson-03's sample, p3-3"}
+    {"id": "p3-3/me(thing=sahib)", "where": "lesson-03's sample, p3-3"},
+    {"id": "p3-4/f(f=sayyara)", "where": "lesson-04's sample, p3-4"},
+    {"id": "p3-4/f(f=sahbe)", "where": "lesson-04's sample, p3-4"},
+    {"id": "p3-5/past(hour=wahad.f,mins=khamse)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/to(hour=wahad.f,less=khamse)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/past(hour=wahad.f,mins=ashra)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/past(hour=wahad.f,mins=rubu)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/past(hour=wahad.f,mins=nuss)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/past-third(hour=wahad.f)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/half-less-five(hour=wahad.f)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/half-and-five(hour=wahad.f)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/to(hour=wahad.f,less=ashra)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/to(hour=wahad.f,less=rubu)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p3-5/to-third(hour=wahad.f)", "where": "lesson-04's sample, p3-5"},
+    {"id": "p4-1/my(my=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/your-m(your-m=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/your-f(your-f=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/his(his=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/her(her=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/our(our=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/your-pl(your-pl=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/their(their=sayyara)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/my(my=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/your-m(your-m=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/your-f(your-f=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/his(his=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/her(her=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/our(our=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/your-pl(your-pl=sahbe)", "where": "lesson-04's sample, p4-1"},
+    {"id": "p4-1/their(their=sahbe)", "where": "lesson-04's sample, p4-1"}
   ]
 }

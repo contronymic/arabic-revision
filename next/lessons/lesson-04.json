@@ -1,0 +1,107 @@
+{
+  "id": "lesson-04",
+  "title": "Lesson 4",
+  "summary": "Telling the time to the minute, feminine nouns and their endings",
+  "sets": [
+    { "id": "sea", "forms": [
+      {"id": "sea", "ar": "sēعa", "en": "watch, hour", "source": {"slide": 56}} ] },
+    { "id": "seat", "forms": [
+      {"id": "seat", "ar": "seعāt", "en": "watches, hours", "source": {"slide": 56}} ] },
+    { "id": "rubu", "forms": [
+      {"id": "rubu", "ar": "rubuع", "en": "a quarter", "source": {"slide": 56}} ] },
+    { "id": "tult", "forms": [
+      {"id": "tult", "ar": "tult", "en": "one third", "source": {"slide": 56}} ] },
+    { "id": "nuss", "forms": [
+      {"id": "nuss", "ar": "nuşş", "en": "half, middle", "source": {"slide": 56}} ] },
+    { "id": "illa", "forms": [
+      {"id": "illa", "ar": "illa", "en": "less, to", "source": {"slide": 56}} ] },
+    { "id": "bizzabt", "note": "tamām says the same, as in i-ssēعa waḥde tamām.", "forms": [
+      {"id": "bizzabt", "ar": "bizzabṭ", "en": "exactly", "source": {"slide": 56}} ] },
+    { "id": "lahza", "forms": [
+      {"id": "lahza", "ar": "laḥza", "en": "moment", "source": {"slide": 56}} ] },
+    { "id": "hawala", "forms": [
+      {"id": "hawala", "ar": "ḥawala", "en": "around", "source": {"slide": 56}} ] },
+    { "id": "hawala-ssea", "forms": [
+      {"id": "hawala-ssea", "ar": "ḥawala ssēعa", "en": "around the clock", "source": {"slide": 56}} ] },
+    { "id": "issea-wahde-w-khamse", "forms": [
+      {"id": "issea-wahde-w-khamse", "ar": "i-ssēعa waḥde w-kḥamse", "en": "it is five past one", "source": {"slide": 58}, "made": "p3-5/past(hour=wahad.f,mins=khamse)"} ] },
+    { "id": "issea-wahde-w-ashra", "forms": [
+      {"id": "issea-wahde-w-ashra", "ar": "i-ssēعa waḥde w-عašra", "en": "it is ten past one", "source": {"slide": 58}, "made": "p3-5/past(hour=wahad.f,mins=ashra)"} ] },
+    { "id": "issea-wahde-w-rubu", "forms": [
+      {"id": "issea-wahde-w-rubu", "ar": "i-ssēعa waḥde w-rubuع", "en": "it is a quarter past one", "source": {"slide": 58}, "made": "p3-5/past(hour=wahad.f,mins=rubu)"} ] },
+    { "id": "issea-wahde-w-tult", "forms": [
+      {"id": "issea-wahde-w-tult", "ar": "i-ssēعa waḥde w-tult", "en": "it is twenty past one", "source": {"slide": 58}, "made": "p3-5/past-third(hour=wahad.f)"} ] },
+    { "id": "issea-wahde-w-nuss-illa-khamse", "note": "Said as half past one, less five.", "forms": [
+      {"id": "issea-wahde-w-nuss-illa-khamse", "ar": "i-ssēعa waḥde w-nuşş illa kḥamse", "en": "it is twenty-five past one", "source": {"slide": 58}, "made": "p3-5/half-less-five(hour=wahad.f)"} ] },
+    { "id": "issea-wahde-w-nuss", "forms": [
+      {"id": "issea-wahde-w-nuss", "ar": "i-ssēعa waḥde w-nuşş", "en": "it is half past one", "source": {"slide": 58}, "made": "p3-5/past(hour=wahad.f,mins=nuss)"} ] },
+    { "id": "issea-wahde-w-nuss-w-khamse", "note": "Twenty-five to two, said as half past one and five.", "forms": [
+      {"id": "issea-wahde-w-nuss-w-khamse", "ar": "i-ssēعa waḥde w-nuşş w-kḥamse", "en": "it is one thirty-five", "source": {"slide": 58}, "made": "p3-5/half-and-five(hour=wahad.f)"} ] },
+    { "id": "issea-tinten-illa-tult", "forms": [
+      {"id": "issea-tinten-illa-tult", "ar": "i-ssēعa tintēn illa tult", "en": "it is twenty to two", "source": {"slide": 58}, "made": "p3-5/to-third(hour=tnen.f)"} ] },
+    { "id": "issea-tinten-illa-rubu", "forms": [
+      {"id": "issea-tinten-illa-rubu", "ar": "i-ssēعa tintēn illa rubuع", "en": "it is a quarter to two", "source": {"slide": 58}, "made": "p3-5/to(hour=tnen.f,less=rubu)"} ] },
+    { "id": "issea-tinten-illa-ashra", "forms": [
+      {"id": "issea-tinten-illa-ashra", "ar": "i-ssēعa tintēn illa عašra", "en": "it is ten to two", "source": {"slide": 58}, "made": "p3-5/to(hour=tnen.f,less=ashra)"} ] },
+    { "id": "issea-tinten-illa-khamse", "forms": [
+      {"id": "issea-tinten-illa-khamse", "ar": "i-ssēعa tintēn illa kḥamse", "en": "it is five to two", "source": {"slide": 58}, "made": "p3-5/to(hour=tnen.f,less=khamse)"} ] },
+    { "id": "issubuh", "forms": [
+      {"id": "issubuh", "ar": "i-şşubuḥ", "en": "am, the morning", "source": {"slide": 58}} ] },
+    { "id": "il-masa", "forms": [
+      {"id": "il-masa", "ar": "il-masa", "en": "pm, the evening", "source": {"slide": 58}} ] },
+    { "id": "khud-waqtak", "note": "In speech the q is softened.", "forms": [
+      {"id": "khud-waqtak", "ar": "kḥud waqtak", "en": "take your time (to a man)", "source": {"slide": 57}},
+      {"id": "khudi-waqtek", "ar": "kḥudī waqtek", "en": "take your time (to a woman)", "source": {"slide": 57}},
+      {"id": "khudu-waqtkum", "ar": "kḥudū waqtkum", "en": "take your time (to a group)", "source": {"slide": 57}} ] },
+    { "id": "hadi", "forms": [
+      {"id": "hadi", "ar": "hadi", "en": "this (f)", "source": {"slide": 60}} ] },
+    { "id": "sayyara", "forms": [
+      {"id": "sayyara", "ar": "sayyāra", "en": "car", "source": {"slide": 60}} ] },
+    { "id": "sayyarti", "forms": [
+      {"id": "sayyarti", "ar": "sayyārti", "en": "my car", "source": {"slide": 60}, "made": "p4-1/my(my=sayyara)"},
+      {"id": "sayyartak", "ar": "sayyārtak", "en": "your car (to a man)", "source": {"slide": 60}, "made": "p4-1/your-m(your-m=sayyara)"},
+      {"id": "sayyartek", "ar": "sayyārtek", "en": "your car (to a woman)", "source": {"slide": 60}, "made": "p4-1/your-f(your-f=sayyara)"},
+      {"id": "sayyarto", "ar": "sayyārto", "en": "his car", "source": {"slide": 60}, "made": "p4-1/his(his=sayyara)"},
+      {"id": "sayyaritha", "ar": "sayyaritha", "en": "her car", "source": {"slide": 60}, "made": "p4-1/her(her=sayyara)"},
+      {"id": "sayyaritna", "ar": "sayyaritna", "en": "our car", "source": {"slide": 60}, "made": "p4-1/our(our=sayyara)"},
+      {"id": "sayyaritkum", "ar": "sayyaritkum", "en": "your car (to a group)", "source": {"slide": 60}, "made": "p4-1/your-pl(your-pl=sayyara)"},
+      {"id": "sayyarithum", "ar": "sayyarithum", "en": "their car", "source": {"slide": 60}, "made": "p4-1/their(their=sayyara)"} ] },
+    { "id": "sahbe", "forms": [
+      {"id": "sahbe", "ar": "şāḥbe", "en": "friend (f)", "hint": "(not şadīqa)", "source": {"slide": 60}} ] },
+    { "id": "sahibti", "forms": [
+      {"id": "sahibti", "ar": "şāḥibti", "en": "my friend (f)", "source": {"slide": 60}, "made": "p4-1/my(my=sahbe)"},
+      {"id": "sahibtak", "ar": "şāḥibtak", "en": "your friend (f) (to a man)", "source": {"slide": 60}, "made": "p4-1/your-m(your-m=sahbe)"},
+      {"id": "sahibtek", "ar": "şāḥibtek", "en": "your friend (f) (to a woman)", "source": {"slide": 60}, "made": "p4-1/your-f(your-f=sahbe)"},
+      {"id": "sahibto", "ar": "şāḥibto", "en": "his friend (f)", "source": {"slide": 60}, "made": "p4-1/his(his=sahbe)"},
+      {"id": "sahbitha", "ar": "şāḥbitha", "en": "her friend (f)", "source": {"slide": 60}, "made": "p4-1/her(her=sahbe)"},
+      {"id": "sahbitna", "ar": "şāḥbitna", "en": "our friend (f)", "source": {"slide": 60}, "made": "p4-1/our(our=sahbe)"},
+      {"id": "sahbitkum", "ar": "şāḥbitkum", "en": "your friend (f) (to a group)", "source": {"slide": 60}, "made": "p4-1/your-pl(your-pl=sahbe)"},
+      {"id": "sahbithum", "ar": "şāḥbithum", "en": "their friend (f)", "source": {"slide": 60}, "made": "p4-1/their(their=sahbe)"} ] },
+    { "id": "kubbaye", "forms": [
+      {"id": "kubbaye", "ar": "kubbāye", "en": "cup", "source": {"slide": 60}} ] },
+    { "id": "ele", "forms": [
+      {"id": "ele", "ar": "عēle", "en": "family", "source": {"slide": 60}} ] },
+    { "id": "jara", "forms": [
+      {"id": "jara", "ar": "jāra", "en": "neighbour (f)", "source": {"slide": 60}} ] },
+    { "id": "sura", "forms": [
+      {"id": "sura", "ar": "şūra", "en": "picture", "source": {"slide": 60}} ] },
+    { "id": "naddara", "forms": [
+      {"id": "naddara", "ar": "naḍḍāra", "en": "eyeglasses", "source": {"slide": 60}} ] },
+    { "id": "qannine", "forms": [
+      {"id": "qannine", "ar": "qannīne", "en": "bottle", "source": {"slide": 60}} ] },
+    { "id": "mushkile", "forms": [
+      {"id": "mushkile", "ar": "muškile", "en": "problem", "source": {"slide": 60}} ] },
+    { "id": "oda", "forms": [
+      {"id": "oda", "ar": "ōḍa", "en": "room", "hint": "(not ġurfe)", "source": {"slide": 60}} ] },
+    { "id": "ghurfe", "forms": [
+      {"id": "ghurfe", "ar": "ġurfe", "en": "room", "hint": "(not ōḍa)", "source": {"slide": 60}} ] },
+    { "id": "jebe", "forms": [
+      {"id": "jebe", "ar": "jēbe", "en": "pocket", "source": {"slide": 60}} ] },
+    { "id": "sadiqa", "forms": [
+      {"id": "sadiqa", "ar": "şadīqa", "en": "friend (f)", "hint": "(not şāḥbe)", "source": {"slide": 60}} ] },
+    { "id": "madrase", "forms": [
+      {"id": "madrase", "ar": "madrase", "en": "school", "source": {"slide": 60}} ] },
+    { "id": "kaake", "forms": [
+      {"id": "kaake", "ar": "kaعke", "en": "cake", "source": {"slide": 60}} ] }
+  ]
+}
