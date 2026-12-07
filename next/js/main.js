@@ -1,7 +1,7 @@
 // Start-up (exercises spec §9.3): register the worker, open the store, load the content through
 // the engine's loader, select once for every lesson with the gate from gate.js, draw, and
 // redraw after each tap. Widened from v1's js/main.js.
-import { loadContent, select, tiles, wrongMeanings } from './content.js';
+import { loadContent, select, orNothing, tiles, wrongMeanings } from './content.js';
 import { createStore, PROGRESS, ANSWERS } from './store.js';
 import { createApp } from './app.js';
 import { render } from './ui.js';
@@ -15,9 +15,12 @@ startOfflineCopy(navigator);
 const store = createStore(getStorage(window));
 const root = document.getElementById('app');
 
+// Whatever goes wrong in the load or the selection, the home still draws, with its notice (F76).
 async function fetchContent() {
-  const content = await loadContent((url) => fetch(url));
-  return { i2: select(content, { gate: GATE }), noBuilt: content.model === null };
+  return orNothing(async () => {
+    const content = await loadContent((url) => fetch(url));
+    return { i2: select(content, { gate: GATE }), noBuilt: content.model === null };
+  });
 }
 
 const first = await fetchContent();

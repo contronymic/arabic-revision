@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { loadContent, select } from '../js/content.js';
+import { loadContent, select, orNothing } from '../js/content.js';
 import { FORMAT } from '../js/schema.js';
 import { madeUp, mutated, pattern, word, fakeFetch, served } from './helpers.js';
 
@@ -45,6 +45,15 @@ test('SR7: a lesson over 256 KB is skipped and named, and the rest still runs', 
   assert.deepEqual(view.lessons.map((l) => l.id), ['lesson-01']);
   assert.ok(view.problems.some((p) => p.includes('lesson-02')));
   assert.ok(view.sentences.length > 0);
+});
+
+// The security review's F78 (CON-67).
+test('SR2: a lesson holding a text over 2,000 characters is skipped and named on the phone, and the rest still runs', async () => {
+  const set = mutated((s) => { s.lessons[1].sets[0].forms[0].en = `a${' '.repeat(30000)}b`; });
+  const view = select(await load(set), { gate: 'founder' });
+  assert.deepEqual(view.lessons.map((l) => l.id), ['lesson-01']);
+  assert.ok(view.problems.some((p) => p.includes('lesson-02')));
+  assert.ok(view.cards.length > 0 && view.sentences.length > 0);
 });
 
 test('a lesson file of the wrong shape is skipped whole, as v1 does', async () => {
@@ -237,7 +246,9 @@ test('R36: markup and script in every text field come out as the same strings', 
   assert.equal(view.sentences.find((s) => s.key === L1).en, `${evil[0].toUpperCase()}${evil.slice(1)} is sleepy.`);
 });
 
-test('R36: no code of the engine or the tools evaluates data or builds markup', () => {
+// The engine's half; the tools' is in the notes repository, tools/test/lib.test.mjs (the security
+// review's F80).
+test('R36: no code of the engine evaluates data or builds markup', () => {
   const banned = /\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(|innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser/;
   assert.match('el.innerHTML = x', banned, 'the check can fail');
   assert.match('eval(text)', banned, 'the check can fail');
@@ -245,6 +256,16 @@ test('R36: no code of the engine or the tools evaluates data or builds markup', 
   const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
   assert.ok(files.includes('content.js') && files.includes('sentences.js'));
   for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), banned, f);
+});
+
+// The security review's F77 (CON-67): every pattern in the code is written in the code.
+test('SR4: no code of the first version builds a regular expression while it runs', () => {
+  const built = /\bnew\s+RegExp\b|\bRegExp\s*\(/;
+  assert.match("new RegExp('^' + phrase + '$')", built, 'the check can fail');
+  const dir = new URL('../js/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
+  assert.ok(files.includes('quiz.js') && files.includes('shape.js'));
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), built, f);
 });
 
 test('R46: a pattern set to withdrawn gives nothing; a shape withdrawn alone takes only its sentences', async () => {
@@ -270,4 +291,45 @@ test('F10: an explanation naming a form that rests on an open question is not sh
   const view = select(await load(mutated((s) => { pattern(s.model, 'p2-1').explain.line = 'As in {dar.3f}.'; })), { gate: 'founder' });
   assert.ok(!view.patterns.some((p) => p.id === 'p2-1'));
   assert.ok(view.patterns.some((p) => p.id === 'p2-2'), 'the control');
+});
+
+// ---- The security review's F76 (CON-67): an entry that is not an object is skipped, and the
+// page still starts ----
+
+test('F76: a word that is not an object is skipped and named, and the rest still runs', async () => {
+  const content = await load(mutated((s) => { s.model.words.push(null); }));
+  const view = select(content, { gate: 'founder' });
+  assert.ok(keys(view).includes(L1), 'the rest still runs');
+  assert.ok(view.problems.some((p) => p.startsWith('Word ')), 'named');
+});
+
+test('F76: a pattern that is not an object is skipped and named, and the rest still runs', async () => {
+  const content = await load(mutated((s) => { s.model.patterns.splice(1, 0, null); }));
+  const view = select(content, { gate: 'founder' });
+  assert.ok(keys(view).includes(L1), 'the rest still runs');
+  assert.ok(view.patterns.some((p) => p.id === 'p2-2'), 'and the patterns after it');
+  assert.ok(view.problems.some((p) => p.startsWith('Pattern ')), 'named');
+});
+
+test('F76: a pattern with a state that is not an object is skipped whole, and the rest still runs', async () => {
+  const content = await load(mutated((s) => { pattern(s.model, 'p2-2').states.push(null); }));
+  const view = select(content, { gate: 'founder' });
+  assert.ok(!keys(view).some((k) => k.startsWith('p2-2/')), 'the pattern is skipped whole');
+  assert.ok(!view.patterns.some((p) => p.id === 'p2-2'));
+  assert.ok(keys(view).some((k) => k.startsWith('p2-1/')), 'the control');
+  assert.ok(view.problems.some((p) => p.includes('p2-2')), 'named');
+});
+
+test('F76: when the load or the selection throws, start-up is handed nothing to show and a problem to name', async () => {
+  const got = await orNothing(async () => { throw new TypeError('made to fail'); });
+  assert.deepEqual({ ...got.i2, problems: got.i2.problems.length }, { lessons: [], cards: [], sets: new Map(), patterns: [], sentences: [], problems: 1 });
+  assert.equal(got.noBuilt, false, 'with no lesson there is no quiz to promise');
+  assert.equal(await orNothing(async () => 'kept'), 'kept', 'a load that works is handed on as it is');
+});
+
+test('F76: main.js loads and selects inside orNothing, at start-up and on every return to the front', () => {
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /async function fetchContent\(\) \{\n  return orNothing\(async \(\) => \{\n    const content = await loadContent\(/);
+  assert.equal([...main.matchAll(/loadContent\(/g)].length, 1, 'the one load is the guarded one');
+  assert.equal([...main.matchAll(/await fetchContent\(\)/g)].length, 2);
 });

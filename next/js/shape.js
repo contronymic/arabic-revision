@@ -10,7 +10,9 @@ import {
   STATES, PUNCT, BY, TEMPLATES, AS, CAPS,
 } from './schema.js';
 
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+// The check skips an entry that is not an object; whatever reads the lists after it leaves
+// such an entry out by this same test (the security review's F76).
+export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= CAPS.stringLength;
 const isId = (v) => typeof v === 'string' && ID.test(v);
 const isLesson = (v) => typeof v === 'string' && LESSON.test(v);
@@ -69,14 +71,22 @@ function sourceOk(source) {
   return Boolean(kind) && kind[1](source[keys[0]]);
 }
 
-// Problems with one lesson file. Lenient: v1's shape, and the added fields well formed where
-// present. Strict: closed keys at every level, and every form with its source.
+// The texts named that are over the cap on a string (content-model §8.4), on the phone as at
+// publish (the security review's F78).
+function tooLong(obj, fields, where) {
+  return fields.filter((k) => typeof obj[k] === 'string' && obj[k].length > CAPS.stringLength).map((k) => `${where}: its ${k} is over ${CAPS.stringLength} characters.`);
+}
+
+// Problems with one lesson file. Lenient: v1's shape, the added fields well formed where
+// present, and no text over the cap. Strict: closed keys at every level, and every form with
+// its source.
 export function checkLesson(lesson, { strict = true } = {}) {
   const out = [];
   const where = isObj(lesson) && typeof lesson.id === 'string' ? lesson.id.slice(0, 40) : 'A lesson';
   if (!isObj(lesson) || typeof lesson.id !== 'string' || typeof lesson.title !== 'string'
     || !(lesson.summary === undefined || typeof lesson.summary === 'string')
     || !Array.isArray(lesson.sets) || lesson.sets.length === 0) return [`${where} is not in the expected shape.`];
+  out.push(...tooLong(lesson, ['id', 'title', 'summary'], where));
   if (strict) {
     out.push(...keyProblems(lesson, ['id', 'title', 'sets'], ['summary'], where));
     if (!isLesson(lesson.id)) out.push(`${where}: the lesson id should look like lesson-01.`);
@@ -87,6 +97,7 @@ export function checkLesson(lesson, { strict = true } = {}) {
       out.push(`${where}: a set is not in the expected shape.`);
       continue;
     }
+    out.push(...tooLong(set, ['id', 'reply', 'note'], `${where}, set ${name(set.id)}`));
     if (strict) out.push(...keyProblems(set, ['id', 'forms'], ['reply', 'note'], `${where}, set ${name(set.id)}`));
     for (const form of set.forms) {
       const at = `${where}, form ${name(form?.id)}`;
@@ -99,10 +110,10 @@ export function checkLesson(lesson, { strict = true } = {}) {
         if (form[k] !== undefined && !(strict ? isIdentity(form[k]) : typeof form[k] === 'string')) out.push(`${at}: its "${k}" is not an identity.`);
       }
       if (form.source !== undefined && !sourceOk(form.source)) out.push(`${at}: its source is not a slide, a class note or the builder's.`);
+      out.push(...tooLong(form, ['id', 'ar', 'en', 'hint', 'made', 'notMade'], at));
       if (strict) {
         out.push(...keyProblems(form, ['id', 'ar', 'en', 'source'], ['hint', 'made', 'notMade'], at));
         if (form.made !== undefined && form.notMade !== undefined) out.push(`${at} has both "made" and "notMade".`);
-        for (const k of ['id', 'ar', 'en', 'hint']) if (typeof form[k] === 'string' && form[k].length > CAPS.stringLength) out.push(`${at}: its ${k} is over ${CAPS.stringLength} characters.`);
       }
     }
   }

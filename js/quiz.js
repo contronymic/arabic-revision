@@ -68,6 +68,23 @@ function say(phrase, pool, rng) {
   return finish(q, phrase.ar, wrong, rng);
 }
 
+// Does a text fill a gapped phrase ("naعm, ana …"): the phrase's pieces in order, with
+// something in every gap? Matched piece by piece, each at its first place, so no pattern is
+// built from a phrase and many gaps cost no more than few.
+export function fillsGap(gapped, text) {
+  const pieces = gapped.split('…');
+  if (pieces.length === 1) return text === gapped;
+  if (!text.startsWith(pieces[0])) return false;
+  let at = pieces[0].length;
+  for (const piece of pieces.slice(1, -1)) {
+    const found = text.indexOf(piece, at + 1);
+    if (found === -1) return false;
+    at = found + piece.length;
+  }
+  const last = pieces[pieces.length - 1];
+  return text.endsWith(last) && text.length - last.length > at;
+}
+
 // Asks for this phrase as the reply to a greeting it answers.
 function reply(phrase, pool, sets, rng) {
   let greetings = pool.filter((p) => sets.get(p.setId)?.reply === phrase.setId);
@@ -93,11 +110,9 @@ function reply(phrase, pool, sets, rng) {
   const lastWord = (ar) => ar.replace(/[?…]+$/u, '').trim().split(' ').pop();
   // A right reply with a gap ("naعm, ana …") is right with any word in the gap,
   // so a reply that fills it ("naعm, ana mabsūṭa") is never offered as wrong either.
-  const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const gaps = pool.filter((p) => rightReplies.has(p.setId) && p.ar.includes('…'))
-    .map((p) => new RegExp('^' + p.ar.split('…').map(escape).join('.+') + '$', 'u'));
+  const gaps = pool.filter((p) => rightReplies.has(p.setId) && p.ar.includes('…')).map((p) => p.ar);
   const usable = pool.filter((p) => !rightReplies.has(p.setId) && !sameEnglish.has(p.setId)
-    && p.setId !== phrase.setId && lastWord(p.ar) !== lastWord(phrase.ar) && !gaps.some((g) => g.test(p.ar)));
+    && p.setId !== phrase.setId && lastWord(p.ar) !== lastWord(phrase.ar) && !gaps.some((g) => fillsGap(g, p.ar)));
   const replyTargets = new Set([...sets.values()].map((s) => s.reply).filter(Boolean));
   // The reply's other forms are wrong only because of who is spoken to, or who speaks.
   const first = to || matched.length > 0 ? siblingsOf(phrase, pool).map((p) => p.ar) : [];

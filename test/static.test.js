@@ -30,6 +30,13 @@ test('no site file links to another site', () => {
 test('no file uses innerHTML', () => {
   for (const f of siteFiles().filter(f => f.endsWith('.js'))) assert.doesNotMatch(read(f), /\.innerHTML\b|outerHTML\s*=|insertAdjacentHTML/, f);
 });
+test('no code builds a regular expression while it runs, so no phrase can be a pattern', () => {
+  const built = /\bnew\s+RegExp\b|\bRegExp\s*\(/;
+  assert.match("new RegExp('^' + phrase + '$')", built, 'the check can fail');
+  const files = siteFiles().filter(f => f.endsWith('.js'));
+  assert.ok(files.includes(join('js', 'quiz.js')) && files.includes(join('next', 'js', 'quiz.js')));
+  for (const f of files) assert.doesNotMatch(read(f), built, f);
+});
 test('nothing switches text direction, so ع stays on the left of عfwan', () => {
   for (const f of siteFiles().filter(f => /\.(html|css|js)$/.test(f)))
     assert.doesNotMatch(read(f), /\bdir\s*[=:]\s*["']?(auto|rtl)|setAttribute\(\s*["']dir|unicode-bidi|direction\s*:\s*rtl|<bdo|[‪-‮⁦-⁩]/, f);

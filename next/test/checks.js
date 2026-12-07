@@ -36,7 +36,8 @@ export const COURSE_LETTERS = /^[a-zāēīōūḥṭşḍġšع ?…,-]+$/u;
 // A built sentence may also hold the arrow, between a question and its answer.
 const BUILT_LETTERS = /^[a-zāēīōūḥṭşḍġšع ?…,→-]+$/u;
 const ARABIC_SCRIPT = /[؀-ظغ-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/u;
-const LINK = /http|:\/\//i;
+// A link: a scheme, or an address with none, "//host/…" (the security review's F79).
+const LINK = /http|:\/\/|\/\/[^\s/]/i;
 const SPECIAL = /[āēīōūḥṭşḍġšع]/u;
 const DECK = /\.(pptx?|key|odp)$/i;
 const PICTURE = /\.(png|jpe?g|gif|webp|heic|heif|bmp|tiff?|svg|avif)$/i;

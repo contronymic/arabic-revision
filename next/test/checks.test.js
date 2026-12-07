@@ -44,6 +44,14 @@ test('C2: letters outside the course\'s, Arabic script, an arrow in a phrase, a 
   fails('C2', mutated((s) => { pattern(s.model, 'p1-1').explain.more = 'See https://example.org.'; }));
 });
 
+// The security review's F79 (CON-67): an address needs no scheme to be one.
+test('C2: an address with no scheme is a link too, and a slash between two words is not', () => {
+  fails('C2', mutated((s) => { pattern(s.model, 'p1-1').explain.more = 'See //example.org/picture.png.'; }));
+  fails('C2', mutated((s) => { s.lessons[0].sets[0].forms[0].en = 'hello ![x](//example.org/picture.png)'; }));
+  fails('C2', mutated((s) => { s.lessons[0].sets[0].note = '//example.org'; }));
+  assert.deepEqual(only(check(mutated((s) => { s.lessons[0].sets[0].note = 'he/she, either / or'; })), 'C2'), [], 'the control');
+});
+
 test('C3: a duplicated id, a dangling reference, an entry without its date', () => {
   fails('C3', mutated((s) => { s.lessons[1].sets[0].forms[0].id = 'salu'; }));
   fails('C3', mutated((s) => { pattern(s.model, 'p1-1').examples.push({ phrase: 'nothing', slide: 1 }); }));

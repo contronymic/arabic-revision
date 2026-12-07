@@ -4,7 +4,7 @@
 // lists and Maps only (SR3, SR4).
 
 import { flatten, describeForm, englishAnswer } from './lessons.js';
-import { checkIndex, checkLesson, checkModel, explainRefs } from './shape.js';
+import { checkIndex, checkLesson, checkModel, explainRefs, isObj } from './shape.js';
 import { expandModel } from './sentences.js';
 import { gateContext, heldBy, waysFor, patternShown, isOpen } from './gates.js';
 import { tilesFor, wrongMeaningsFor, whoText } from './board.js';
@@ -74,6 +74,17 @@ export async function loadContent(fetchFn, base = 'lessons/') {
   return { lessons, model, skipPatterns, skipWords, byPattern, problems };
 }
 
+// Start-up's guard (the security review's F76): the work's own result, or, if anything in the
+// load or the selection throws, no lesson and the problem named, so the home still draws with
+// its notice. Less, never more (SR6).
+export async function orNothing(work) {
+  try {
+    return await work();
+  } catch {
+    return { i2: { lessons: [], cards: [], sets: new Map(), patterns: [], sentences: [], problems: ['The lessons could not be loaded.'] }, noBuilt: false };
+  }
+}
+
 // What lies behind each sentence select gives, for tiles and wrongMeanings: kept here, so
 // the sentence itself holds nothing but data.
 const behind = new WeakMap();
@@ -99,8 +110,8 @@ export function select(content, options = {}) {
   const allPhrases = new Map(flatten(loaded).phrases.map((p) => [p.id, p]));
   const madeBy = new Map();
   for (const l of loaded) for (const set of l.sets) for (const f of set.forms) if (typeof f.made === 'string' && !madeBy.has(f.made)) madeBy.set(f.made, f.id);
-  const words = new Map(model.words.filter((w) => !content.skipWords.has(w.id)).map((w) => [w.id, w]));
-  const patterns = new Map(model.patterns.filter((p) => !content.skipPatterns.has(p.id)).map((p) => [p.id, p]));
+  const words = new Map(model.words.filter((w) => isObj(w) && !content.skipWords.has(w.id)).map((w) => [w.id, w]));
+  const patterns = new Map(model.patterns.filter((p) => isObj(p) && !content.skipPatterns.has(p.id)).map((p) => [p.id, p]));
 
   for (const p of patterns.values()) {
     if (!content.byPattern.has(p.id) || !patternShown(ctx, p.id) || !asked.has(p.lesson)) continue;

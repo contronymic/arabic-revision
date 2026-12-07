@@ -3,6 +3,7 @@
 // is the class's, a question not in the register counts as open.
 
 import { join } from './sentences.js';
+import { isObj } from './shape.js';
 
 export const settingOf = (gate) => (gate === 'founder' ? 'founder' : 'class');
 
@@ -22,7 +23,7 @@ export function reserveInForce(model, lessons) {
 export function gateContext(model, lessons, gate) {
   return {
     setting: settingOf(gate),
-    states: new Map(model.patterns.map((p) => [p.id, Array.isArray(p.states) && p.states.length ? p.states[p.states.length - 1].is : undefined])),
+    states: new Map(model.patterns.filter(isObj).map((p) => [p.id, Array.isArray(p.states) && p.states.length ? p.states[p.states.length - 1]?.is : undefined])),
     register: new Map(model.questions.map((q) => [q.n, q.open])),
     reserve: reserveInForce(model, lessons),
     vowels: model.vowels,

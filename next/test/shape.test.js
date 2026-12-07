@@ -156,6 +156,23 @@ test('SR4: the id constructor loads, resolves to its own entry, and pollutes not
   assert.ok(mentions(strict(dangling).problems, 'constructor'));
 });
 
+// The security review's observation 1 (CON-67): the form-name guard had no test of its own.
+test('SR4: a form named after something every object holds is no form of any word', () => {
+  for (const key of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+    const places = {
+      'a slot\'s entry': (s) => { pattern(s.model, 'p2-2').slots[0].fill[0].ref = `dar.${key}`; },
+      'a shape\'s part': (s) => { pattern(s.model, 'p2-2').shapes[0].parts[0].form = key; },
+      'an explanation': (s) => { pattern(s.model, 'p2-2').explain.line = `As in {dar.${key.toLowerCase()}}.`; },
+    };
+    for (const [place, change] of Object.entries(places)) {
+      const { model } = mutated(change);
+      assert.ok(lenient(model).skipPatterns.has('p2-2'), `${key} in ${place}: skipped on the phone`);
+      assert.equal(strict(model).ok, false, `${key} in ${place}: refused at publish`);
+    }
+  }
+  assert.equal(lenient(madeUp().model).skipPatterns.size, 0, 'the control');
+});
+
 test('a lesson in the wrong shape is refused; strictly, a form needs its source', () => {
   const lesson = madeUp().lessons[0];
   const noSource = structuredClone(lesson); delete noSource.sets[0].forms[0].source;
@@ -182,6 +199,38 @@ test('SR4: index entries naming a path, a folder or an address are skipped and n
   const { files, problems } = checkIndex(index);
   assert.deepEqual(files.map((f) => f.file), ['lesson-01.json']);
   assert.equal(problems.length, 4);
+});
+
+// The security review's F78 (CON-67): the cap on a string (content-model §8.4) holds for a
+// lesson on the phone as at publish, and for every text of a lesson.
+test('SR2: a lesson text over 2,000 characters is a problem on the phone as at publish, wherever it is', () => {
+  const long = 'a'.repeat(2001);
+  const places = {
+    'the title': (l) => { l.title = long; },
+    'the summary': (l) => { l.summary = long; },
+    'a set\'s note': (l) => { l.sets[0].note = long; },
+    'a set\'s reply': (l) => { l.sets[0].reply = long; },
+    'a set\'s id': (l) => { l.sets[0].id = long; },
+    'a form\'s id': (l) => { l.sets[0].forms[0].id = long; },
+    'a form\'s Arabic': (l) => { l.sets[0].forms[0].ar = long; },
+    'a form\'s English': (l) => { l.sets[0].forms[0].en = `a${' '.repeat(2000)}b`; },
+    'a form\'s hint': (l) => { l.sets[0].forms[0].hint = long; },
+    'a form\'s made': (l) => { l.sets[0].forms[0].made = long; },
+    'a form\'s notMade': (l) => { l.sets[0].forms[0].notMade = long; },
+  };
+  for (const [place, change] of Object.entries(places)) {
+    for (const strict of [false, true]) {
+      const lesson = madeUp().lessons[0];
+      change(lesson);
+      const problems = checkLesson(lesson, { strict });
+      assert.ok(problems.length > 0, `${place}, ${strict ? 'at publish' : 'on the phone'}`);
+      assert.ok(problems.every((p) => p.length < 200), 'a problem never repeats the long text');
+    }
+  }
+  const atTheCap = madeUp().lessons[0];
+  atTheCap.sets[0].forms[0].en = 'a'.repeat(2000);
+  atTheCap.sets[0].note = 'a'.repeat(2000);
+  for (const strict of [false, true]) assert.deepEqual(checkLesson(atTheCap, { strict }), [], 'the control: 2,000 characters pass');
 });
 
 test('F5: "as" in a slot nothing agrees with by agr is refused', () => {

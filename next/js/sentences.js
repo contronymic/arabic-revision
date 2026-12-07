@@ -5,7 +5,7 @@
 // shown: that is the gates' (gates.js).
 
 import { CAPS, SPEAKER, PERS, PERSON_FIELDS, THIRD, latest, notLater } from './schema.js';
-import { placeholders } from './shape.js';
+import { placeholders, isObj } from './shape.js';
 
 // Joins a run of spellings and marks into the Arabic and its tokens. A unit is
 // { ar, afterVowel? } for a word or { punct } for a mark. A word ending in a hyphen joins the
@@ -78,8 +78,8 @@ function ruleHolds(rule, kind, chosen, maps) {
 // A pattern over its cap, or one whose expansion fails, is skipped whole and named; so is
 // any pattern nesting it.
 export function expandModel(model, { skipPatterns = new Set(), skipWords = new Set() } = {}) {
-  const words = new Map(model.words.filter((w) => !skipWords.has(w.id)).map((w) => [w.id, w]));
-  const patterns = new Map(model.patterns.filter((p) => !skipPatterns.has(p.id)).map((p) => [p.id, p]));
+  const words = new Map(model.words.filter((w) => isObj(w) && !skipWords.has(w.id)).map((w) => [w.id, w]));
+  const patterns = new Map(model.patterns.filter((p) => isObj(p) && !skipPatterns.has(p.id)).map((p) => [p.id, p]));
   // A form with a person ending stands for the person holding that ending (CON-44).
   const personByPers = new Map([...words.values()].filter((w) => w.pers !== undefined).map((w) => [w.pers, w]));
   const personOf = (word, key) => (word.pers !== undefined ? word : PERS.has(key) ? personByPers.get(key) : undefined);
@@ -295,6 +295,6 @@ export function expandModel(model, { skipPatterns = new Set(), skipWords = new S
 
   for (const id of patterns.keys()) expandPattern(id);
   // byPattern in the model's order, whatever order nesting expanded them in.
-  const ordered = new Map(model.patterns.filter((p) => byPattern.has(p.id)).map((p) => [p.id, byPattern.get(p.id)]));
+  const ordered = new Map(model.patterns.filter((p) => isObj(p) && byPattern.has(p.id)).map((p) => [p.id, byPattern.get(p.id)]));
   return { byPattern: ordered, problems };
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeQuestion, buildQuiz } from '../js/quiz.js';
+import { makeQuestion, buildQuiz, fillsGap } from '../js/quiz.js';
 import { flatten } from '../js/lessons.js';
 import { readJson, seededRng } from './shell-helpers.js';
 
@@ -240,4 +240,44 @@ test('a card of more than one word still takes its choices from the whole pool',
     for (const w of wrongOf(q)) seen.add(/\s/.test(w) ? 'sentence' : 'word');
   }
   assert.deepEqual([...seen].sort(), ['sentence', 'word']);
+});
+
+// The security review's F77 (CON-67): a gapped reply is matched piece by piece, with no
+// pattern built from the phrase.
+test('a phrase fills a gapped reply when the pieces come in order, with something in every gap', () => {
+  const fills = [['ayzu, ana …', 'ayzu, ana zayna'], ['lā, ana miš …, ana …', 'lā, ana miš zayna, ana ġariba'],
+    ['niḥna … w…', 'niḥna zayna wġariba'], ['a…a', 'aba'], ['a…a', 'aaa'], ['a…a…a', 'aaaaa'], ['…', 'x'], ['a.c …', 'a.c d'], ['zubu', 'zubu']];
+  const not = [['ayzu, ana …', 'ayzu, ana '], ['ayzu, ana …', 'ayzu, ana'], ['ayzu, ana …', 'x ayzu, ana zayna'], ['… ana', 'ana'],
+    ['a…a', 'aa'], ['a…a…a', 'aaaa'], ['a…b…c', 'axbc'], ['a…b…c', 'abxc'], ['a.c …', 'abc d'], ['…', ''], ['a……', 'ab'], ['zubu', 'zubu!'], ['(a+)+ …', 'aaaa b']];
+  for (const [gapped, text] of fills) assert.equal(fillsGap(gapped, text), true, `${gapped} / ${text}`);
+  for (const [gapped, text] of not) assert.equal(fillsGap(gapped, text), false, `${gapped} / ${text}`);
+});
+
+test('the piece-by-piece match agrees with the pattern it replaces, over every short phrase and reply', () => {
+  const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const old = (gapped, text) => new RegExp('^' + gapped.split('…').map(escape).join('.+') + '$', 'u').test(text);
+  const all = (letters, max) => { let out = ['']; const every = ['']; for (let i = 0; i < max; i++) { out = out.flatMap((s) => letters.map((l) => s + l)); every.push(...out); } return every; };
+  const texts = all(['a', 'b'], 7);
+  let compared = 0;
+  for (const gapped of all(['a', 'b', '…'], 5).filter((g) => g.includes('…'))) {
+    for (const text of texts) { assert.equal(fillsGap(gapped, text), old(gapped, text), `${gapped} / ${text}`); compared += 1; }
+  }
+  assert.ok(compared > 50000, 'the control');
+});
+
+test('a reply with many gaps does not slow a question', () => {
+  const long = `x${'a'.repeat(100)}b`;
+  const lesson = { id: 'lesson-01', title: 'x', sets: [
+    { id: 'q', reply: 'r', forms: [ { id: 'q', ar: 'mazu?', en: 'what?' } ] },
+    { id: 'r', forms: [ { id: 'r', ar: `x${'…a'.repeat(6)}`, en: 'this and that' } ] },
+    { id: 'long', forms: [ { id: 'long', ar: long, en: 'a long one' } ] },
+    { id: 'yes', forms: [ { id: 'yes', ar: 'ayzu', en: 'yes' } ] },
+    { id: 'no', forms: [ { id: 'no', ar: 'lā', en: 'no' } ] } ] };
+  const { phrases: ps, sets: ss } = flatten([lesson]);
+  const start = performance.now();
+  const q = makeQuestion('en-ar', ps.find((p) => p.id === 'r'), ps, ss, seededRng(1));
+  const took = performance.now() - start;
+  assert.equal(q.type, 'reply');
+  assert.ok(q.options.includes(long), 'the long phrase fills no gap, so it is offered as wrong');
+  assert.ok(took < 500, `took ${Math.round(took)} ms`);
 });

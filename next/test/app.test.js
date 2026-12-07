@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { madeUpI2, makeApp, strings, work, playAll, tapWay } from './exercises-helpers.js';
-import { tiles, wrongMeanings } from '../js/content.js';
+import { tiles, wrongMeanings, orNothing } from '../js/content.js';
 import { createStore, PROGRESS, ANSWERS } from '../js/store.js';
 import { createStore as createV1Store, STORAGE_KEY as V1_KEY } from '../../js/store.js';
 import { memoryStorage, throwingStorage } from './shell-helpers.js';
@@ -882,4 +882,13 @@ test('a copy open in the background re-reads the store before a quiz answer and 
   const afterNote = createStore(storage).load();
   assert.ok(beforeNote.every((id) => Object.keys(afterNote.rightDays).includes(id)), 'kept through the setting\'s save');
   assert.equal(afterNote.prefs.installNoteDismissed, true);
+});
+
+// ---- The security review's F76 (CON-67) ----
+
+test('F76: with nothing loaded, the home still draws: no choice, Progress, and the notice that something could not be loaded', async () => {
+  const nothing = await orNothing(async () => { throw new TypeError('made to fail'); });
+  const app = makeApp(nothing.i2, { noBuilt: nothing.noBuilt });
+  assert.deepEqual(app.view(), { screen: 'home', heading: 'What do you want to work on?', choices: [],
+    actions: ['progress'], installNote: false, notices: { ...quiet, someMissing: true } });
 });
